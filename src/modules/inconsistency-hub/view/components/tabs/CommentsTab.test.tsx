@@ -1,16 +1,21 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { VitruviusClient } from '../../../../model-editor/infra/vitruvius-client.ts'
 import type { InconsistencyComment } from '../../../types/open-inconsistency.ts'
 import {
     addInconsistencyComment,
     listInconsistencyComments,
 } from '../../../api/inconsistency-api.ts'
+import { listUsers } from '../../../../users/api/user-api.ts'
 import { CommentsTab } from './CommentsTab.tsx'
 
 vi.mock('../../../api/inconsistency-api.ts', () => ({
     listInconsistencyComments: vi.fn(),
     addInconsistencyComment: vi.fn(),
+}))
+
+vi.mock('../../../../users/api/user-api.ts', () => ({
+    listUsers: vi.fn(),
 }))
 
 const client = {} as VitruviusClient
@@ -28,6 +33,10 @@ function deferred<T>() {
 }
 
 describe('CommentsTab', () => {
+    beforeEach(() => {
+        vi.mocked(listUsers).mockResolvedValue([])
+    })
+
     afterEach(() => {
         vi.resetAllMocks()
     })
@@ -86,7 +95,7 @@ describe('CommentsTab', () => {
         render(<CommentsTab client={client} inconsistencyId="inc-1" authorLabel="Bob" />)
         await waitFor(() => expect(screen.queryByText('Loading comments…')).toBeNull())
 
-        fireEvent.change(screen.getByPlaceholderText('Leave a comment'), {
+        fireEvent.change(screen.getByPlaceholderText(/Leave a comment/), {
             target: { value: '  New comment  ' },
         })
         fireEvent.click(screen.getByRole('button', { name: 'Comment' }))
@@ -112,7 +121,7 @@ describe('CommentsTab', () => {
             <CommentsTab client={client} inconsistencyId="inc-1" authorLabel="Bob" />,
         )
         await waitFor(() => expect(screen.queryByText('Loading comments…')).toBeNull())
-        fireEvent.change(screen.getByPlaceholderText('Leave a comment'), {
+        fireEvent.change(screen.getByPlaceholderText(/Leave a comment/), {
             target: { value: 'Posted on inc-1' },
         })
         fireEvent.click(screen.getByRole('button', { name: 'Comment' }))
@@ -129,5 +138,49 @@ describe('CommentsTab', () => {
         expect(screen.getByText('Comment for inc-2')).toBeTruthy()
         expect(screen.queryByText('Posted on inc-1')).toBeNull()
         expect(screen.queryByText('Loading comments…')).toBeNull()
+    })
+    it('does not highlight tags when the server recognised none', async () => {
+        vi.mocked(listUsers).mockResolvedValue([{ id: '1', username: 'ada' }])
+        vi.mocked(listInconsistencyComments).mockResolvedValue([
+            { ...comment('c1', 'hi @ada'), mentions: [] },
+        ])
+
+        const { container } = render(
+            <CommentsTab client={client} inconsistencyId="inc-1" authorLabel="Bob" />,
+        )
+
+        await waitFor(() => expect(screen.getByText('hi @ada')).toBeTruthy())
+        expect(container.querySelector('[tabindex="0"]')).toBeNull()
+    })
+
+    it('highlights tags that reach the current user', async () => {
+        vi.mocked(listInconsistencyComments).mockResolvedValue([
+            {
+                ...comment('c1', 'hi @ada and @grace'),
+                mentions: [
+                    { kind: 'USER', name: 'ada', label: 'Ada', users: ['ada'] },
+                    { kind: 'USER', name: 'grace', label: 'Grace', users: ['grace'] },
+                ],
+            },
+            {
+                ...comment('c2', 'see @ascet'),
+                mentions: [{ kind: 'METAMODEL', name: 'ascet', label: 'Ascet', users: ['grace'] }],
+            },
+        ])
+
+        const { container } = render(
+            <CommentsTab
+                client={client}
+                inconsistencyId="inc-1"
+                authorLabel="Ada"
+                currentUsername="ada"
+            />,
+        )
+
+        await waitFor(() => expect(screen.getByText('@ada')).toBeTruthy())
+        const mine = container.querySelectorAll('[data-mention-me="true"]')
+        expect(mine).toHaveLength(1)
+        expect(mine[0].textContent).toContain('@ada')
+        expect(container.querySelectorAll('[data-addresses-me="true"]')).toHaveLength(1)
     })
 })
