@@ -118,7 +118,7 @@ function listItemMeta(item: OpenInconsistency): string {
 export function InconsistencyHubPage({ onBack }: Props) {
     const notify = useNotify()
     const { user, signOut } = useAuth()
-    const { knownMetamodels, openSettings } = useModelKnowledge()
+    const { catalog, knownMetamodels, openSettings } = useModelKnowledge()
     const [client] = useState(
         () =>
             new VitruviusClientImpl(VITRUVIUS_SERVER_BASE_URL, (message) =>
@@ -789,6 +789,8 @@ export function InconsistencyHubPage({ onBack }: Props) {
                                         client={client}
                                         inconsistencyId={selected.id}
                                         authorLabel={authorLabel}
+                                        currentUsername={user?.username}
+                                        metamodels={catalog}
                                         canChoose={selected.state === 'OPEN'}
                                         choosingDisabled={!canAnswer || resolving}
                                         onChoose={() => setAnswerOpen(true)}
