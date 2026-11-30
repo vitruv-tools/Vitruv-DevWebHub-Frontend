@@ -156,7 +156,16 @@ export function MentionTextField({
                 placement="bottom-start"
                 style={{ zIndex: 1400, width: anchorEl?.clientWidth, maxWidth: 360 }}
             >
-                <ClickAwayListener onClickAway={() => setDismissedStart(active?.start ?? null)}>
+                <ClickAwayListener
+                    onClickAway={(event) => {
+                        // Clicking in the text box moves the caret; the list follows the caret
+                        // instead of closing, so a tag can be completed from the middle.
+                        if (anchorEl?.contains(event.target as Node)) {
+                            return
+                        }
+                        setDismissedStart(active?.start ?? null)
+                    }}
+                >
                     <Paper elevation={6} sx={{ mt: 0.5, maxHeight: 280, overflowY: 'auto' }}>
                         <List
                             id={listboxId}
