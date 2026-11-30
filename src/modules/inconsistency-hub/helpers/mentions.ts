@@ -15,6 +15,8 @@ export type ActiveMention = {
 
 export type BodySegment = {
     text: string
+    /** Where this part starts in the body; unique, so usable as a React key. */
+    start: number
     /** Set when this part of the text is a tag the server recognised. */
     mention?: string
 }
@@ -156,7 +158,7 @@ export function suggestMentions(
 }
 
 function escapeRegExp(value: string): string {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    return value.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 }
 
 /**
@@ -166,7 +168,7 @@ function escapeRegExp(value: string): string {
 export function splitByMentions(body: string, names: string[]): BodySegment[] {
     const unique = [...new Set(names.filter((name) => name.trim() !== ''))]
     if (unique.length === 0 || !body.includes('@')) {
-        return [{ text: body }]
+        return [{ text: body, start: 0 }]
     }
     unique.sort((a, b) => b.length - a.length)
     // Matches `@name` for any of the known names, case-insensitively:
@@ -174,10 +176,11 @@ export function splitByMentions(body: string, names: string[]): BodySegment[] {
     //   so e-mail addresses (`a@b`) and `@@name` are not tags.
     // - `@(name1|name2|...)` the names, escaped and longest first so `@adam` is not
     //   cut short to `@ada`. The matched name is captured in group 1.
-    // - `(?![\p{L}\p{N}_])` the name must end there, so `@adam` is not read as the tag `@ada` followed by `m`.
+    // - `(?![\p{L}\p{N}_])` the name must end there, so `@adam` is not read as the tag
+    //   `@ada` followed by `m`.
     // The `u` flag enables the Unicode classes (\p{L} letters, \p{N} digits).
     const pattern = new RegExp(
-        `(?<![\\p{L}\\p{N}_@])@(${unique.map(escapeRegExp).join('|')})(?![\\p{L}\\p{N}_])`,
+        String.raw`(?<![\p{L}\p{N}_@])@(${unique.map(escapeRegExp).join('|')})(?![\p{L}\p{N}_])`,
         'giu',
     )
     const segments: BodySegment[] = []
@@ -185,13 +188,13 @@ export function splitByMentions(body: string, names: string[]): BodySegment[] {
     for (const match of body.matchAll(pattern)) {
         const start = match.index ?? 0
         if (start > last) {
-            segments.push({ text: body.slice(last, start) })
+            segments.push({ text: body.slice(last, start), start: last })
         }
-        segments.push({ text: match[0], mention: match[1] })
+        segments.push({ text: match[0], start, mention: match[1] })
         last = start + match[0].length
     }
     if (last < body.length) {
-        segments.push({ text: body.slice(last) })
+        segments.push({ text: body.slice(last), start: last })
     }
     return segments
 }

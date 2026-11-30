@@ -18,7 +18,7 @@ import { useOnChange } from '../../../../../common/hooks/useOnChange.ts'
 import { Avatar, Box, Button, Stack, Tooltip, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 
-type Props = {
+type Props = Readonly<{
     client: VitruviusClient
     inconsistencyId: string
     authorLabel: string
@@ -30,7 +30,7 @@ type Props = {
     canChoose?: boolean
     choosingDisabled?: boolean
     onChoose?: () => void
-}
+}>
 
 function initialOf(name: string): string {
     return (name.trim().charAt(0) || '?').toUpperCase()
@@ -87,11 +87,11 @@ function CommentBody({
     comment,
     candidates,
     currentUsername,
-}: {
+}: Readonly<{
     comment: InconsistencyComment
     candidates: MentionSuggestion[]
     currentUsername?: string
-}) {
+}>) {
     // Without mention metadata (older server), fall back to the names we know. An explicit
     // empty list means the server recognised no tags, so nothing is highlighted.
     const names =
@@ -99,9 +99,9 @@ function CommentBody({
     const segments = splitByMentions(comment.body, names)
     return (
         <Typography sx={{ whiteSpace: 'pre-wrap', mt: 0.5 }}>
-            {segments.map((segment, index) => {
+            {segments.map((segment) => {
                 if (!segment.mention) {
-                    return <span key={index}>{segment.text}</span>
+                    return <span key={segment.start}>{segment.text}</span>
                 }
                 const mention = resolveMention(segment.mention, comment.mentions, candidates)
                 const hint = mention ? mentionHint(mention) : segment.mention
@@ -111,7 +111,7 @@ function CommentBody({
                     mentionAddresses(mention, currentUsername)
                 return (
                     <Tooltip
-                        key={index}
+                        key={segment.start}
                         title={isMe ? `${hint} · You are tagged` : hint}
                         arrow
                         enterDelay={200}

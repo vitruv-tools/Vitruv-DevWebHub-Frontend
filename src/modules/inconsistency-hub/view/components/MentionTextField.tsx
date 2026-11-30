@@ -26,7 +26,7 @@ import {
     type SuggestionMode,
 } from '../../helpers/mentions.ts'
 
-type Props = {
+type Props = Readonly<{
     value: string
     onChange: (value: string) => void
     /** Users and metamodels that can be tagged. */
@@ -34,7 +34,7 @@ type Props = {
     placeholder?: string
     disabled?: boolean
     minRows?: number
-}
+}>
 
 /**
  * A comment box that opens a list of users and metamodels as soon as `@` is typed.
