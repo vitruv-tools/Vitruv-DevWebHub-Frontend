@@ -136,31 +136,33 @@ describe('mentionHint', () => {
 describe('splitByMentions', () => {
     it('marks only the tags the server recognised', () => {
         expect(splitByMentions('Hi @Ada and @nobody, see @ascet.', ['ada', 'ascet'])).toEqual([
-            { text: 'Hi ' },
-            { text: '@Ada', mention: 'Ada' },
-            { text: ' and @nobody, see ' },
-            { text: '@ascet', mention: 'ascet' },
-            { text: '.' },
+            { text: 'Hi ', start: 0 },
+            { text: '@Ada', start: 3, mention: 'Ada' },
+            { text: ' and @nobody, see ', start: 7 },
+            { text: '@ascet', start: 25, mention: 'ascet' },
+            { text: '.', start: 31 },
         ])
     })
 
     it('returns the text unchanged without mentions', () => {
-        expect(splitByMentions('plain @text', [])).toEqual([{ text: 'plain @text' }])
+        expect(splitByMentions('plain @text', [])).toEqual([{ text: 'plain @text', start: 0 }])
     })
 
     it('does not mark emails or longer words', () => {
         expect(splitByMentions('x@ada.com and @adam', ['ada'])).toEqual([
-            { text: 'x@ada.com and @adam' },
+            { text: 'x@ada.com and @adam', start: 0 },
         ])
     })
 
     it('escapes regex characters in usernames', () => {
         expect(splitByMentions('ping @a.b now', ['a.b'])).toEqual([
-            { text: 'ping ' },
-            { text: '@a.b', mention: 'a.b' },
-            { text: ' now' },
+            { text: 'ping ', start: 0 },
+            { text: '@a.b', start: 5, mention: 'a.b' },
+            { text: ' now', start: 9 },
         ])
-        expect(splitByMentions('ping @axb now', ['a.b'])).toEqual([{ text: 'ping @axb now' }])
+        expect(splitByMentions('ping @axb now', ['a.b'])).toEqual([
+            { text: 'ping @axb now', start: 0 },
+        ])
     })
 })
 

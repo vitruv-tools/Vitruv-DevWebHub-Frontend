@@ -4,12 +4,17 @@ import { describe, expect, it } from 'vitest'
 import type { MentionSuggestion } from '../../helpers/mentions.ts'
 import { MentionTextField } from './MentionTextField.tsx'
 
-const candidates: MentionSuggestion[] = [{ kind: 'USER', name: 'ada', label: 'Ada Lovelace' }]
+const candidates: MentionSuggestion[] = [
+    { kind: 'USER', name: 'ada', label: 'Ada Lovelace' },
+    { kind: 'USER', name: 'adam', label: 'Adam Smith' },
+    { kind: 'METAMODEL', name: 'ascet', label: 'Ascet' },
+]
 
-function Harness({ initial = '' }: { initial?: string }) {
+function Harness({ initial = '' }: Readonly<{ initial?: string }>) {
     const [value, setValue] = useState(initial)
     return (
         <>
+            <button type="button">outside</button>
             <MentionTextField value={value} onChange={setValue} candidates={candidates} />
             <output data-testid="value">{value}</output>
         </>
@@ -33,7 +38,7 @@ function currentValue(): string | null {
 describe('MentionTextField', () => {
     it('drops the rest of the tag when a suggestion is accepted with Enter', () => {
         const box = typeAndMoveCaretBack()
-        expect(screen.getByRole('option', { name: /@ada/ })).toBeTruthy()
+        expect(screen.getByRole('option', { name: /Ada Lovelace/ })).toBeTruthy()
 
         fireEvent.keyDown(box, { key: 'Enter' })
 
@@ -43,7 +48,7 @@ describe('MentionTextField', () => {
     it('drops the rest of the tag when a suggestion is clicked', () => {
         typeAndMoveCaretBack()
 
-        fireEvent.click(screen.getByRole('option', { name: /@ada/ }))
+        fireEvent.click(screen.getByRole('option', { name: /Ada Lovelace/ }))
 
         expect(currentValue()).toBe('@ada ')
     })
@@ -58,7 +63,7 @@ describe('MentionTextField', () => {
 
     it('keeps the list open when the text box is clicked to move the caret', async () => {
         const box = typeAndMoveCaretBack()
-        expect(screen.queryByRole('listbox')).toBeTruthy()
+        expect(screen.getByRole('listbox')).toBeTruthy()
 
         // ClickAwayListener attaches its listener after a tick.
         await act(async () => {
@@ -69,7 +74,7 @@ describe('MentionTextField', () => {
         fireEvent.mouseUp(box)
         fireEvent.click(box)
 
-        expect(screen.queryByRole('listbox')).toBeTruthy()
+        expect(screen.getByRole('listbox')).toBeTruthy()
         fireEvent.keyDown(box, { key: 'Tab' })
         expect(currentValue()).toBe('@ada dtest')
     })
@@ -80,5 +85,63 @@ describe('MentionTextField', () => {
         fireEvent.keyDown(box, { key: 'Enter', isComposing: true })
 
         expect(currentValue()).toBe('@adtest')
+    })
+
+    it('moves the highlight with the arrow keys and announces it', () => {
+        render(<Harness />)
+        const box = screen.getByRole('textbox')
+        fireEvent.change(box, { target: { value: '@a', selectionStart: 2, selectionEnd: 2 } })
+        const options = screen.getAllByRole('option')
+        expect(options).toHaveLength(3)
+        expect(box.getAttribute('aria-activedescendant')).toBe(options[0].id)
+        expect(box.getAttribute('aria-controls')).toBe(screen.getByRole('listbox').id)
+
+        fireEvent.keyDown(box, { key: 'ArrowDown' })
+        expect(box.getAttribute('aria-activedescendant')).toBe(options[1].id)
+        fireEvent.keyDown(box, { key: 'ArrowUp' })
+        fireEvent.keyDown(box, { key: 'ArrowUp' })
+        expect(box.getAttribute('aria-activedescendant')).toBe(options[2].id)
+
+        fireEvent.keyDown(box, { key: 'Enter' })
+        expect(currentValue()).toBe('@ascet ')
+        expect(box.getAttribute('aria-activedescendant')).toBeNull()
+    })
+
+    it('closes the list with Escape until the text changes', () => {
+        render(<Harness />)
+        const box = screen.getByRole('textbox')
+        fireEvent.change(box, { target: { value: '@a', selectionStart: 2, selectionEnd: 2 } })
+
+        fireEvent.keyDown(box, { key: 'Escape' })
+        expect(screen.queryByRole('listbox')).toBeNull()
+        fireEvent.keyDown(box, { key: 'Enter' })
+        expect(currentValue()).toBe('@a')
+
+        fireEvent.change(box, { target: { value: '@ad', selectionStart: 3, selectionEnd: 3 } })
+        expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    it('closes the list when clicking outside the text box', async () => {
+        render(<Harness />)
+        const box = screen.getByRole('textbox')
+        fireEvent.change(box, { target: { value: '@a', selectionStart: 2, selectionEnd: 2 } })
+        await act(async () => {
+            await new Promise((resolve) => setTimeout(resolve, 0))
+        })
+
+        const outside = screen.getByRole('button', { name: 'outside' })
+        fireEvent.mouseDown(outside)
+        fireEvent.mouseUp(outside)
+        fireEvent.click(outside)
+
+        expect(screen.queryByRole('listbox')).toBeNull()
+    })
+
+    it('does not open the list after an @ inside a word', () => {
+        render(<Harness />)
+        const box = screen.getByRole('textbox')
+        fireEvent.change(box, { target: { value: 'mail@a', selectionStart: 6, selectionEnd: 6 } })
+
+        expect(screen.queryByRole('listbox')).toBeNull()
     })
 })

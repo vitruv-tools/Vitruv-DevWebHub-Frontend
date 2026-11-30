@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { persistProfileToken, syncUserSession } from './user-api.ts'
+import { listUsers, persistProfileToken, syncUserSession } from './user-api.ts'
 import { tokenStorage } from '../../auth/utils/token-storage.ts'
 
 const profile = {
@@ -46,5 +46,27 @@ describe('user-api session token', () => {
     it('persists the token only when the caller asks', () => {
         persistProfileToken(profile)
         expect(tokenStorage.getProfileToken('ada')).toBe('issued-token')
+    })
+})
+
+describe('listUsers', () => {
+    beforeEach(() => {
+        vi.stubGlobal('fetch', vi.fn())
+    })
+
+    afterEach(() => {
+        vi.unstubAllGlobals()
+    })
+
+    it('loads the user directory and forwards the AbortSignal', async () => {
+        const controller = new AbortController()
+        const users = [{ id: '1', username: 'ada', displayName: 'Ada' }]
+        vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify(users), { status: 200 }))
+
+        await expect(listUsers(controller.signal)).resolves.toEqual(users)
+        expect(fetch).toHaveBeenCalledWith(
+            expect.stringMatching(/\/v1\/users$/),
+            expect.objectContaining({ signal: controller.signal }),
+        )
     })
 })
