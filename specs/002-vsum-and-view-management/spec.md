@@ -10,6 +10,8 @@
 
 > **Revised 2026-11-24** after an independent review against the code at 08b90a7: corrected the restore and error paths (empty picker, unhandled view-opening errors, non-silent server-VSUM probe), added server-side constraints (one open view per VSUM, 409 on an open inconsistency), stated the multi-selection default, withdrew FR-017 as a requirement and corrected overstated test claims.
 
+> **Updated 2026-12-01** to frontend main f6949ec and PR #5: reopening the picker with a remembered view now shows the loading state, and the picker hook is now tested.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Open a view on an existing VSUM (Priority: P1)
@@ -29,7 +31,7 @@ A signed-in user with no open view is presented with a full-screen picker of thr
 5. **Given** multi-selection is disabled, **When** the user clicks an object, **Then** the view is opened immediately with that single object.
 6. **Given** the user confirms the object selection, **Then** the configuration (VSUM, view type, selected object classes) is remembered in the browser *before* the view is opened on the server; then the metamodel (class structure) of the VSUM is loaded, the VSUM name appears as a chip in the top bar, the view is opened on the server and its resources are shown in the editor (src/modules/model-editor/view/hooks/useOpenView.ts:90-96, src/modules/model-editor/view/components/editor/ModelManagerPage.tsx:113-137).
 
-*Test coverage*: No component or hook test for the picker (`useOpenView`, `OpenViewModal`). For SET_VIEW, `src/modules/model-editor/state/manage-view-reducer.test.ts` covers only matching each resource's root class to an ecore model, the resulting order and the missing-root-type error; the resource converter is mocked there (manage-view-reducer.test.ts:7-11). The resource conversion itself is covered by `resources-api-to-structured-converter.test.ts` (one fixture).
+*Test coverage*: Since main f6949ec, `src/modules/model-editor/view/hooks/useOpenView.test.ts` covers the hook: the picker shown at once and loaded without a remembered configuration, nothing loaded while closed, loading on a later opening; `OpenViewModal` has no component test. For SET_VIEW, `src/modules/model-editor/state/manage-view-reducer.test.ts` covers only matching each resource's root class to an ecore model, the resulting order and the missing-root-type error; the resource converter is mocked there (manage-view-reducer.test.ts:7-11). The resource conversion itself is covered by `resources-api-to-structured-converter.test.ts` (one fixture).
 
 ---
 
@@ -43,12 +45,12 @@ A user who reloads the page returns directly to the view they last opened, witho
 
 **Acceptance Scenarios**:
 
-1. **Given** a remembered configuration whose VSUM, view type and all object classes still exist, **When** the editor is shown, **Then** the view is opened directly while "Loading VSUMs…" is displayed.
+1. **Given** a remembered configuration whose VSUM, view type and all object classes still exist, **When** the editor is shown, **Then** the view is opened directly while "Loading VSUMs…" is displayed. This also holds when the picker is reopened on the same page (main f6949ec: src/modules/model-editor/view/hooks/useOpenView.ts:39-59); at 08b90a7 a reopened picker kept showing the old, clickable columns while the view was restored in the background.
 2. **Given** a remembered configuration whose VSUM, view type or any object class no longer exists, **When** restoring, **Then** the remembered configuration is discarded and the picker is shown, but without loading VSUMs or metamodels: no VSUM is listed and the create dialog offers no metamodel until the page is reloaded (src/modules/model-editor/view/hooks/useOpenView.ts:110-135, 214) [NEEDS CLARIFICATION: is the empty picker intended, or should it load VSUMs and metamodels as in the no-configuration path?].
 3. **Given** a server request fails while the configuration is being resolved (VSUM list, view types, selector), **Then** an error notification is shown, the error is logged as "Failed to restore cached view:", the configuration is discarded and the same empty picker is shown; the fallback that loads metamodels and VSUMs (useOpenView.ts:195-206) is not reached from the restore path (src/modules/model-editor/view/hooks/useOpenView.ts:139-143, 181-185).
 4. **Given** the configuration resolves, **When** loading the metamodel or opening the view then fails (for example, the server answers 409 because the VSUM has an open inconsistency), **Then** an error notification is shown but the failure is not handled: "Loading VSUMs…" stays on screen, the configuration is kept and every reload repeats the attempt (src/modules/model-editor/view/hooks/useOpenView.ts:137, src/modules/model-editor/view/components/editor/ModelManagerPage.tsx:113-137; backend InternalViewStrategyImpl.java:80-85) [NEEDS CLARIFICATION: intended behaviour when opening the restored view fails?].
 
-*Test coverage*: None.
+*Test coverage*: Since main f6949ec, `useOpenView.test.ts` covers scenario 1 (including reopening with a remembered configuration), scenario 2 for a missing VSUM (picker shown, configuration cleared) and a corrupt stored configuration, which is treated as none, cleared and followed by the loaded picker. Scenarios 3 and 4 are untested.
 
 ---
 
@@ -176,7 +178,7 @@ Base URL: `VITRUVIUS_SERVER_BASE_URL` (configured, or `<page-protocol>//<page-ho
 ### Measurable Outcomes
 
 - **SC-001**: After a reload, the user reaches the previously open view without using the picker whenever the remembered VSUM, view type and object classes still resolve and opening succeeds; in all other cases no view is opened from the remembered configuration (src/modules/model-editor/view/hooks/useOpenView.ts:102-144).
-- **SC-002**: Every failed server request is visible to the user as an error notification carrying the server's response body or the network error text; the most recent failure replaces an earlier notification (src/modules/model-editor/infra/vitruvius-client-impl.ts:13-28, src/common/systems/notification/NotificationProvider.tsx:25-28; the error callback for status 400 and a network failure is tested in `vitruvius-client-impl.test.ts:28-42`, the notification wiring is untested).
+- **SC-002**: Every failed server request is visible to the user as an error notification carrying the server's response body or the network error text; the most recent failure replaces an earlier notification (src/modules/model-editor/infra/vitruvius-client-impl.ts:13-28, src/common/systems/notification/NotificationProvider.tsx:25-28; the error callback for status 400 and a network failure is tested in `vitruvius-client-impl.test.ts:28-42`; since main f6949ec `NotificationProvider.test.tsx` covers showing and dismissing a notification, the wiring from the client to the notification is untested).
 - **SC-003**: DRAFT – proposed target: a user opens a view on an existing VSUM in at most 3 selections (VSUM, view type, object), plus the "Open View" click when multi-selection is enabled (the shipped default, .env:3), and under 30 seconds.
 - **SC-004**: DRAFT – proposed target: reload returns to the previously open view in 100 % of cases where the server state is unchanged. Known deviation of the as-built code: if the user selected a non-first object of a class, or several objects of one class, restore opens the first object of that class instead (src/modules/model-editor/view/hooks/useOpenView.ts:127-129).
 

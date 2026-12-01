@@ -10,6 +10,8 @@
 
 > **Revised 2026-11-24** after an independent review against the code at 08b90a7: corrected the tree highlight (FR-007), two out-of-range citations, the snapshot source and the contradiction between "no guessing" and the placeholder entity, replaced the highlight rules by an ordered rule list, added server-side enrichment, error notifications and selection details, and narrowed overstated test claims.
 
+> **Updated 2026-12-01** to frontend main f6949ec and PR #5: the snapshot caption is cleared while another item loads, and the tab is partly tested.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the model state an inconsistency refers to (Priority: P1)
@@ -28,7 +30,7 @@ On the Hub's "Visualization" tab the user sees the model returned by the server'
 4. **Given** the diagram, **Then** the user can zoom with the mouse wheel (factor 0.9 or 1.1 per wheel step, 0.25×–4× of the initial fit-to-panel size) around the cursor and pan by dragging; a movement under 6 px counts as a click (src/modules/inconsistency-hub/view/components/tabs/HubMermaidDiagram.tsx:209-222, 345-361, 386-399).
 5. **Given** the diagram cannot be rendered, **Then** the diagram source and the error message are shown instead (src/modules/inconsistency-hub/view/components/tabs/HubMermaidDiagram.tsx:249-255).
 
-*Test coverage*: Snapshot parsing and metamodel matching covered by `src/modules/inconsistency-hub/helpers/model-snapshot-helpers.test.ts`; snapshot request by `inconsistency-api.test.ts` ("loads persisted model snapshot for visualization"); diagram source by `src/modules/model-editor/converter/resources-structured-to-mermaid-converter.test.ts`. Rendering/zoom untested.
+*Test coverage*: Snapshot parsing and metamodel matching covered by `src/modules/inconsistency-hub/helpers/model-snapshot-helpers.test.ts`; snapshot request by `inconsistency-api.test.ts` ("loads persisted model snapshot for visualization"); diagram source by `src/modules/model-editor/converter/resources-structured-to-mermaid-converter.test.ts`. Since main f6949ec, `FilesChangedTab.test.tsx` covers scenario 1, the missing-metamodel error of scenario 3, and ignoring a late snapshot after the item changed. Rendering/zoom untested.
 
 ---
 
@@ -79,6 +81,7 @@ Clicking an element in the tree or diagram selects it (blue outline) and shows a
 - If the correspondence context cannot be loaded, a fallback context with the note "Correspondences could not be loaded." is used; the note itself is not displayed, but the client shows the server's error text as an error notification (src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx:154-163, src/modules/model-editor/infra/vitruvius-client-impl.ts:23-26).
 - An empty converted model shows "Model snapshot is empty. Park a new inconsistency from the editor (Update → dismiss prompt with X) after rebuilding the server so the model is captured at park time." (src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx:238-245).
 - The snapshot is reloaded whenever the inconsistency's title or message changes (e.g. when the live question replaces it) (src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx:142).
+- When another item is selected, or its title or message changes, the snapshot and the correspondences load again, and only the newest response is shown. The tree, the caption (metamodel, view type) and the user selection are cleared while loading. At 08b90a7 the caption kept the previous item's values until the new snapshot arrived; late responses were already ignored (main f6949ec: src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx:136-155, src/common/hooks/useAsyncData.ts:33-82).
 - The editor's own diagram (feature 003) allows zoom up to 8×, the Hub diagram up to 4× (src/modules/model-editor/view/components/editor/Mermaid.tsx:89, src/modules/inconsistency-hub/view/components/tabs/HubMermaidDiagram.tsx:356).
 
 ## Requirements *(mandatory)*
