@@ -32,6 +32,8 @@ describe('findActiveMention', () => {
         expect(findActiveMention('mail me@example', 15)).toBeNull()
         expect(findActiveMention('@ada done', 9)).toBeNull()
         expect(findActiveMention('@@ad', 4)).toBeNull()
+        expect(findActiveMention('a.b@ad', 6)).toBeNull()
+        expect(findActiveMention('a-@ad', 5)).toBeNull()
         expect(findActiveMention('no tag', 6)).toBeNull()
     })
 })
@@ -69,6 +71,29 @@ describe('applySuggestion', () => {
         expect(applySuggestion(text, active, 6, 'ada', 'replace')).toEqual({
             text: 'hi @ada , please',
             caret: 8,
+        })
+    })
+
+    it('replaces the rest of a name joined by punctuation', () => {
+        const text = 'hi @a.b now'
+        const active = findActiveMention(text, 5)!
+        expect(applySuggestion(text, active, 5, 'a.b', 'replace')).toEqual({
+            text: 'hi @a.b now',
+            caret: 8,
+        })
+        const dashed = 'hi @jean-luc, there'
+        expect(applySuggestion(dashed, findActiveMention(dashed, 6)!, 6, 'jean-luc')).toEqual({
+            text: 'hi @jean-luc , there',
+            caret: 13,
+        })
+    })
+
+    it('keeps punctuation that ends the tag', () => {
+        const text = 'see @ad. Next'
+        const active = findActiveMention(text, 7)!
+        expect(applySuggestion(text, active, 7, 'ada', 'replace')).toEqual({
+            text: 'see @ada . Next',
+            caret: 9,
         })
     })
 
@@ -151,6 +176,23 @@ describe('splitByMentions', () => {
     it('does not mark emails or longer words', () => {
         expect(splitByMentions('x@ada.com and @adam', ['ada'])).toEqual([
             { text: 'x@ada.com and @adam', start: 0 },
+        ])
+    })
+
+    it('only marks tags the server reads as tags', () => {
+        expect(splitByMentions('@ada @ada.later', ['ada'])).toEqual([
+            { text: '@ada', start: 0, mention: 'ada' },
+            { text: ' @ada.later', start: 4 },
+        ])
+        expect(splitByMentions('a.@ada x+@ada y-@ada a%@ada @ada@x', ['ada'])).toEqual([
+            { text: 'a.@ada x+@ada y-@ada a%@ada @ada@x', start: 0 },
+        ])
+        expect(splitByMentions('thanks @ada. And @ada-', ['ada'])).toEqual([
+            { text: 'thanks ', start: 0 },
+            { text: '@ada', start: 7, mention: 'ada' },
+            { text: '. And ', start: 11 },
+            { text: '@ada', start: 17, mention: 'ada' },
+            { text: '-', start: 21 },
         ])
     })
 

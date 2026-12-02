@@ -56,6 +56,9 @@ export function MentionTextField({
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
     const inputRef = useRef<HTMLTextAreaElement | null>(null)
     const pendingCaret = useRef<number | null>(null)
+    // Bumped on every accepted suggestion, so the caret is restored even when the
+    // text stays the same (accepting `ada` inside `@ada`).
+    const [caretRequest, setCaretRequest] = useState(0)
     const listboxId = useId()
     const optionId = (index: number) => `${listboxId}-option-${index}`
 
@@ -68,6 +71,7 @@ export function MentionTextField({
     }, [active, dismissedStart, candidates])
     const open = !disabled && suggestions.length > 0
     const selectedIndex = Math.min(highlight, Math.max(suggestions.length - 1, 0))
+    const activeOptionId = open ? optionId(selectedIndex) : undefined
 
     useEffect(() => {
         const position = pendingCaret.current
@@ -75,7 +79,15 @@ export function MentionTextField({
             pendingCaret.current = null
             inputRef.current.setSelectionRange(position, position)
         }
-    }, [value])
+    }, [value, caretRequest])
+
+    // Focus stays in the text box, so keep the highlighted option visible in the list.
+    useEffect(() => {
+        if (activeOptionId) {
+            // scrollIntoView is missing in some test environments (jsdom).
+            document.getElementById(activeOptionId)?.scrollIntoView?.({ block: 'nearest' })
+        }
+    }, [activeOptionId])
 
     function trackCaret(event: SyntheticEvent<HTMLTextAreaElement>) {
         setCaret(event.currentTarget.selectionStart ?? 0)
@@ -89,6 +101,7 @@ export function MentionTextField({
         // The browser moves the caret to the end when the value is replaced,
         // so it is put back after the render (see the effect above).
         pendingCaret.current = next.caret
+        setCaretRequest((request) => request + 1)
         setCaret(next.caret)
         setHighlight(0)
         onChange(next.text)
@@ -146,7 +159,7 @@ export function MentionTextField({
                         // Focus stays in the text box, so the highlighted option is announced
                         // through aria-activedescendant.
                         'aria-controls': open ? listboxId : undefined,
-                        'aria-activedescendant': open ? optionId(selectedIndex) : undefined,
+                        'aria-activedescendant': activeOptionId,
                     },
                 }}
             />

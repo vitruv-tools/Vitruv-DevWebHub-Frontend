@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MentionSuggestion } from '../../helpers/mentions.ts'
 import { MentionTextField } from './MentionTextField.tsx'
 
@@ -36,6 +36,51 @@ function currentValue(): string | null {
 }
 
 describe('MentionTextField', () => {
+    // jsdom has no scrollIntoView, so a mock is installed for every test and removed after.
+    const scrollIntoView = vi.fn()
+    beforeEach(() => {
+        scrollIntoView.mockClear()
+        Object.defineProperty(Element.prototype, 'scrollIntoView', {
+            value: scrollIntoView,
+            configurable: true,
+            writable: true,
+        })
+    })
+    afterEach(() => {
+        Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+    })
+
+    it('moves the caret after the tag when accepting leaves the text unchanged', () => {
+        render(<Harness initial="@ada x" />)
+        const box = screen.getByRole('textbox') as HTMLTextAreaElement
+        box.setSelectionRange(4, 4)
+        fireEvent.select(box)
+
+        fireEvent.keyDown(box, { key: 'Enter' })
+
+        expect(currentValue()).toBe('@ada x')
+        expect(box.selectionStart).toBe(5)
+
+        // The restored caret must not be applied again on the next edit.
+        box.setSelectionRange(0, 0)
+        fireEvent.select(box)
+        fireEvent.change(box, { target: { value: 'H@ada x', selectionStart: 1, selectionEnd: 1 } })
+        expect(box.selectionStart).toBe(1)
+    })
+
+    it('scrolls the highlighted option into view', () => {
+        render(<Harness />)
+        const box = screen.getByRole('textbox')
+        fireEvent.change(box, { target: { value: '@a', selectionStart: 2, selectionEnd: 2 } })
+        scrollIntoView.mockClear()
+
+        fireEvent.keyDown(box, { key: 'ArrowUp' })
+
+        const options = screen.getAllByRole('option')
+        expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+        expect(scrollIntoView.mock.contexts.at(-1)).toBe(options.at(-1))
+    })
+
     it('drops the rest of the tag when a suggestion is accepted with Enter', () => {
         const box = typeAndMoveCaretBack()
         expect(screen.getByRole('option', { name: /Ada Lovelace/ })).toBeTruthy()

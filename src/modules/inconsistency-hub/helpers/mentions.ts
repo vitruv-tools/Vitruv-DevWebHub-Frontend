@@ -46,15 +46,53 @@ export function mentionHint(mention: MentionHint): string {
     return mention.name
 }
 
-const WORD_CHAR = /[\p{L}\p{N}_]/u
+// The tag rules below match the server's (MentionService.BEFORE_TAG / AFTER_TAG), so the
+// UI only treats text as a tag when the server does.
+/** Letters, digits and `_`, in any script. */
+const WORD_CLASS = String.raw`\p{L}\p{N}_`
+/**
+ * What may not come right before the @ of a tag: word characters, another @ and what can
+ * appear in an e-mail's local part, so `a@b`, `a.b@c` and `@@name` are not tags.
+ */
+const NOT_BEFORE_TAG_CLASS = `${WORD_CLASS}@.+%-`
+
+const WORD_CHAR = new RegExp(`[${WORD_CLASS}]`, 'u')
+/** Characters that can join the parts of a name, as in `ada.lovelace` or `jean-luc`. */
+const JOINER_CHAR = /[.+-]/
+const NOT_BEFORE_TAG = new RegExp(`[${NOT_BEFORE_TAG_CLASS}]`, 'u')
 
 function isWordChar(char: string | undefined): boolean {
     return char !== undefined && char !== '' && WORD_CHAR.test(char)
 }
 
+/** The first index at or after `from` whose character does not pass `test`. */
+function skipWhile(text: string, from: number, test: (char: string) => boolean): number {
+    let index = from
+    while (index < text.length && test(text[index])) {
+        index += 1
+    }
+    return index
+}
+
+const isJoinerChar = (char: string) => JOINER_CHAR.test(char)
+
+/**
+ * Where the tag continuing at `from` ends: word characters, plus `.`, `+` or `-` when
+ * a word character follows them. Punctuation at the end (`@ada.`) is not part of the tag.
+ */
+function tagEnd(text: string, from: number): number {
+    let end = skipWhile(text, from, isWordChar)
+    let next = skipWhile(text, end, isJoinerChar)
+    while (next > end && isWordChar(text[next])) {
+        end = skipWhile(text, next, isWordChar)
+        next = skipWhile(text, end, isJoinerChar)
+    }
+    return end
+}
+
 /**
  * Finds the `@query` the caret is in, or null. The @ must start a word, so
- * an email address like `a@b` doesn't open the list.
+ * an email address like `a@b` or `a.b@c` doesn't open the list.
  */
 export function findActiveMention(text: string, caret: number): ActiveMention | null {
     caret = Math.min(caret, text.length)
@@ -63,7 +101,7 @@ export function findActiveMention(text: string, caret: number): ActiveMention | 
         const char = text[index]
         if (char === '@') {
             const before = text[index - 1]
-            if (before !== undefined && (isWordChar(before) || before === '@')) {
+            if (before !== undefined && NOT_BEFORE_TAG.test(before)) {
                 return null
             }
             return { start: index, query: text.slice(index + 1, caret) }
@@ -85,8 +123,9 @@ export type SuggestionMode = 'replace' | 'insert'
 
 /**
  * Replaces the `@query` with `@name` and a space (unless a space follows already).
- * In `replace` mode the word characters right after the caret, the rest of the tag being
- * edited, are dropped as well; punctuation and the following text are kept.
+ * In `replace` mode the rest of the tag after the caret is dropped as well, including
+ * name parts joined by `.`, `+` or `-` (`@a|.b` becomes `@a.b`); punctuation that ends
+ * the tag and the following text are kept.
  * Returns the new text and the caret position after the inserted tag.
  */
 export function applySuggestion(
@@ -98,9 +137,7 @@ export function applySuggestion(
 ): { text: string; caret: number } {
     let end = Math.min(caret, text.length)
     if (mode === 'replace') {
-        while (end < text.length && isWordChar(text[end])) {
-            end += 1
-        }
+        end = tagEnd(text, end)
     }
     const rest = text.slice(end)
     const needsSpace = rest === '' || !/^\s/.test(rest)
@@ -171,16 +208,16 @@ export function splitByMentions(body: string, names: string[]): BodySegment[] {
         return [{ text: body, start: 0 }]
     }
     unique.sort((a, b) => b.length - a.length)
-    // Matches `@name` for any of the known names, case-insensitively:
-    // - `(?<![\p{L}\p{N}_@])` the @ must not follow a letter, digit, _ or another @,
-    //   so e-mail addresses (`a@b`) and `@@name` are not tags.
+    // Matches `@name` for any of the known names, case-insensitively, with the server's guards:
+    // - `(?<![NOT_BEFORE_TAG_CLASS])` the @ must not follow a word or e-mail character.
     // - `@(name1|name2|...)` the names, escaped and longest first so `@adam` is not
     //   cut short to `@ada`. The matched name is captured in group 1.
-    // - `(?![\p{L}\p{N}_])` the name must end there, so `@adam` is not read as the tag
-    //   `@ada` followed by `m`.
+    // - `(?![WORD_CLASS@])` the name must end there, so `@adam` is not `@ada` followed by `m`.
+    // - `(?![.+-]+[WORD_CLASS])` nor continue as a longer name, so `@ada.later` is not `@ada`.
     // The `u` flag enables the Unicode classes (\p{L} letters, \p{N} digits).
+    const alternatives = unique.map(escapeRegExp).join('|')
     const pattern = new RegExp(
-        String.raw`(?<![\p{L}\p{N}_@])@(${unique.map(escapeRegExp).join('|')})(?![\p{L}\p{N}_])`,
+        `(?<![${NOT_BEFORE_TAG_CLASS}])@(${alternatives})(?![${WORD_CLASS}@])(?![.+-]+[${WORD_CLASS}])`,
         'giu',
     )
     const segments: BodySegment[] = []
