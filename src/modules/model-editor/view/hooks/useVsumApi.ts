@@ -1,7 +1,5 @@
-import { isNil } from '../../../../common/utils/nil-utils.ts'
 import type { SelectorDto, VsumDto } from '../../types/api-vitruvius-model.ts'
 import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
-import { loadVitruvServerVsum } from './load-vitruv-server-vsum.ts'
 
 /**
  * Provides a set of functions to interact with the Vitruvius API.
@@ -12,7 +10,7 @@ import { loadVitruvServerVsum } from './load-vitruv-server-vsum.ts'
  * - `createVsum`: Creates a new visual summary (Vsum) for a given metamodel.
  * - `updateVsumInfo`: Updates the name and description of an existing Vsum.
  * - `deleteVsum`: Deletes a specified Vsum.
- * - `loadVsums`: Loads all existing Vsums, including the Vitruv server Vsum if applicable.
+ * - `loadVsums`: Loads all existing Vsums of the server.
  * - `loadViewTypes`: Retrieves the view types associated with a given Vsum.
  * - `createSelector`: Creates a selector for a specified view type within a Vsum.
  */
@@ -52,11 +50,7 @@ export function useVsumApi(client: VitruviusClient) {
     async function loadVsums() {
         const response = await client.request('/v1/vsums')
         const vsums: VsumDto[] = await response.json()
-
-        const vitruvServerVsum = await loadVitruvServerVsum(client)
-        const allVsums = isNil(vitruvServerVsum) ? vsums : [vitruvServerVsum, ...vsums]
-
-        return allVsums
+        return vsums
     }
 
     async function loadViewTypes(vsumId: string) {
