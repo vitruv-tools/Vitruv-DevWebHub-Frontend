@@ -24,8 +24,25 @@ const edit = (
     removedLines: number[],
     addedLines: number[],
 ): Change => ({ status: 'M', path, before, after, removedLines, addedLines })
+const add = (path: string, after: string): Change => ({
+    ...edit(
+        path,
+        '',
+        after,
+        [],
+        after.split('\n').map((_line, index) => index + 1),
+    ),
+    status: 'A',
+})
+const manifest = (dependencies: object, version = '0.0.0') =>
+    JSON.stringify({ name: 'm', version, dependencies }, null, 4)
 const scaffold = commit('scaffold', [
-    edit('packages/model/src/index.ts', '', 'export {}\n', [], [1]),
+    add('packages/model/package.json', manifest({})),
+    add('packages/model/tsconfig.json', '{ "extends": "../../tsconfig.base.json" }\n'),
+    add('packages/model/src/index.ts', 'export {}\n'),
+    edit('package.json', manifest({}), manifest({ '@vitruv-tools/devwebhub-model': '*' }), [], [4]),
+    edit('package-lock.json', '{}', '{ }', [1], [1]),
+    edit('sonar-project.properties', 'a=src/x\n', 'a=packages/model/src/x\n', [1], [1]),
 ])
 const move = commit('move', [
     rename('src/modules/model-editor/types/a.ts', 'packages/model/src/types/a.ts'),
@@ -58,6 +75,27 @@ describe('check-move-commits', () => {
         const production = commit('fix', [edit('src/main.tsx', 'a\n', 'b\n', [1], [1])])
         expect(checkMoveCommits([production, scaffold, move, imports])).toEqual([
             expect.stringContaining('only test files'),
+        ])
+    })
+
+    it('fails a scaffold commit with other changes', () => {
+        // Copilot review of PR #49: the scaffold commit must not hide production changes.
+        const withCode = commit('scaffold', [
+            ...scaffold.files,
+            edit('src/main.tsx', 'a\n', 'b\n', [1], [1]),
+            add('packages/model/src/model.ts', 'export const m = 1\n'),
+            edit('package.json', manifest({}), manifest({}, '1.0.0'), [3], [3]),
+        ])
+        const withEntryCode = commit('scaffold', [
+            add('packages/model/src/index.ts', 'export const m = 1\n'),
+        ])
+        expect(checkMoveCommits([withCode, move, imports])).toEqual([
+            expect.stringContaining('src/main.tsx'),
+            expect.stringContaining('packages/model/src/model.ts'),
+            expect.stringContaining('package.json: changes outside the dependency fields'),
+        ])
+        expect(checkMoveCommits([withEntryCode, move, imports])).toEqual([
+            expect.stringContaining('packages/model/src/index.ts'),
         ])
     })
 
@@ -125,8 +163,6 @@ describe('check-move-commits', () => {
     })
 
     it('accepts dependency fields, lock file, baseline and folder mapping only', () => {
-        const manifest = (deps: object, version = '0.0.0') =>
-            JSON.stringify({ name: 'm', version, dependencies: deps }, null, 4)
         const mapping = (folders: string) =>
             `const A = 1\n// folder-mapping:start\nconst FOLDER_MAPPING = [${folders}]\n// folder-mapping:end\n`
         const allowed = commit('imports', [

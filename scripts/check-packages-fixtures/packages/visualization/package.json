@@ -1,0 +1,8 @@
+{
+    "name": "@vitruv-tools/devwebhub-visualization",
+    "private": true,
+    "exports": {
+        ".": "./src/index.ts",
+        "./internal": "./src/internal.ts"
+    }
+}

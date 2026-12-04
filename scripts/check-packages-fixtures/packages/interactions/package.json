@@ -1,0 +1,7 @@
+{
+    "name": "@vitruv-tools/devwebhub-interactions",
+    "private": true,
+    "exports": {
+        ".": "./src/index.ts"
+    }
+}
