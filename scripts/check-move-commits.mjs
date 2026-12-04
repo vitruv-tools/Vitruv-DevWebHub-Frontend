@@ -2,7 +2,9 @@
 //
 //   node scripts/check-move-commits.mjs <base> [head]
 //
-// A move PR has three commits: (1) scaffold, (2) renames only, with 100 % similarity, (3) only
+// A move PR has three commits: (1) scaffold: only new package.json, tsconfig.json and an empty
+// src/index.ts of the new package, the dependency fields of the root package.json,
+// package-lock.json and sonar-project.properties; (2) renames only, with 100 % similarity; (3) only
 // import and export statements, whole vi.mock calls, package.json dependency fields,
 // package-lock.json, package-baseline.json and the folder mapping of scripts/check-packages.mjs.
 // A fourth, leading commit may add or change tests (*.test.ts, *.test.tsx, src/test-helper/**).
@@ -19,6 +21,10 @@ import ts from 'typescript'
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies']
 const FREE_FILES = new Set(['package-lock.json', 'package-baseline.json'])
 const PACKAGE_CHECK = 'scripts/check-packages.mjs'
+const SCAFFOLD_FILES =
+    /^(packages|platforms)\/[^/]+\/(package\.json|tsconfig\.json|src\/index\.ts)$/
+// Configuration that names moved paths (research R3), e.g. the Sonar resourceKey.
+const SCAFFOLD_CONFIG = new Set(['package-lock.json', 'sonar-project.properties'])
 const MAPPING_BLOCK = /\/\/ folder-mapping:start\n[\s\S]*?\/\/ folder-mapping:end\n/
 
 const isTestOnly = (path) => /\.test\.tsx?$/.test(path) || path.startsWith('src/test-helper/')
@@ -65,6 +71,23 @@ function withoutDependencies(json) {
     const manifest = JSON.parse(json || '{}')
     for (const field of DEPENDENCY_FIELDS) delete manifest[field]
     return JSON.stringify(manifest)
+}
+
+/** Problems of one file of the scaffold commit, or [] if the change is allowed. */
+function scaffoldCommitProblems(change) {
+    const { path } = change
+    if (SCAFFOLD_CONFIG.has(path)) return []
+    if (path === 'package.json') {
+        return withoutDependencies(change.before) === withoutDependencies(change.after)
+            ? []
+            : [`${path}: changes outside the dependency fields`]
+    }
+    if (!SCAFFOLD_FILES.test(path)) return [`${path}: not allowed in the scaffold commit`]
+    if (change.status !== 'A') return [`${path}: only new package files (status ${change.status})`]
+    if (path.endsWith('/src/index.ts') && change.after.trim() !== 'export {}') {
+        return [`${path}: the new entry must contain only export {}`]
+    }
+    return []
 }
 
 /** Problems of one file of the import commit, or [] if the change is allowed. */
@@ -124,8 +147,13 @@ export function checkMoveCommits(commits) {
             `expected three commits (scaffold, move, imports), or four with a leading test commit; found ${commits.length}`,
         ]
     }
-    const [, move, imports] = rest
+    const [scaffold, move, imports] = rest
     const problems = []
+    for (const change of scaffold.files) {
+        problems.push(
+            ...scaffoldCommitProblems(change).map((problem) => `${label(scaffold)}: ${problem}`),
+        )
+    }
     for (const change of move.files) {
         if (change.status !== 'R' || change.similarity !== 100) {
             problems.push(
