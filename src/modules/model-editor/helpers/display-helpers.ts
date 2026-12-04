@@ -1,7 +1,6 @@
 import type { StructuredAttribute, StructuredResource } from '../types/structured-resource.ts'
-import { truncate } from '../../../common/utils/string-utils.ts'
+import { truncate, isNil } from '@vitruv-tools/devwebhub-ui-common'
 import type { InputErrorSeverity } from '../types/error.ts'
-import { isNil } from '../../../common/utils/nil-utils.ts'
 import type { StructuredEcorePropertyInfo } from '../types/structured-ecore-model.ts'
 
 /**

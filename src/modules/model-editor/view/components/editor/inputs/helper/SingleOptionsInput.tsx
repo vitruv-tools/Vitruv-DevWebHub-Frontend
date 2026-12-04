@@ -1,6 +1,6 @@
 import { Autocomplete } from '@mui/material'
 import TextField from '@mui/material/TextField'
-import { normalizeNil } from '../../../../../../../common/utils/nil-utils.ts'
+import { normalizeNil } from '@vitruv-tools/devwebhub-ui-common'
 
 interface Props {
     value: string | undefined

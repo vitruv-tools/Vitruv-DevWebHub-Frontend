@@ -3,9 +3,13 @@ import type {
     StructuredResource,
     StructuredSimpleReference,
 } from '../types/structured-resource.ts'
-import { isNil, isNotNil } from '../../../common/utils/nil-utils.ts'
-import { randomString, truncate } from '../../../common/utils/string-utils.ts'
-import { normalizeAsArray } from '../../../common/utils/array-utils.ts'
+import {
+    isNil,
+    isNotNil,
+    randomString,
+    truncate,
+    normalizeAsArray,
+} from '@vitruv-tools/devwebhub-ui-common'
 import { structuredResourceShortLabel } from '../helpers/display-helpers.ts'
 
 export type MermaidHighlightOptions = {

@@ -1,4 +1,4 @@
-import { enumeratePrefixes } from '../../../../../../common/utils/string-utils.ts'
+import { enumeratePrefixes } from '@vitruv-tools/devwebhub-ui-common'
 import { Breadcrumbs, Chip } from '@mui/material'
 
 interface Props {

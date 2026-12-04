@@ -1,5 +1,5 @@
 import type { StructuredEcoreModel } from '../../model-editor/types/structured-ecore-model.ts'
-import { isNil, isNotNil } from '../../../common/utils/nil-utils.ts'
+import { isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 
 /** Parse resource set JSON from open-view / model-snapshot API (always a JSON array). */
 export function parseEncodedResourceSet(encodedResourceSet: string): unknown[] {
