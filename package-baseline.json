@@ -1,0 +1,190 @@
+[
+    {
+        "importer": "src/common/components/CustomTreeView.test.tsx",
+        "target": "src/modules/model-editor/types/tree-node.ts"
+    },
+    {
+        "importer": "src/common/components/CustomTreeView.tsx",
+        "target": "src/modules/model-editor/helpers/display-helpers.ts"
+    },
+    {
+        "importer": "src/common/components/CustomTreeView.tsx",
+        "target": "src/modules/model-editor/types/error.ts"
+    },
+    {
+        "importer": "src/common/components/CustomTreeView.tsx",
+        "target": "src/modules/model-editor/types/tree-node.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/api/inconsistency-api.test.ts",
+        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/api/inconsistency-api.ts",
+        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/api/inconsistency-api.ts",
+        "target": "src/modules/model-editor/types/api-propagation-task.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/describe-interaction-choice.test.ts",
+        "target": "src/modules/model-editor/types/api-propagation-task.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/describe-interaction-choice.ts",
+        "target": "src/modules/model-editor/helpers/build-interaction-response.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/describe-interaction-choice.ts",
+        "target": "src/modules/model-editor/types/api-propagation-task.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/inconsistency-highlight-helpers.test.ts",
+        "target": "src/modules/model-editor/types/structured-resource.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/inconsistency-highlight-helpers.ts",
+        "target": "src/modules/model-editor/helpers/structured-resource-helpers.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/inconsistency-highlight-helpers.ts",
+        "target": "src/modules/model-editor/types/structured-resource.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/inconsistency-model-enrichment.test.ts",
+        "target": "src/modules/model-editor/types/structured-resource.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/inconsistency-model-enrichment.ts",
+        "target": "src/modules/model-editor/helpers/structured-resource-helpers.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/inconsistency-model-enrichment.ts",
+        "target": "src/modules/model-editor/types/structured-resource.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/mermaid-highlight-overlays.ts",
+        "target": "src/modules/model-editor/converter/resources-structured-to-mermaid-converter.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/mermaid-highlight-overlays.ts",
+        "target": "src/modules/model-editor/helpers/display-helpers.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/mermaid-highlight-overlays.ts",
+        "target": "src/modules/model-editor/types/structured-resource.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/model-snapshot-helpers.test.ts",
+        "target": "src/modules/model-editor/types/structured-ecore-model.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/model-snapshot-helpers.ts",
+        "target": "src/modules/model-editor/types/structured-ecore-model.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/snapshot-correspondences.test.ts",
+        "target": "src/modules/model-editor/types/structured-resource.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/snapshot-correspondences.ts",
+        "target": "src/modules/model-editor/helpers/structured-resource-helpers.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/helpers/snapshot-correspondences.ts",
+        "target": "src/modules/model-editor/types/structured-resource.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/types/open-inconsistency.ts",
+        "target": "src/modules/model-editor/types/api-propagation-task.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/InconsistencyHubPage.tsx",
+        "target": "src/modules/model-editor/infra/vitruvius-client-impl.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/InconsistencyHubPage.tsx",
+        "target": "src/modules/model-editor/types/api-propagation-task.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/InconsistencyHubPage.tsx",
+        "target": "src/modules/model-editor/view/components/management/PropagationProgressOverlay.tsx"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/InconsistencyHubPage.tsx",
+        "target": "src/modules/model-editor/view/components/management/UserInteractionModal.tsx"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/CommentsTab.test.tsx",
+        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/CommentsTab.tsx",
+        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/CommitsTab.test.tsx",
+        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/CommitsTab.tsx",
+        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/CorrespondencePanel.tsx",
+        "target": "src/modules/model-editor/helpers/display-helpers.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/CorrespondencePanel.tsx",
+        "target": "src/modules/model-editor/types/structured-resource.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.test.tsx",
+        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx",
+        "target": "src/modules/model-editor/converter/ecore-model-api-to-structured-converter.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx",
+        "target": "src/modules/model-editor/converter/resources-api-to-structured-converter.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx",
+        "target": "src/modules/model-editor/helpers/display-helpers.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx",
+        "target": "src/modules/model-editor/helpers/structured-resource-helpers.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx",
+        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx",
+        "target": "src/modules/model-editor/types/api-ecore-model.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx",
+        "target": "src/modules/model-editor/types/structured-resource.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx",
+        "target": "src/modules/model-editor/types/tree-node.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/HubMermaidDiagram.tsx",
+        "target": "src/modules/model-editor/converter/resources-structured-to-mermaid-converter.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/HubMermaidDiagram.tsx",
+        "target": "src/modules/model-editor/helpers/structured-resource-helpers.ts"
+    },
+    {
+        "importer": "src/modules/inconsistency-hub/view/components/tabs/HubMermaidDiagram.tsx",
+        "target": "src/modules/model-editor/types/structured-resource.ts"
+    }
+]
