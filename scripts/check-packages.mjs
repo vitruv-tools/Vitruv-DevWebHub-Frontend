@@ -218,6 +218,29 @@ function checkManifests(model) {
     return errors
 }
 
+// Package manifest of spec 007 data-model.md: the public entry is the only export.
+const PUBLIC_EXPORTS = JSON.stringify({ '.': './src/index.ts' })
+
+/** Package-name imports are resolved to src/index.ts, so every workspace must provide it. */
+function checkEntries(root, model) {
+    const errors = []
+    for (const workspace of model.workspaces) {
+        if (JSON.stringify(workspace.manifest.exports) !== PUBLIC_EXPORTS) {
+            errors.push({
+                manifest: workspace.manifestPath,
+                problem: `exports must be ${PUBLIC_EXPORTS} only`,
+            })
+        }
+        if (!fs.existsSync(path.join(root, workspace.entry))) {
+            errors.push({
+                manifest: workspace.manifestPath,
+                problem: `${workspace.entry} does not exist`,
+            })
+        }
+    }
+    return errors
+}
+
 const entryKey = ({ importer, target }) => `${importer}\n${target}`
 const byKey = (a, b) => (entryKey(a) < entryKey(b) ? -1 : entryKey(a) > entryKey(b) ? 1 : 0)
 
@@ -262,17 +285,29 @@ export function checkPackages({ root, baseline = [] }) {
     const newViolations = violations.filter((violation) => !baselineKeys.has(entryKey(violation)))
     const staleEntries = baseline.filter((entry) => !found.has(entryKey(entry)))
     const manifestErrors = checkManifests(model)
+    const entryErrors = checkEntries(root, model)
     return {
         violations,
         newViolations,
         staleEntries,
         manifestErrors,
-        ok: newViolations.length === 0 && staleEntries.length === 0 && manifestErrors.length === 0,
+        entryErrors,
+        ok:
+            newViolations.length === 0 &&
+            staleEntries.length === 0 &&
+            manifestErrors.length === 0 &&
+            entryErrors.length === 0,
     }
 }
 
 /** Formats the errors of a check result, one line each. */
-export function formatReport({ violations, newViolations, staleEntries, manifestErrors }) {
+export function formatReport({
+    violations,
+    newViolations,
+    staleEntries,
+    manifestErrors,
+    entryErrors = [],
+}) {
     const lines = []
     for (const v of newViolations) {
         lines.push(
@@ -289,6 +324,7 @@ export function formatReport({ violations, newViolations, staleEntries, manifest
             `${e.importerPackage} → ${e.targetPackage}: ${e.manifest} declares ${e.dependency}, which the dependency table does not allow`,
         )
     }
+    for (const e of entryErrors) lines.push(`${e.manifest}: ${e.problem}`)
     const known = violations.length - newViolations.length
     lines.push(`${lines.length} error(s); ${known} known violation(s) in ${BASELINE_FILE}`)
     return lines.join('\n')
