@@ -58,6 +58,14 @@ describe('check-packages', () => {
         ])
     })
 
+    it('applies the test-helper rule also within the root application', () => {
+        // Copilot review of PR #49: src/app and src/test-helper both belong to the assembly.
+        expect(violationsOf('src/app/uses-test-helper.ts')).toMatchObject([
+            { importerPackage: 'assembly', targetPackage: 'assembly' },
+        ])
+        expect(violationsOf('src/test-helper/uses-helper.ts')).toEqual([])
+    })
+
     it('checks relative imports into folder-mapped code against the table only', () => {
         expect(violationsOf(`${SRC_HUB}/allowed-relative.ts`)).toEqual([])
         expect(violationsOf(`${SRC_HUB}/forbidden-relative.ts`)).toMatchObject([
