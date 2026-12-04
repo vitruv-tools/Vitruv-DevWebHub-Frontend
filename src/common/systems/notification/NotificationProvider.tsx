@@ -1,7 +1,6 @@
 import { Button, Snackbar, SnackbarContent } from '@mui/material'
 import { useCallback, useState } from 'react'
-import { isNotNil } from '../../utils/nil-utils.ts'
-import type { ChildrenProps } from '../../types.ts'
+import { isNotNil, type ChildrenProps } from '@vitruv-tools/devwebhub-ui-common'
 import { NotificationContext, type NotificationColor as Color } from './useNotify.ts'
 
 /**

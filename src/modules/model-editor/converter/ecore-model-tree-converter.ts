@@ -4,7 +4,7 @@ import type {
     StructuredEcoreModel,
     StructuredEcorePackageEntry,
 } from '../types/structured-ecore-model.ts'
-import { isNil } from '../../../common/utils/nil-utils.ts'
+import { isNil } from '@vitruv-tools/devwebhub-ui-common'
 import { getTypeOutput } from '../helpers/display-helpers.ts'
 
 /**

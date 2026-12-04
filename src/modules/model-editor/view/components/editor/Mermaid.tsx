@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef } from 'react'
 import mermaid from 'mermaid'
 import svgPanZoom from 'svg-pan-zoom'
-import { isNil } from '../../../../../common/utils/nil-utils.ts'
+import { isNil } from '@vitruv-tools/devwebhub-ui-common'
 import type { StructuredResource } from '../../../types/structured-resource.ts'
 import { ResourcesStructuredToMermaidConverter } from '../../../converter/resources-structured-to-mermaid-converter.ts'
 import { useTheme } from '@mui/material'

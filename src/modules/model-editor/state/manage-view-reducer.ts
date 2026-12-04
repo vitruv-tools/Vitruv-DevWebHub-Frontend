@@ -1,4 +1,4 @@
-import { isNil, isNotNil } from '../../../common/utils/nil-utils.ts'
+import { isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 import { editViewReducer } from './edit-view-reducer.ts'
 import type { ManageViewAction } from './manage-view-actions.ts'
 import type { View } from '../types/structured-vitruvius-model.ts'

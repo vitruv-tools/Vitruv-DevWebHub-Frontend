@@ -2,7 +2,7 @@ import type { StructuredResource } from '../types/structured-resource.ts'
 import type { TreeNode, TreeNodeOption } from '../types/tree-node.ts'
 import { structuredResourceLabel } from '../helpers/display-helpers.ts'
 import type { EditViewAction } from '../state/edit-view-actions.ts'
-import { normalizeAsArray } from '../../../common/utils/array-utils.ts'
+import { normalizeAsArray } from '@vitruv-tools/devwebhub-ui-common'
 import { match } from '../helpers/structured-resource-helpers.ts'
 
 /**

@@ -3,8 +3,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
 import { useVsumApi } from './useVsumApi.ts'
 import { useViewConfigCache } from './useViewConfigCache.ts'
-import { isNil, isNotNil } from '../../../../common/utils/nil-utils.ts'
-import { useOnChange } from '../../../../common/hooks/useOnChange.ts'
+import { isNil, isNotNil, useOnChange } from '@vitruv-tools/devwebhub-ui-common'
 
 export type OpenViewLogic = {
     mode: 'loading' | 'select'

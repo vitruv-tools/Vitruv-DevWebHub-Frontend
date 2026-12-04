@@ -1,5 +1,5 @@
 import { Backdrop, CircularProgress, Typography } from '@mui/material'
-import { ColumnLayout } from '../../../../../common/components/flex.tsx'
+import { ColumnLayout } from '@vitruv-tools/devwebhub-ui-common'
 
 type Props = {
     open: boolean

@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useAsyncData } from '../../../../../common/hooks/useAsyncData.ts'
-import { useOnChange } from '../../../../../common/hooks/useOnChange.ts'
+import { useAsyncData, useOnChange, isNil } from '@vitruv-tools/devwebhub-ui-common'
 import { Box, CircularProgress, Typography } from '@mui/material'
 import type { VitruviusClient } from '../../../../model-editor/infra/vitruvius-client.ts'
 import {
@@ -17,7 +16,6 @@ import { structuredResourceLabel } from '../../../../model-editor/helpers/displa
 import { CustomTreeView } from '../../../../../common/components/CustomTreeView.tsx'
 import type { TreeNode } from '../../../../model-editor/types/tree-node.ts'
 import { HubMermaidDiagram } from './HubMermaidDiagram.tsx'
-import { isNil } from '../../../../../common/utils/nil-utils.ts'
 import {
     ecoreModelsForResourceSet,
     parseEncodedResourceSet,
