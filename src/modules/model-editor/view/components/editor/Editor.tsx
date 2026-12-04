@@ -5,7 +5,7 @@ import type {
     StructuredSimpleReference,
 } from '../../../types/structured-resource.ts'
 import type { EditViewAction } from '../../../state/edit-view-actions.ts'
-import { isNil, isNotNil } from '../../../../../common/utils/nil-utils.ts'
+import { isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 import { getTypeOutput, structuredResourceShortLabel } from '../../../helpers/display-helpers.ts'
 import { PropertyInput } from './inputs/PropertyInput.tsx'
 import type { StructuredEcoreClass } from '../../../types/structured-ecore-model.ts'

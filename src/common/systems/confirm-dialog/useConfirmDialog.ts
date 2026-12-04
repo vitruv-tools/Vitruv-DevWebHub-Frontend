@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { isNil } from '../../utils/nil-utils.ts'
+import { isNil } from '@vitruv-tools/devwebhub-ui-common'
 
 export interface ConfirmDialogOptions {
     title: string

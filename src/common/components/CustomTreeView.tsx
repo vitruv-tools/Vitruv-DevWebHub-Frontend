@@ -1,5 +1,12 @@
 import * as React from 'react'
-import { useOnChange } from '../hooks/useOnChange.ts'
+import {
+    useOnChange,
+    type ChildrenProps,
+    BasicMenu,
+    isNil,
+    useControllableState,
+    ColumnLayout,
+} from '@vitruv-tools/devwebhub-ui-common'
 import { type ReactNode, useMemo, useState } from 'react'
 
 import { RichTreeView } from '@mui/x-tree-view/RichTreeView'
@@ -7,15 +14,10 @@ import { TreeItem, type TreeItemProps } from '@mui/x-tree-view/TreeItem'
 import { useTreeItemModel } from '@mui/x-tree-view/hooks'
 import { MenuItem, styled, Typography } from '@mui/material'
 import Box from '@mui/material/Box'
-import type { ChildrenProps } from '../types.ts'
 import type { TreeNode } from '../../modules/model-editor/types/tree-node.ts'
 import AddIcon from '@mui/icons-material/Add'
-import { BasicMenu } from './BasicMenu.tsx'
-import { isNil } from '../utils/nil-utils.ts'
 import type { InputErrorSeverity } from '../../modules/model-editor/types/error.ts'
 import { colorOfInputErrorSeverity } from '../../modules/model-editor/helpers/display-helpers.ts'
-import { useControllableState } from '../hooks/useControllableState.ts'
-import { ColumnLayout } from './flex.tsx'
 
 type IconMap = { [key: string]: React.ReactNode }
 

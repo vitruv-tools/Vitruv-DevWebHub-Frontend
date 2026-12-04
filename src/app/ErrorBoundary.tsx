@@ -1,6 +1,6 @@
 import React, { Component, type ErrorInfo, type ReactNode } from 'react'
 import { Box, Button, Paper, Typography } from '@mui/material'
-import { RowLayout } from '../common/components/flex.tsx'
+import { RowLayout } from '@vitruv-tools/devwebhub-ui-common'
 
 interface Props {
     children: ReactNode

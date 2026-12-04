@@ -1,8 +1,7 @@
 import type { StructuredResource } from '../../../types/structured-resource.ts'
 import type { EditViewAction } from '../../../state/edit-view-actions.ts'
-import { isNil } from '../../../../../common/utils/nil-utils.ts'
+import { isNil, ColumnLayout } from '@vitruv-tools/devwebhub-ui-common'
 import { Editor } from './Editor.tsx'
-import { ColumnLayout } from '../../../../../common/components/flex.tsx'
 
 interface Props {
     dispatchEditViewAction: (action: EditViewAction) => boolean

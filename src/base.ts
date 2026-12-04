@@ -1,4 +1,4 @@
-import { stringAsBoolean } from './common/utils/string-utils.ts'
+import { stringAsBoolean } from '@vitruv-tools/devwebhub-ui-common'
 
 // ------------------------------------------------------------------------------------------
 // These constants are loaded from the environment variables

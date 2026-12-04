@@ -1,7 +1,11 @@
-import { BaseFullscreenModal } from '../../../../../../../common/components/BaseFullscreenModal.tsx'
-import { ColumnLayout, RowLayout, Spacer } from '../../../../../../../common/components/flex.tsx'
+import {
+    BaseFullscreenModal,
+    ColumnLayout,
+    RowLayout,
+    Spacer,
+    useOnChange,
+} from '@vitruv-tools/devwebhub-ui-common'
 import { useState } from 'react'
-import { useOnChange } from '../../../../../../../common/hooks/useOnChange.ts'
 import {
     Button,
     IconButton,

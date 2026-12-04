@@ -1,4 +1,4 @@
-import { isNil } from '../../../../common/utils/nil-utils.ts'
+import { isNil } from '@vitruv-tools/devwebhub-ui-common'
 import type { StructuredResource } from '../../types/structured-resource.ts'
 
 export function requireOwnerIsNotNil(

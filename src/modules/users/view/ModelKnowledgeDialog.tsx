@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useOnChange } from '../../../common/hooks/useOnChange.ts'
+import { useOnChange } from '@vitruv-tools/devwebhub-ui-common'
 import {
     Box,
     Button,
