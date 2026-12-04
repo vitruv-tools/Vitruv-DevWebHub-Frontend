@@ -238,7 +238,11 @@ export function checkPackages({ root, baseline = [] }) {
         for (const { fileName: specifier } of importedFiles) {
             const resolved = resolveImport(specifier, importer, root, options, model)
             const targetOwner = resolved && model.ownerOf(resolved.file)
-            if (!targetOwner || targetOwner.name === owner.name) continue
+            if (!targetOwner) continue
+            // The test-helper rule applies also within the assembly, which owns src/test-helper.
+            const intoTestHelper =
+                resolved.file.startsWith(TEST_HELPER) && !importer.startsWith(TEST_HELPER)
+            if (targetOwner.name === owner.name && !intoTestHelper) continue
             const reasons = reasonsFor(importer, owner, resolved, targetOwner, model)
             if (reasons.length === 0) continue
             const violation = {
