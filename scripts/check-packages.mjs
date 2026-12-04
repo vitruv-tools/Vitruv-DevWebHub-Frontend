@@ -51,6 +51,8 @@ const FOLDER_MAPPING = [
     ['src/common/systems/', 'shell'],
     ['src/base.ts', 'shell'],
     ['src/app/ErrorBoundary.tsx', 'shell'],
+    ['src/common/components/CustomTreeView', 'visualization'],
+    // No code left after PR 3.1; the fixture of scripts/check-packages.test.ts still uses it.
     ['src/common/', 'ui-common'],
 ]
 const MAPPED_PLATFORMS = ['editor', 'hub']

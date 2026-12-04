@@ -1,4 +1,4 @@
-import { isNotNil } from '../../../../common/utils/nil-utils.ts'
+import { isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 
 export type CachedVsum = {
     vsumId: string

@@ -1,7 +1,6 @@
 import type { InputError } from '../../../../types/error.ts'
 import { useState } from 'react'
-import { ColumnLayout, RowLayout } from '../../../../../../common/components/flex.tsx'
-import { isNil } from '../../../../../../common/utils/nil-utils.ts'
+import { ColumnLayout, RowLayout, isNil } from '@vitruv-tools/devwebhub-ui-common'
 import { IconButton } from '@mui/material'
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
 import { InputErrorList } from './helper/InputErrorList.tsx'

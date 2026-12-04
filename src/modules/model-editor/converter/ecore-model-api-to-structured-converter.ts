@@ -12,9 +12,12 @@ import {
     type StructuredEcoreProperties,
     type StructuredEcorePropertyInfo,
 } from '../types/structured-ecore-model.ts'
-import { isNil, isNotNil } from '../../../common/utils/nil-utils.ts'
-import { normalizeAsArray } from '../../../common/utils/array-utils.ts'
-import { stringAsBoolean } from '../../../common/utils/string-utils.ts'
+import {
+    isNil,
+    isNotNil,
+    normalizeAsArray,
+    stringAsBoolean,
+} from '@vitruv-tools/devwebhub-ui-common'
 
 /**
  * A class for converting Ecore models from an API representation

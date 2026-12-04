@@ -1,6 +1,5 @@
 import type { StructuredResource } from '../types/structured-resource.ts'
-import { isNil, isNotNil } from '../../../common/utils/nil-utils.ts'
-import { normalizeAsArray } from '../../../common/utils/array-utils.ts'
+import { isNil, isNotNil, normalizeAsArray } from '@vitruv-tools/devwebhub-ui-common'
 
 /**
  * Searches for a structured resource by its unique identifier within a given resource or list of resources.

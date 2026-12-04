@@ -2,9 +2,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { checkInput } from './check-input'
 import { checkTypeConstraints, type InputError } from './type-checker'
 import type { StructuredEcorePropertyInfo } from '../../types/structured-ecore-model.ts'
-import { isNil, isNotNil } from '../../../../common/utils/nil-utils.ts'
+import { isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 
-vi.mock('../../../../common/utils/nil-utils.ts', () => ({
+vi.mock('@vitruv-tools/devwebhub-ui-common', async () => ({
+    ...(await vi.importActual<typeof import('@vitruv-tools/devwebhub-ui-common')>(
+        '@vitruv-tools/devwebhub-ui-common',
+    )),
     isNotNil: vi.fn(),
     isNil: vi.fn(),
 }))

@@ -13,8 +13,7 @@ import {
 import { listUsers, type KnowledgeMetamodel } from '../../../../users/api/user-api.ts'
 import { MentionTextField } from '../MentionTextField.tsx'
 import { useMemo, useState } from 'react'
-import { useAsyncData } from '../../../../../common/hooks/useAsyncData.ts'
-import { useOnChange } from '../../../../../common/hooks/useOnChange.ts'
+import { useAsyncData, useOnChange } from '@vitruv-tools/devwebhub-ui-common'
 import { Avatar, Box, Button, Stack, Tooltip, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 

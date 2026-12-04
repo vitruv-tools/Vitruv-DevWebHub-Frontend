@@ -1,11 +1,15 @@
 import type { Vsum } from '../../../types/structured-vitruvius-model.ts'
-import { BaseFullscreenModal } from '../../../../../common/components/BaseFullscreenModal.tsx'
-import { isNil } from '../../../../../common/utils/nil-utils.ts'
+import {
+    BaseFullscreenModal,
+    isNil,
+    useOnChange,
+    ColumnLayout,
+    RowLayout,
+    Spacer,
+} from '@vitruv-tools/devwebhub-ui-common'
 import TextField from '@mui/material/TextField'
 import { useState } from 'react'
-import { useOnChange } from '../../../../../common/hooks/useOnChange.ts'
 import { Button, Divider, Typography } from '@mui/material'
-import { ColumnLayout, RowLayout, Spacer } from '../../../../../common/components/flex.tsx'
 import type { VitruviusClient } from '../../../infra/vitruvius-client.ts'
 import { useVsumApi } from '../../hooks/useVsumApi.ts'
 import type { VsumDto } from '../../../types/api-vitruvius-model.ts'

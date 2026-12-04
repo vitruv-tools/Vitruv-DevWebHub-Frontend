@@ -1,5 +1,5 @@
 import type { StructuredResource } from '../types/structured-resource.ts'
-import { isNil, isNotNil } from '../../../common/utils/nil-utils.ts'
+import { isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 
 /**
  * A utility class for converting structured resource objects into an API-compatible format.

@@ -5,13 +5,12 @@ import type {
     StructuredResource,
     StructuredSimpleReference,
 } from '../types/structured-resource.ts'
-import { normalizeAsArray } from '../../../common/utils/array-utils.ts'
+import { normalizeAsArray, isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 import type {
     StructuredEcoreClass,
     StructuredEcoreModel,
     StructuredEcorePropertyInfo,
 } from '../types/structured-ecore-model.ts'
-import { isNil, isNotNil } from '../../../common/utils/nil-utils.ts'
 import { match } from '../helpers/structured-resource-helpers.ts'
 
 type StructuredResourceMap = Record<string, StructuredResource>

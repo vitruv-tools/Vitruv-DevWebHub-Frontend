@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useOnChange } from '../../../common/hooks/useOnChange.ts'
+import { useOnChange } from '@vitruv-tools/devwebhub-ui-common'
 import { ModelKnowledgeContext, type ModelKnowledgeContextValue } from './useModelKnowledge.ts'
 import { useAuth } from '../../auth/context/useAuth.ts'
 import {

@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { EcoreModelToTreeConverter } from '../../converter/ecore-model-tree-converter.ts'
 import { ResourcesStructuredToTreeConverter } from '../../converter/resources-structured-to-tree-converter.ts'
 import type { ViewLogic } from './useViewLogic.ts'
-import { isNotNil } from '../../../../common/utils/nil-utils.ts'
+import { isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 
 /**
  * Generates and provides tree node structures based on the provided view logic.
