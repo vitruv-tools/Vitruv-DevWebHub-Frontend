@@ -1,0 +1,11 @@
+{
+    "name": "check-packages-fixture",
+    "private": true,
+    "workspaces": [
+        "packages/*",
+        "platforms/*"
+    ],
+    "dependencies": {
+        "@vitruv-tools/devwebhub-model": "*"
+    }
+}
