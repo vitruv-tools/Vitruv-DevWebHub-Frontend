@@ -52,7 +52,7 @@ describe('string-utils', () => {
 
         it('should return the default value for nil values', () => {
             expect(stringAsBoolean(undefined, true)).toBe(true)
-            expect(stringAsBoolean(null as any, true)).toBe(true)
+            expect(stringAsBoolean(null, true)).toBe(true)
             expect(stringAsBoolean(undefined, false)).toBe(false)
         })
 
