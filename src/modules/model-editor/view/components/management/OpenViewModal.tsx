@@ -9,11 +9,14 @@ import {
     Typography,
 } from '@mui/material'
 import React, { useEffect, useRef, useState } from 'react'
-import { useOnChange } from '../../../../../common/hooks/useOnChange.ts'
-import { ColumnLayout, RowLayout } from '../../../../../common/components/flex.tsx'
+import {
+    useOnChange,
+    ColumnLayout,
+    RowLayout,
+    BaseFullscreenModal,
+} from '@vitruv-tools/devwebhub-ui-common'
 import ListItemText from '@mui/material/ListItemText'
 import AddIcon from '@mui/icons-material/Add'
-import { BaseFullscreenModal } from '../../../../../common/components/BaseFullscreenModal.tsx'
 import { CreateVsumModal } from './CreateVsumModal.tsx'
 import type { SelectableObjectDto, VsumDto } from '../../../types/api-vitruvius-model.ts'
 import type { VitruviusClient } from '../../../infra/vitruvius-client.ts'

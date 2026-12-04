@@ -1,8 +1,7 @@
 import { produce } from 'immer'
 import type { Property, StructuredResource } from '../types/structured-resource.ts'
 import type { EditViewAction } from './edit-view-actions.ts'
-import { randomString } from '../../../common/utils/string-utils.ts'
-import { isNil, isNotNil } from '../../../common/utils/nil-utils.ts'
+import { randomString, isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 import {
     findStructuredResourceById,
     getAllStructuredResources,

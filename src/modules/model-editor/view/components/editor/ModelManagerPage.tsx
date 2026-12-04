@@ -1,13 +1,18 @@
-import { ColumnLayout, RowLayout } from '../../../../../common/components/flex.tsx'
-import { BaseFrame } from '../../../../../common/components/BaseFrame.tsx'
+import {
+    ColumnLayout,
+    RowLayout,
+    BaseFrame,
+    isNil,
+    isNotNil,
+    BasicMenu,
+    AppNavButton,
+} from '@vitruv-tools/devwebhub-ui-common'
 import { useViewLogic } from '../../hooks/useViewLogic.ts'
 import { useMemo, useRef, useState, useLayoutEffect } from 'react'
 import { EditorWrapper } from './EditorWrapper.tsx'
 import { CustomTreeView } from '../../../../../common/components/CustomTreeView.tsx'
 import { Button, Chip, ListItemIcon, MenuItem, Typography } from '@mui/material'
 import { useTreeNodes } from '../../hooks/useTreeNodes.ts'
-import { isNil, isNotNil } from '../../../../../common/utils/nil-utils.ts'
-import { BasicMenu } from '../../../../../common/components/BasicMenu.tsx'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import ListItemText from '@mui/material/ListItemText'
 import DeleteIcon from '@mui/icons-material/Delete'
@@ -38,7 +43,6 @@ import { ALLOW_MULTIPLE_SELECTED_OBJECTS, VITRUVIUS_SERVER_BASE_URL } from '../.
 import { useAuth } from '../../../../auth/context/useAuth.ts'
 import { useModelKnowledge } from '../../../../users/context/useModelKnowledge.ts'
 import { isPropagationDeferredError } from '../../../types/api-propagation-task.ts'
-import { AppNavButton } from '../../../../../common/components/AppNavButton.tsx'
 
 type Props = {
     onOpenHub?: () => void
