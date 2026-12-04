@@ -42,12 +42,12 @@ export function truncate(text: string, maxLength: number): string {
 /**
  * Converts a string to a boolean value. Returns the default value if the input is undefined or null.
  *
- * @param {string | undefined} value - The input string to be converted to a boolean. Accepts 'true' as true; all other non-undefined strings are treated as false.
+ * @param {string | boolean | null | undefined} value - The input to be converted to a boolean. A boolean is returned as is; the string 'true' is true, all other strings are false.
  * @param {boolean} [defaultValue=false] - The default boolean value to return if the input is undefined or null.
  * @return {boolean} The boolean representation of the input string or the default value if the input is undefined or null.
  */
 export function stringAsBoolean(
-    value: string | boolean | undefined,
+    value: string | boolean | null | undefined,
     defaultValue: boolean = false,
 ): boolean {
     if (isNil(value)) return defaultValue
