@@ -113,6 +113,17 @@ describe('check-move-commits', () => {
         ])
     })
 
+    it('fails a code change on a line that also holds an import', () => {
+        // Copilot review of PR #49: the import on the same line must not cover the code change.
+        const before = "import { a } from '../a.ts'; export const b = 1\n"
+        const after = "import { a } from '@vitruv-tools/devwebhub-model'; export const b = 2\n"
+        const change = edit('src/b.ts', before, after, [1], [1])
+        expect(checkMoveCommits([scaffold, move, commit('imports', [change])])).toEqual([
+            expect.stringContaining('src/b.ts:1: removed'),
+            expect.stringContaining('src/b.ts:1: added'),
+        ])
+    })
+
     it('accepts dependency fields, lock file, baseline and folder mapping only', () => {
         const manifest = (deps: object, version = '0.0.0') =>
             JSON.stringify({ name: 'm', version, dependencies: deps }, null, 4)
