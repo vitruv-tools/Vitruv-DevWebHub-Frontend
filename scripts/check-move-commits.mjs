@@ -24,11 +24,14 @@ const MAPPING_BLOCK = /\/\/ folder-mapping:start\n[\s\S]*?\/\/ folder-mapping:en
 const isTestOnly = (path) => /\.test\.tsx?$/.test(path) || path.startsWith('src/test-helper/')
 const label = (commit) => `${commit.sha.slice(0, 7)} "${commit.subject}"`
 
-/** Line numbers (1-based) of import and export statements and whole vi.mock calls. */
-function importLines(path, text) {
-    const lines = new Set()
+/**
+ * Returns a function that gives the text of a line (1-based) outside import and export
+ * statements and whole vi.mock calls. Whole lines are not enough: a line can hold an import and
+ * other code (Copilot review of PR #49).
+ */
+function codeOutsideImports(path, text) {
     const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true)
-    const lineOf = (pos) => source.getLineAndCharacterOfPosition(pos).line + 1
+    const spans = []
     for (const statement of source.statements) {
         const isImport =
             ts.isImportDeclaration(statement) ||
@@ -38,12 +41,24 @@ function importLines(path, text) {
             ts.isExpressionStatement(statement) &&
             ts.isCallExpression(statement.expression) &&
             /^vi\.(mock|doMock|unmock)$/.test(statement.expression.expression.getText(source))
-        if (!isImport && !isMock) continue
-        for (let line = lineOf(statement.getStart(source)); line <= lineOf(statement.end); line++) {
-            lines.add(line)
-        }
+        if (isImport || isMock) spans.push([statement.getStart(source), statement.end])
     }
-    return lines
+    const lines = text.split('\n')
+    const lineStarts = []
+    let offset = 0
+    for (const line of lines) {
+        lineStarts.push(offset)
+        offset += line.length + 1
+    }
+    return (line) => {
+        const lineText = lines[line - 1] ?? ''
+        let rest = ''
+        for (let i = 0; i < lineText.length; i++) {
+            const pos = lineStarts[line - 1] + i
+            if (!spans.some(([start, end]) => pos >= start && pos < end)) rest += lineText[i]
+        }
+        return rest
+    }
 }
 
 function withoutDependencies(json) {
@@ -72,10 +87,9 @@ function importCommitProblems(change) {
     if (!/\.tsx?$/.test(path)) return [`${path}: not allowed in the import commit`]
     const problems = []
     const check = (text, numbers, side) => {
-        const allowed = importLines(path, text)
-        const lines = text.split('\n')
+        const outside = codeOutsideImports(path, text)
         for (const line of numbers) {
-            if (!allowed.has(line) && lines[line - 1]?.trim() !== '') {
+            if (outside(line).replace(/[\s;]/g, '') !== '') {
                 problems.push(`${path}:${line}: ${side} line is not an import, export or vi.mock`)
             }
         }
