@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # labeled and unlabeled start the move-commits job when the label "kind: move" changes.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   merge_group:
   push:
     branches: [main, develop]
@@ -115,6 +117,34 @@ jobs:
           path: coverage/
           retention-days: 14
           if-no-files-found: ignore
+
+  move-commits:
+    name: Move commits
+    # Spec 007 research R3: pull requests of kind "move" have a scaffold, a rename-only and an
+    # import-only commit. Skipped for all other pull requests.
+    if: >-
+      ${{ github.event_name == 'pull_request' &&
+      contains(github.event.pull_request.labels.*.name, 'kind: move') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the commits of the move
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-move-commits.mjs "$BASE_SHA" HEAD
 
   sonar:
     name: SonarQube Cloud

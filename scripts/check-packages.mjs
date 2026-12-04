@@ -40,6 +40,7 @@ const ALLOWED = {
     shell: ['ui-common', 'model', 'api-client'],
 }
 
+// folder-mapping:start (move PRs may change this block in their import commit)
 // Folder mapping while code is still in the root application (PRs 2.1–4.2). The first match
 // wins; each move PR removes the folders it moves. The rest of src/ is the assembly.
 const FOLDER_MAPPING = [
@@ -53,6 +54,7 @@ const FOLDER_MAPPING = [
     ['src/common/', 'ui-common'],
 ]
 const MAPPED_PLATFORMS = ['editor', 'hub']
+// folder-mapping:end
 const TEST_HELPER = 'src/test-helper/'
 
 const toPosix = (file) => file.split(path.sep).join('/')
