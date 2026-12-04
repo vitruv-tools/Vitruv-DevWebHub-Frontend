@@ -91,6 +91,23 @@ describe('check-packages', () => {
         expect(violationsOf('src/modules/users/user.ts')).toEqual([])
     })
 
+    it('fails a workspace whose public entry is not exactly ./src/index.ts', () => {
+        // Copilot review of PR #49: package-name imports must not rely on an assumed entry.
+        expect(result.entryErrors).toEqual([
+            {
+                manifest: 'packages/interactions/package.json',
+                problem: expect.stringContaining('src/index.ts does not exist'),
+            },
+            {
+                manifest: 'packages/visualization/package.json',
+                problem: expect.stringContaining('exports must be'),
+            },
+        ])
+        expect(formatReport({ ...result, newViolations: [], staleEntries: [] })).toContain(
+            'packages/visualization/package.json: exports must be',
+        )
+    })
+
     it('fails a workspace manifest that declares a dependency the table forbids', () => {
         expect(result.manifestErrors).toEqual([
             {
