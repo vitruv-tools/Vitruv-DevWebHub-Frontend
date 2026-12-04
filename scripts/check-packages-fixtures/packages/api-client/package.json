@@ -1,0 +1,7 @@
+{
+    "name": "@vitruv-tools/devwebhub-api-client",
+    "private": true,
+    "exports": {
+        ".": "./src/index.ts"
+    }
+}

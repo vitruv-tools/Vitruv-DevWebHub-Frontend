@@ -1,0 +1,10 @@
+{
+    "name": "@vitruv-tools/devwebhub-model",
+    "private": true,
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "dependencies": {
+        "@vitruv-tools/devwebhub-editor": "*"
+    }
+}
