@@ -25,7 +25,8 @@ const SCAFFOLD_FILES =
     /^(packages|platforms)\/[^/]+\/(package\.json|tsconfig\.json|src\/index\.ts)$/
 // Configuration that names moved paths (research R3), e.g. the Sonar resourceKey.
 const SCAFFOLD_CONFIG = new Set(['package-lock.json', 'sonar-project.properties'])
-const MAPPING_BLOCK = /\/\/ folder-mapping:start\n[\s\S]*?\/\/ folder-mapping:end\n/
+// The marker lines may continue with a comment, as in scripts/check-packages.mjs.
+const MAPPING_BLOCK = /\/\/ folder-mapping:start[^\n]*\n[\s\S]*?\/\/ folder-mapping:end[^\n]*\n/
 
 const isTestOnly = (path) => /\.test\.tsx?$/.test(path) || path.startsWith('src/test-helper/')
 const label = (commit) => `${commit.sha.slice(0, 7)} "${commit.subject}"`
