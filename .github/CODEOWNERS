@@ -1,0 +1,4 @@
+# Spec 007 plan "Notes" (decided 2026-12-03): the Vitruv maintainers own all packages and
+# platforms for now; a platform team can be added per package later.
+/packages/ @vitruv-tools/maintainers
+/platforms/ @vitruv-tools/maintainers
