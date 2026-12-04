@@ -1,0 +1,13 @@
+{
+    "name": "@vitruv-tools/devwebhub-ui-common",
+    "private": true,
+    "version": "0.0.0",
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "peerDependencies": {
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1"
+    }
+}
