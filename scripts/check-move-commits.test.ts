@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs'
 import { checkMoveCommits, type MoveCommit } from './check-move-commits.mjs'
 
 // Spec 007 research R3: a pull request of kind "move" has a scaffold, a rename-only and an
@@ -183,5 +184,18 @@ describe('check-move-commits', () => {
             expect.stringContaining('scripts/check-packages.mjs'),
             expect.stringContaining('README.md'),
         ])
+    })
+
+    it('accepts a folder mapping change in the real check-packages.mjs', () => {
+        // The marker lines of the real file carry a comment after the marker.
+        const before = readFileSync('scripts/check-packages.mjs', 'utf8').replace(/\r\n/g, '\n')
+        const after = before.replace(
+            'const FOLDER_MAPPING = [\n',
+            "const FOLDER_MAPPING = [\n    ['src/new/', 'shell'],\n",
+        )
+        expect(after).not.toBe(before)
+        const line = after.split('\n').indexOf("    ['src/new/', 'shell'],") + 1
+        const change = edit('scripts/check-packages.mjs', before, after, [], [line])
+        expect(checkMoveCommits([scaffold, move, commit('imports', [change])])).toEqual([])
     })
 })
