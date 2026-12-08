@@ -27,6 +27,7 @@
         "@mui/icons-material": "^9.6.0",
         "@mui/material": "^9.5.0",
         "@mui/x-tree-view": "^9.19.0",
+        "@vitruv-tools/devwebhub-model": "*",
         "@vitruv-tools/devwebhub-ui-common": "*",
         "immer": "^11.2.14",
         "mermaid": "^12.4.1",
