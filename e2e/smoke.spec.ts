@@ -1,0 +1,113 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// The smoke test of spec 007 (quickstart.md) against a real backend: editor, questions, Hub.
+// The SystemRoot provider asks which component type to create for a new Entity.
+
+const VSUM = 'E2E SystemRoot'
+const ROOT = 'http://vitruv.tools/methodologisttemplate/model2#//Root'
+const SYSTEM = 'http://vitruv.tools/methodologisttemplate/model#//System'
+const QUESTION = 'Select the component type to create in the System model'
+const COMMENT = 'Checked by the end-to-end test'
+
+test('editor, questions and Hub work against the backend', async ({ page }) => {
+    await test.step('sign in with the demo login', async () => {
+        await page.goto('/')
+        await page.getByLabel('Username or email').fill('demo')
+        await page.getByLabel('Password').fill('demo')
+        await page.getByRole('button', { name: 'Sign in' }).click()
+        await expect(page.getByText('VSUMs')).toBeVisible()
+    })
+
+    await test.step('create a VSUM and open the Root view', async () => {
+        await page
+            .getByRole('button')
+            .filter({ has: page.getByTestId('AddIcon') })
+            .click()
+        await page.getByLabel('Name').fill(VSUM)
+        await page.getByRole('combobox').click()
+        await page.getByRole('option', { name: 'SystemRootVsum' }).click()
+        await page.getByRole('button', { name: 'Create' }).click()
+        await openView(page, ROOT)
+        await expect(treeItem(page, 'Root')).toBeVisible()
+    })
+
+    await test.step('add an Entity, update and answer the question', async () => {
+        await addEntityAndUpdate(page)
+        await page.getByRole('radio', { name: 'Server' }).check()
+        await page.getByRole('button', { name: 'Submit' }).click()
+        await expect(page.getByText('Propagation requires your input')).toBeHidden()
+        await expect(page.getByRole('button', { name: 'Update', exact: true })).toBeDisabled()
+    })
+
+    await test.step('add a second Entity and park its question', async () => {
+        await addEntityAndUpdate(page)
+        await page.getByRole('button', { name: 'Close dialog and view' }).click()
+        await expect(page.getByText('Open inconsistency saved.')).toBeVisible()
+    })
+
+    await test.step('comment on the parked item in the Hub and resolve it', async () => {
+        // The VSUM dialog marks the page behind it aria-hidden; the header stays clickable above it.
+        await page.getByRole('button', { name: 'Inconsistency Hub', includeHidden: true }).click()
+        await page.getByText(QUESTION).first().click()
+
+        await page.getByRole('tab', { name: 'Comments' }).click()
+        await page.getByPlaceholder(/Leave a comment/).fill(COMMENT)
+        await page.getByRole('button', { name: 'Comment', exact: true }).click()
+        await expect(page.getByText(COMMENT)).toBeVisible()
+
+        await page.getByRole('button', { name: '+ choice' }).click()
+        await page.getByRole('radio', { name: 'Device' }).check()
+        await page.getByRole('button', { name: 'Submit' }).click()
+        await page.getByRole('button', { name: 'Resolve' }).click()
+        await expect(page.getByText('Inconsistency resolved; VSUM updated.')).toBeVisible()
+        await expect(page.getByText('Choice: Device')).toBeVisible()
+    })
+
+    await test.step('the editor shows both answers in the System model', async () => {
+        await page.getByRole('button', { name: 'Editor' }).click()
+        await openView(page, SYSTEM)
+        await treeItem(page, 'System').click()
+        await page.keyboard.press('ArrowRight')
+        await expect(treeItem(page, 'Server')).toBeVisible()
+        await expect(treeItem(page, 'Device')).toBeVisible()
+    })
+
+    await test.step('open Model knowledge and sign out', async () => {
+        await page.getByRole('button', { name: 'Model knowledge' }).click()
+        await expect(page.getByRole('heading', { name: 'Model knowledge' })).toBeVisible()
+        await page.getByRole('button', { name: 'Cancel' }).click()
+
+        await dismissNotifications(page)
+        await page.getByRole('button', { name: 'Sign out' }).click()
+        await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+    })
+})
+
+async function openView(page: Page, selectableObject: string): Promise<void> {
+    await page.getByText(VSUM, { exact: true }).click()
+    await page.getByText('default', { exact: true }).click()
+    await page.getByText(selectableObject, { exact: true }).click()
+    await page.getByRole('button', { name: 'Open View' }).click()
+}
+
+async function addEntityAndUpdate(page: Page): Promise<void> {
+    const root = treeItem(page, 'Root')
+    await root.hover()
+    await root.getByTestId('AddIcon').first().click()
+    await page.getByRole('menuitem', { name: 'entities : Entity' }).click()
+    await page.getByRole('button', { name: 'Update', exact: true }).click()
+    await expect(page.getByText('Propagation requires your input')).toBeVisible()
+}
+
+function treeItem(page: Page, label: string) {
+    return page
+        .getByRole('treeitem')
+        .filter({ has: page.getByText(label, { exact: true }) })
+        .first()
+}
+
+async function dismissNotifications(page: Page): Promise<void> {
+    for (const dismiss of await page.getByRole('button', { name: 'Dismiss' }).all()) {
+        await dismiss.click()
+    }
+}
