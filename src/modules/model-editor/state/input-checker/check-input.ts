@@ -1,6 +1,5 @@
-import type { StructuredEcorePropertyInfo } from '../../types/structured-ecore-model.ts'
+import type { StructuredEcorePropertyInfo, InputError } from '@vitruv-tools/devwebhub-model'
 import { isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
-import type { InputError } from '../../types/error.ts'
 import { checkTypeConstraints } from './type-checker.ts'
 
 /**

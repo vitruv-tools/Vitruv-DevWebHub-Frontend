@@ -1,9 +1,7 @@
 import { isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 import { editViewReducer } from './edit-view-reducer.ts'
 import type { ManageViewAction } from './manage-view-actions.ts'
-import type { View } from '../types/structured-vitruvius-model.ts'
-import { ResourcesApiToStructuredConverter } from '../converter/resources-api-to-structured-converter.ts'
-
+import { type View, ResourcesApiToStructuredConverter } from '@vitruv-tools/devwebhub-model'
 type ReducerType = { view: View | undefined; success: boolean }
 
 /**

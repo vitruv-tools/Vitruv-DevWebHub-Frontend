@@ -1,16 +1,16 @@
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material'
-import type {
-    Property,
-    StructuredResource,
-    StructuredSimpleReference,
-} from '../../../types/structured-resource.ts'
+import {
+    type Property,
+    type StructuredResource,
+    type StructuredSimpleReference,
+    getTypeOutput,
+    structuredResourceShortLabel,
+    type StructuredEcoreClass,
+    type InputError,
+} from '@vitruv-tools/devwebhub-model'
 import type { EditViewAction } from '../../../state/edit-view-actions.ts'
 import { isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
-import { getTypeOutput, structuredResourceShortLabel } from '../../../helpers/display-helpers.ts'
 import { PropertyInput } from './inputs/PropertyInput.tsx'
-import type { StructuredEcoreClass } from '../../../types/structured-ecore-model.ts'
-import type { InputError } from '../../../types/error.ts'
-
 interface Props {
     dispatchEditViewAction: (action: EditViewAction) => boolean
     typesToStructuresResources: Record<string, StructuredResource[]>

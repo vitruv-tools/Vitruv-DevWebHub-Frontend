@@ -1,8 +1,9 @@
-import type {
-    StructuredContainmentReference,
-    StructuredResource,
-    StructuredSimpleReference,
-} from '../types/structured-resource.ts'
+import {
+    type StructuredContainmentReference,
+    type StructuredResource,
+    type StructuredSimpleReference,
+    structuredResourceShortLabel,
+} from '@vitruv-tools/devwebhub-model'
 import {
     isNil,
     isNotNil,
@@ -10,8 +11,6 @@ import {
     truncate,
     normalizeAsArray,
 } from '@vitruv-tools/devwebhub-ui-common'
-import { structuredResourceShortLabel } from '../helpers/display-helpers.ts'
-
 export type MermaidHighlightOptions = {
     /** Inconsistency root — red highlight (single; also used when {@link rootResourceIds} is empty). */
     rootResourceId?: string | null

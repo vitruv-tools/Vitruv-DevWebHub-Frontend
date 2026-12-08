@@ -1,6 +1,5 @@
 import { isNil } from '@vitruv-tools/devwebhub-ui-common'
-import type { StructuredResource } from '../../types/structured-resource.ts'
-
+import type { StructuredResource } from '@vitruv-tools/devwebhub-model'
 export function requireOwnerIsNotNil(
     ownerRes: StructuredResource | undefined,
     ownerId: string,

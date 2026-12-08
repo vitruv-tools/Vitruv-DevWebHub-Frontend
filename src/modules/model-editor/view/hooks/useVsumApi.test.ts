@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
-import type { VsumDto } from '../../types/api-vitruvius-model.ts'
+import type { VsumDto } from '@vitruv-tools/devwebhub-model'
 import { useVsumApi } from './useVsumApi.ts'
 
 function jsonResponse(body: unknown, status = 200): Response {

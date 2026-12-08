@@ -1,5 +1,4 @@
-import type { StructuredResource } from '../../model-editor/types/structured-resource.ts'
-import { getAllStructuredResources } from '../../model-editor/helpers/structured-resource-helpers.ts'
+import { type StructuredResource, getAllStructuredResources } from '@vitruv-tools/devwebhub-model'
 import type { InconsistencyContext } from '../types/open-inconsistency.ts'
 import { findResourceForContextElement } from './inconsistency-highlight-helpers.ts'
 

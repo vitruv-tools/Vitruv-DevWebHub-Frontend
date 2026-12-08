@@ -1,4 +1,4 @@
-import type { TreeNode } from '../../types/tree-node.ts'
+import type { TreeNode } from '@vitruv-tools/devwebhub-model'
 import { useMemo } from 'react'
 import { EcoreModelToTreeConverter } from '../../converter/ecore-model-tree-converter.ts'
 import { ResourcesStructuredToTreeConverter } from '../../converter/resources-structured-to-tree-converter.ts'

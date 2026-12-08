@@ -1,4 +1,4 @@
-import type { StructuredResource } from '../../../types/structured-resource.ts'
+import type { StructuredResource } from '@vitruv-tools/devwebhub-model'
 import type { EditViewAction } from '../../../state/edit-view-actions.ts'
 import { isNil, ColumnLayout } from '@vitruv-tools/devwebhub-ui-common'
 import { Editor } from './Editor.tsx'

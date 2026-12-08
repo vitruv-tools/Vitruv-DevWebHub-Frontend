@@ -1,8 +1,6 @@
 import { Box, ButtonBase, Typography } from '@mui/material'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
-import type { StructuredResource } from '../../../../model-editor/types/structured-resource.ts'
-import { structuredResourceLabel } from '../../../../model-editor/helpers/display-helpers.ts'
-
+import { type StructuredResource, structuredResourceLabel } from '@vitruv-tools/devwebhub-model'
 type Props = {
     selectedResource?: StructuredResource
     linkedResources: StructuredResource[]

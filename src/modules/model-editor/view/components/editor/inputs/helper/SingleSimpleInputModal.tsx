@@ -7,8 +7,7 @@ import {
 } from '@vitruv-tools/devwebhub-ui-common'
 import { useState } from 'react'
 import { Button, Typography } from '@mui/material'
-import type { InputError } from '../../../../../types/error.ts'
-import { colorOfInputErrorSeverity } from '../../../../../helpers/display-helpers.ts'
+import { type InputError, colorOfInputErrorSeverity } from '@vitruv-tools/devwebhub-model'
 import TextField from '@mui/material/TextField'
 
 interface Props {

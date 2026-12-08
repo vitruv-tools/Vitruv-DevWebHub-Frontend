@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import type {
     StructuredContainmentReference,
     StructuredResource,
-} from '../../model-editor/types/structured-resource.ts'
+} from '@vitruv-tools/devwebhub-model'
 import type { OpenInconsistency } from '../types/open-inconsistency.ts'
 import { enrichModelForInconsistency } from './inconsistency-model-enrichment.ts'
 

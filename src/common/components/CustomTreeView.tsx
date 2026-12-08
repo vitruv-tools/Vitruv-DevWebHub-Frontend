@@ -14,11 +14,12 @@ import { TreeItem, type TreeItemProps } from '@mui/x-tree-view/TreeItem'
 import { useTreeItemModel } from '@mui/x-tree-view/hooks'
 import { MenuItem, styled, Typography } from '@mui/material'
 import Box from '@mui/material/Box'
-import type { TreeNode } from '../../modules/model-editor/types/tree-node.ts'
+import {
+    type TreeNode,
+    type InputErrorSeverity,
+    colorOfInputErrorSeverity,
+} from '@vitruv-tools/devwebhub-model'
 import AddIcon from '@mui/icons-material/Add'
-import type { InputErrorSeverity } from '../../modules/model-editor/types/error.ts'
-import { colorOfInputErrorSeverity } from '../../modules/model-editor/helpers/display-helpers.ts'
-
 type IconMap = { [key: string]: React.ReactNode }
 
 interface CustomTreeViewProps {

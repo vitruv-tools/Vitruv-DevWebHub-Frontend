@@ -1,5 +1,4 @@
 import structuredEcoreModel from './structured-ecore-model.json'
-import type { StructuredEcoreModel } from '../../../modules/model-editor/types/structured-ecore-model.ts'
-
+import type { StructuredEcoreModel } from '@vitruv-tools/devwebhub-model'
 export const testHelperStructuredEcoreModel =
     structuredEcoreModel as unknown as StructuredEcoreModel

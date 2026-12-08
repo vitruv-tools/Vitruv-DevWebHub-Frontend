@@ -1,4 +1,4 @@
-import type { Vsum } from '../../../types/structured-vitruvius-model.ts'
+import type { Vsum, VsumDto } from '@vitruv-tools/devwebhub-model'
 import {
     BaseFullscreenModal,
     isNil,
@@ -12,7 +12,6 @@ import { useState } from 'react'
 import { Button, Divider, Typography } from '@mui/material'
 import type { VitruviusClient } from '../../../infra/vitruvius-client.ts'
 import { useVsumApi } from '../../hooks/useVsumApi.ts'
-import type { VsumDto } from '../../../types/api-vitruvius-model.ts'
 import { useConfirmDialog } from '../../../../../common/systems/confirm-dialog/useConfirmDialog.ts'
 
 interface Props {

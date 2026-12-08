@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ResourcesStructuredToApiConverter } from './resources-structured-to-api-converter'
-import { testHelperApiResources } from '../../../test-helper/test-model/vsum/api-resources'
-import { testHelperStructuredResources } from '../../../test-helper/test-model/vsum/structured-resources'
+import { testHelperApiResources } from '../../../../src/test-helper/test-model/vsum/api-resources'
+import { testHelperStructuredResources } from '../../../../src/test-helper/test-model/vsum/structured-resources'
 
 describe('resources-structured-to-api', () => {
     it('converts', () => {

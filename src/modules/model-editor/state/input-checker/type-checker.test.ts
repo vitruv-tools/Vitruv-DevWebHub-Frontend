@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { checkTypeConstraints, type InputError } from './type-checker'
-import type { StructuredEcoreClass } from '../../types/structured-ecore-model.ts'
-
+import type { StructuredEcoreClass } from '@vitruv-tools/devwebhub-model'
 describe('checkTypeConstraints', () => {
     const mockEcoreClass = (id: string): StructuredEcoreClass => ({
         id,

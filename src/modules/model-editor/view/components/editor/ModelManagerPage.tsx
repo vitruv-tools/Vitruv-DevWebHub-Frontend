@@ -17,11 +17,13 @@ import MoreVertIcon from '@mui/icons-material/MoreVert'
 import ListItemText from '@mui/material/ListItemText'
 import DeleteIcon from '@mui/icons-material/Delete'
 import { Mermaid } from './Mermaid.tsx'
-import { getTypesToStructuresResources } from '../../../helpers/structured-resource-helpers.ts'
-import type { Vsum } from '../../../types/structured-vitruvius-model.ts'
-import type { VsumDto } from '../../../types/api-vitruvius-model.ts'
-import { EcoreModelApiToStructuredConverter } from '../../../converter/ecore-model-api-to-structured-converter.ts'
-import type { ApiEcoreModelPackage } from '../../../types/api-ecore-model.ts'
+import {
+    getTypesToStructuresResources,
+    type Vsum,
+    type VsumDto,
+    EcoreModelApiToStructuredConverter,
+    type ApiEcoreModelPackage,
+} from '@vitruv-tools/devwebhub-model'
 import { useConfirmDialog } from '../../../../../common/systems/confirm-dialog/useConfirmDialog.ts'
 import { ResizableGrid } from './ResizableGrid.tsx'
 import { useNotify } from '../../../../../common/systems/notification/useNotify.ts'

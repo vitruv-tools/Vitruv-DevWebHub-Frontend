@@ -1,4 +1,4 @@
-import type { InputError } from '../../../../types/error.ts'
+import { type InputError, match } from '@vitruv-tools/devwebhub-model'
 import { useState } from 'react'
 import { ColumnLayout, RowLayout, isNil } from '@vitruv-tools/devwebhub-ui-common'
 import { IconButton } from '@mui/material'
@@ -11,8 +11,6 @@ import { SingleOptionsInput } from './helper/SingleOptionsInput.tsx'
 import { ArraySimpleInputModal } from './helper/ArraySimpleInputModal.tsx'
 import { SingleSimpleInputModal } from './helper/SingleSimpleInputModal.tsx'
 import Box from '@mui/material/Box'
-import { match } from '../../../../helpers/structured-resource-helpers.ts'
-
 interface Props {
     isArray: boolean
     inputErrors: InputError[] | undefined

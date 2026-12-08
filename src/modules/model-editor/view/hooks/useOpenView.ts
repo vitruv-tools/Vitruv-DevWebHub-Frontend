@@ -1,4 +1,4 @@
-import type { SelectableObjectDto, SelectorDto, VsumDto } from '../../types/api-vitruvius-model.ts'
+import type { SelectableObjectDto, SelectorDto, VsumDto } from '@vitruv-tools/devwebhub-model'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
 import { useVsumApi } from './useVsumApi.ts'

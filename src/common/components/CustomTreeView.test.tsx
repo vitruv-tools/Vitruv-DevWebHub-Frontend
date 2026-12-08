@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { TreeNode } from '../../modules/model-editor/types/tree-node.ts'
+import type { TreeNode } from '@vitruv-tools/devwebhub-model'
 import { CustomTreeView } from './CustomTreeView.tsx'
 
 const items: TreeNode[] = [
