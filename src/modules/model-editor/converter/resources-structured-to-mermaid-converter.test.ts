@@ -94,8 +94,12 @@ describe('ResourcesStructuredToMermaidConverter', () => {
         const converter = new ResourcesStructuredToMermaidConverter()
         converter.convert(root)
 
-        const ids = converter.getResourceIdToMermaidIdMap()
-        expect(new Set(Object.values(ids)).size).toBe(3)
+        // The suffix has no `-`, which the Hub's node matching treats as a separator.
+        expect(converter.getResourceIdToMermaidIdMap()).toEqual({
+            '.0//': 'n0',
+            '.0///@entities.1': 'n0entities1',
+            '.0///entities[1]': 'n0entities1x2',
+        })
     })
 
     it('uses a random id when the resource id has no usable characters', () => {
