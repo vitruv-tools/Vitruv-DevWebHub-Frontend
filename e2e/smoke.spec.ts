@@ -70,7 +70,8 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
         await page.getByRole('button', { name: 'Submit' }).click()
         await page.getByRole('button', { name: 'Resolve' }).click()
         await expect(page.getByText('Inconsistency resolved; VSUM updated.')).toBeVisible()
-        await expect(page.getByText('Choice: Device')).toBeVisible()
+        // The item description, not the resolution comment ("Selected choice: Device").
+        await expect(page.getByText(/Resolved by: .+\sChoice: Device/)).toBeVisible()
     })
 
     await test.step('the editor shows both answers in the System model', async () => {
