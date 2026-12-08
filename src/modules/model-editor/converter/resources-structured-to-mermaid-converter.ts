@@ -127,7 +127,9 @@ export class ResourcesStructuredToMermaidConverter {
         if (isNil(this.mermaidIds[actualId])) {
             const sanitized = actualId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)
             const candidate = sanitized ? `n${sanitized}` : randomString(12)
-            // Ids that differ only in removed or cut-off characters get a numeric suffix.
+            // Ids that differ only in removed or cut-off characters get a numeric suffix. It must not
+            // start with `-`: groupIdMatchesMermaidId (mermaid-highlight-overlays.ts) matches SVG
+            // groups by `classId-${mermaidId}-`, so `n1-2` would also match `n1`.
             let mermaidId = candidate
             let suffix = 2
             while (this.usedMermaidIds.has(mermaidId)) {
