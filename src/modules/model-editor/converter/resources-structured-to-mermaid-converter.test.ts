@@ -83,6 +83,21 @@ describe('ResourcesStructuredToMermaidConverter', () => {
         expect(converter.getResourceIdToMermaidIdMap()).toEqual({ a: 'na', b: 'nb' })
     })
 
+    it('gives resources distinct Mermaid ids when their ids differ only in removed characters', () => {
+        // A saved entity and an entity without _id, as ResourcesApiToStructuredConverter names them.
+        const saved = resource('.0///@entities.1', 'Entity')
+        const unsaved = resource('.0///entities[1]', 'Entity')
+        const root = resource('.0//', 'Root', {
+            contained: [reference('entities', [saved, unsaved])],
+        })
+
+        const converter = new ResourcesStructuredToMermaidConverter()
+        converter.convert(root)
+
+        const ids = converter.getResourceIdToMermaidIdMap()
+        expect(new Set(Object.values(ids)).size).toBe(3)
+    })
+
     it('uses a random id when the resource id has no usable characters', () => {
         const converter = new ResourcesStructuredToMermaidConverter()
         converter.convert(resource('/#/', 'A'))
