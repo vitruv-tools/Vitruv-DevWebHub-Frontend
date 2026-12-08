@@ -129,8 +129,10 @@ export class ResourcesStructuredToMermaidConverter {
             const candidate = sanitized ? `n${sanitized}` : randomString(12)
             // Ids that differ only in removed or cut-off characters get a numeric suffix.
             let mermaidId = candidate
-            for (let suffix = 2; this.usedMermaidIds.has(mermaidId); suffix++) {
+            let suffix = 2
+            while (this.usedMermaidIds.has(mermaidId)) {
                 mermaidId = `${candidate}x${suffix}`
+                suffix++
             }
             this.usedMermaidIds.add(mermaidId)
             this.mermaidIds[actualId] = mermaidId
