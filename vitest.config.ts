@@ -5,7 +5,7 @@ export default defineConfig({
         globals: true,
         environment: 'jsdom',
         // Fixture trees of the scripts contain test files that are data, not tests.
-        exclude: [...configDefaults.exclude, 'scripts/*-fixtures/**'],
+        exclude: [...configDefaults.exclude, 'scripts/*-fixtures/**', 'e2e/**'],
         coverage: {
             provider: 'v8',
             reporter: ['text-summary', 'json-summary', 'lcov', 'html'],
