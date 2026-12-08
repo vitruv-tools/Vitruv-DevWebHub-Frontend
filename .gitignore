@@ -37,3 +37,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# End-to-end test output
+e2e-report/
+e2e-results/
