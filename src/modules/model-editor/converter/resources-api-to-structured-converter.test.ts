@@ -46,4 +46,36 @@ describe('resources-api-to-structured-converter', () => {
         expect(new Set(ids).size).toBe(4)
         expect(ids).toContain('.0///@testAttributes.0')
     })
+
+    it('builds path ids from containment names, array indexes and the parent id', () => {
+        // An unsaved object holding a single contained object and an array of two.
+        const resourceSet = [
+            {
+                uri: '/example.model',
+                content: {
+                    _id: '/',
+                    eClass: 'http://vitruv.tools/testmetamodels06/model#//TestAll',
+                    testContainmentReferences: [
+                        {
+                            testContainmentReference0To1: {},
+                            testContainmentReference0To3: [{}, {}],
+                        },
+                    ],
+                },
+            },
+        ]
+
+        const actual = new ResourcesApiToStructuredConverter().convert(resourceSet, [
+            testHelperStructuredEcoreModel,
+        ])
+
+        const parent = '.0///testContainmentReferences[0]'
+        expect(getAllStructuredResources(actual).map((resource) => resource.id)).toEqual([
+            '.0//',
+            parent,
+            `${parent}/testContainmentReference0To1`,
+            `${parent}/testContainmentReference0To3[0]`,
+            `${parent}/testContainmentReference0To3[1]`,
+        ])
+    })
 })
