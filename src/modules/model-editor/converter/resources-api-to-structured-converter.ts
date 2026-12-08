@@ -101,7 +101,8 @@ export class ResourcesApiToStructuredConverter {
         const type = resource.eClass ? ecoreModel[resource.eClass] : defaultType
 
         // Objects created before a commit have no _id yet. Other ids are the root id plus an EMF
-        // URI fragment, which contains no `[`, so a path id cannot collide with them.
+        // URI fragment, whose path segments start with `@`; the containment names in a path id
+        // do not, so a path id cannot collide with them.
         const id = isNil(resource._id) ? pathId : `${rootId}/${resource._id}`
 
         const { attributes, containmentReferences } = this.convertProperties(
