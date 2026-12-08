@@ -146,6 +146,61 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node scripts/check-move-commits.mjs "$BASE_SHA" HEAD
 
+  e2e:
+    name: End-to-end
+    # e2e/README.md: the smoke test against the backend's develop branch, with a throwaway
+    # Postgres container. Skipped in the merge queue: it already ran on the PR.
+    if: ${{ github.event_name != 'merge_group' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: vitruv-tools/Vitruv-DevWebHub-Backend
+          ref: develop
+          path: backend
+
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: backend/**/pom.xml
+
+      # Same order as the backend's own CI: VsumProvider first, then the jar.
+      - name: Build the backend
+        working-directory: backend
+        run: |
+          ./mvnw install -pl VsumProvider -am -DskipTests --batch-mode --no-transfer-progress
+          ./mvnw package -DskipTests --batch-mode --no-transfer-progress
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Uses the Chrome of the runner image; no Playwright browser download.
+      - name: Run the end-to-end test
+        env:
+          E2E_BACKEND_DIR: ${{ github.workspace }}/backend
+        run: npm run test:e2e
+
+      - name: Upload the report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            e2e-report/
+            e2e-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
   sonar:
     name: SonarQube Cloud
     needs: test
