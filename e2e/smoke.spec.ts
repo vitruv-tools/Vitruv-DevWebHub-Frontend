@@ -10,6 +10,9 @@ const QUESTION = 'Select the component type to create in the System model'
 const COMMENT = 'Checked by the end-to-end test'
 
 test('editor, questions and Hub work against the backend', async ({ page }) => {
+    const pageErrors: string[] = []
+    page.on('pageerror', (error) => pageErrors.push(error.message))
+
     await test.step('sign in with the demo login', async () => {
         await page.goto('/')
         await page.getByLabel('Username or email').fill('demo')
@@ -45,7 +48,7 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
         await expect(page.getByText('Open inconsistency saved.')).toBeVisible()
     })
 
-    await test.step('comment on the parked item in the Hub and resolve it', async () => {
+    await test.step('comment on the parked item in the Hub, visualize and resolve it', async () => {
         // The VSUM dialog marks the page behind it aria-hidden; the header stays clickable above it.
         await page.getByRole('button', { name: 'Inconsistency Hub', includeHidden: true }).click()
         await page.getByText(QUESTION).first().click()
@@ -54,6 +57,13 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
         await page.getByPlaceholder(/Leave a comment/).fill(COMMENT)
         await page.getByRole('button', { name: 'Comment', exact: true }).click()
         await expect(page.getByText(COMMENT)).toBeVisible()
+
+        // Crashed on duplicate tree item ids before PR #61.
+        await page.getByRole('tab', { name: 'Visualization' }).click()
+        await expect(page.getByText('Model overview')).toBeVisible()
+        await expect(treeItem(page, 'Root')).toBeVisible()
+        await expect(page.locator('svg[id^="hub_mermaid_"]')).toBeVisible()
+        expect(pageErrors).toEqual([])
 
         await page.getByRole('button', { name: '+ choice' }).click()
         await page.getByRole('radio', { name: 'Device' }).check()
@@ -80,6 +90,7 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
         await dismissNotifications(page)
         await page.getByRole('button', { name: 'Sign out' }).click()
         await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+        expect(pageErrors).toEqual([])
     })
 })
 
