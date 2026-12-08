@@ -7,14 +7,16 @@ import {
     getInconsistencyModelSnapshot,
 } from '../../../api/inconsistency-api.ts'
 import type { InconsistencyContext, OpenInconsistency } from '../../../types/open-inconsistency.ts'
-import type { ApiEcoreModelPackage } from '../../../../model-editor/types/api-ecore-model.ts'
-import { EcoreModelApiToStructuredConverter } from '../../../../model-editor/converter/ecore-model-api-to-structured-converter.ts'
-import { ResourcesApiToStructuredConverter } from '../../../../model-editor/converter/resources-api-to-structured-converter.ts'
-import type { StructuredResource } from '../../../../model-editor/types/structured-resource.ts'
-import { getAllStructuredResources } from '../../../../model-editor/helpers/structured-resource-helpers.ts'
-import { structuredResourceLabel } from '../../../../model-editor/helpers/display-helpers.ts'
+import {
+    type ApiEcoreModelPackage,
+    EcoreModelApiToStructuredConverter,
+    ResourcesApiToStructuredConverter,
+    type StructuredResource,
+    getAllStructuredResources,
+    structuredResourceLabel,
+    type TreeNode,
+} from '@vitruv-tools/devwebhub-model'
 import { CustomTreeView } from '../../../../../common/components/CustomTreeView.tsx'
-import type { TreeNode } from '../../../../model-editor/types/tree-node.ts'
 import { HubMermaidDiagram } from './HubMermaidDiagram.tsx'
 import {
     ecoreModelsForResourceSet,

@@ -1,10 +1,12 @@
-import type { StructuredResource } from '../types/structured-resource.ts'
-import type { TreeNode, TreeNodeOption } from '../types/tree-node.ts'
-import { structuredResourceLabel } from '../helpers/display-helpers.ts'
+import {
+    type StructuredResource,
+    type TreeNode,
+    type TreeNodeOption,
+    structuredResourceLabel,
+    match,
+} from '@vitruv-tools/devwebhub-model'
 import type { EditViewAction } from '../state/edit-view-actions.ts'
 import { normalizeAsArray } from '@vitruv-tools/devwebhub-ui-common'
-import { match } from '../helpers/structured-resource-helpers.ts'
-
 /**
  * This class is responsible for converting structured resource data into a tree representation.
  * It maps structured resources to tree nodes, allowing for hierarchical rendering and manipulation

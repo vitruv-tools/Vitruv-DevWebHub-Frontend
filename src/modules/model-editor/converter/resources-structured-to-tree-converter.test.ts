@@ -8,9 +8,8 @@ import { ResourcesStructuredToTreeConverter } from './resources-structured-to-tr
 import type {
     StructuredContainmentReference,
     StructuredResource,
-} from '../types/structured-resource.ts'
-import type { StructuredEcoreClass } from '../types/structured-ecore-model.ts'
-
+    StructuredEcoreClass,
+} from '@vitruv-tools/devwebhub-model'
 function ecoreClass(name: string, overrides: Partial<StructuredEcoreClass> = {}) {
     return {
         id: `model#//${name}`,

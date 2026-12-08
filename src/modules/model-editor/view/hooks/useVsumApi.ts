@@ -1,4 +1,4 @@
-import type { SelectorDto, VsumDto } from '../../types/api-vitruvius-model.ts'
+import type { SelectorDto, VsumDto } from '@vitruv-tools/devwebhub-model'
 import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
 
 /**

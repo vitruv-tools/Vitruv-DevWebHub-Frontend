@@ -4,8 +4,7 @@ import type { EditViewAction } from './edit-view-actions'
 import type {
     StructuredEcoreClass,
     StructuredEcorePropertyInfo,
-} from '../types/structured-ecore-model'
-
+} from '@vitruv-tools/devwebhub-model'
 const mockEcoreClass: StructuredEcoreClass = {
     id: 'type1',
     name: 'Type1',

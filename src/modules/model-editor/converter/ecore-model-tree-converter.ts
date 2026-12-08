@@ -1,12 +1,11 @@
-import type { TreeNode } from '../types/tree-node.ts'
-import type {
-    StructuredEcoreClass,
-    StructuredEcoreModel,
-    StructuredEcorePackageEntry,
-} from '../types/structured-ecore-model.ts'
+import {
+    type TreeNode,
+    type StructuredEcoreClass,
+    type StructuredEcoreModel,
+    type StructuredEcorePackageEntry,
+    getTypeOutput,
+} from '@vitruv-tools/devwebhub-model'
 import { isNil } from '@vitruv-tools/devwebhub-ui-common'
-import { getTypeOutput } from '../helpers/display-helpers.ts'
-
 /**
  * Converts an Ecore model into a corresponding tree structure for visual and logical representation.
  */

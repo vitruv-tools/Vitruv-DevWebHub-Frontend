@@ -1,7 +1,8 @@
 import type { MermaidHighlightOptions } from '../../model-editor/converter/resources-structured-to-mermaid-converter.ts'
-import { structuredResourceShortLabel } from '../../model-editor/helpers/display-helpers.ts'
-import type { StructuredResource } from '../../model-editor/types/structured-resource.ts'
-
+import {
+    structuredResourceShortLabel,
+    type StructuredResource,
+} from '@vitruv-tools/devwebhub-model'
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const RESOURCE_ATTR = 'data-hub-resource-id'
 const INCONSISTENCY_STROKE = '#ff1744'

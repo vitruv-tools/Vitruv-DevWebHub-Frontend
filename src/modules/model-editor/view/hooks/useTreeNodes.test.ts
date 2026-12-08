@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import { useTreeNodes } from './useTreeNodes.ts'
 import type { ViewLogic } from './useViewLogic.ts'
-import { EcoreModelApiToStructuredConverter } from '../../converter/ecore-model-api-to-structured-converter.ts'
+import { EcoreModelApiToStructuredConverter } from '@vitruv-tools/devwebhub-model'
 import { EcoreModelToTreeConverter } from '../../converter/ecore-model-tree-converter.ts'
 import { testHelperApiEcoreModel } from '../../../../test-helper/test-model/ecore-model/api-ecore-model.ts'
 

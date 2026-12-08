@@ -5,9 +5,11 @@
 
 import { describe, expect, it } from 'vitest'
 import { ResourcesStructuredToMermaidConverter } from './resources-structured-to-mermaid-converter.ts'
-import type { Property, StructuredResource } from '../types/structured-resource.ts'
-import { structuredResourceShortLabel } from '../helpers/display-helpers.ts'
-
+import {
+    type Property,
+    type StructuredResource,
+    structuredResourceShortLabel,
+} from '@vitruv-tools/devwebhub-model'
 type Info = StructuredResource['attributes'][0]['info']
 
 function attribute(name: string, value: string | string[] | undefined): Property<string> {

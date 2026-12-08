@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { StructuredEcoreModel } from '../../model-editor/types/structured-ecore-model.ts'
+import type { StructuredEcoreModel } from '@vitruv-tools/devwebhub-model'
 import { ecoreModelsForResourceSet, parseEncodedResourceSet } from './model-snapshot-helpers.ts'
 
 describe('model-snapshot-helpers', () => {

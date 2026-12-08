@@ -1,15 +1,18 @@
 import { useMemo, useReducer, useState } from 'react'
-import type { StructuredResource } from '../../types/structured-resource.ts'
+import {
+    type StructuredResource,
+    type View,
+    type Vsum,
+    getAllStructuredResources,
+    ResourcesStructuredToApiConverter,
+} from '@vitruv-tools/devwebhub-model'
 import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
 import type { EditViewAction } from '../../state/edit-view-actions.ts'
 import { isNil } from '@vitruv-tools/devwebhub-ui-common'
 import { manageViewReducer } from '../../state/manage-view-reducer.ts'
-import type { View, Vsum } from '../../types/structured-vitruvius-model.ts'
-import { getAllStructuredResources } from '../../helpers/structured-resource-helpers.ts'
 import { useViewConfigCache } from './useViewConfigCache.ts'
 import { useViewApi } from './useViewApi.ts'
 import { useAsyncPropagation } from './useAsyncPropagation.ts'
-import { ResourcesStructuredToApiConverter } from '../../converter/resources-structured-to-api-converter.ts'
 import type { DeferredPropagation, PropagationUiState } from '../../types/api-propagation-task.ts'
 import { isPropagationDeferredError } from '../../types/api-propagation-task.ts'
 

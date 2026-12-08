@@ -1,5 +1,4 @@
-import { type StructuredEcoreClass } from '../../types/structured-ecore-model.ts'
-
+import { type StructuredEcoreClass } from '@vitruv-tools/devwebhub-model'
 export type InputErrorSeverity = 'reject' | 'warn'
 
 export type InputError = {

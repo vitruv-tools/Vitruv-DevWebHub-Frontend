@@ -1,12 +1,13 @@
 import { produce } from 'immer'
-import type { Property, StructuredResource } from '../types/structured-resource.ts'
-import type { EditViewAction } from './edit-view-actions.ts'
-import { randomString, isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 import {
+    type Property,
+    type StructuredResource,
     findStructuredResourceById,
     getAllStructuredResources,
-} from '../helpers/structured-resource-helpers.ts'
-import type { View } from '../types/structured-vitruvius-model.ts'
+    type View,
+} from '@vitruv-tools/devwebhub-model'
+import type { EditViewAction } from './edit-view-actions.ts'
+import { randomString, isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 import { checkInput } from './input-checker/check-input.ts'
 import { requireOwnerIsNotNil, requirePropertyIsNotNil } from './input-checker/helpers.ts'
 

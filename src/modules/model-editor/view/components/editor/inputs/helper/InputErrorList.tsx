@@ -1,6 +1,5 @@
 import { Typography } from '@mui/material'
-import type { InputError } from '../../../../../types/error.ts'
-
+import type { InputError } from '@vitruv-tools/devwebhub-model'
 interface Props {
     inputErrors: InputError[]
 }

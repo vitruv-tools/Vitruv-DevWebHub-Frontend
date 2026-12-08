@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EcoreModelApiToStructuredConverter } from './ecore-model-api-to-structured-converter.ts'
+import { EcoreModelApiToStructuredConverter } from '@vitruv-tools/devwebhub-model'
 import { testHelperApiEcoreModel } from '../../../test-helper/test-model/ecore-model/api-ecore-model.ts'
 import { EcoreModelToTreeConverter } from './ecore-model-tree-converter.ts'
 import { testHelperEcoreModelTree } from '../../../test-helper/test-model/ecore-model/ecore-model-tree.ts'

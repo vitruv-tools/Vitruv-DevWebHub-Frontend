@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { checkInput } from './check-input'
 import { checkTypeConstraints, type InputError } from './type-checker'
-import type { StructuredEcorePropertyInfo } from '../../types/structured-ecore-model.ts'
+import type { StructuredEcorePropertyInfo } from '@vitruv-tools/devwebhub-model'
 import { isNil, isNotNil } from '@vitruv-tools/devwebhub-ui-common'
 
 vi.mock('@vitruv-tools/devwebhub-ui-common', async () => ({

@@ -2,12 +2,16 @@ import { describe, expect, it, vi } from 'vitest'
 import { manageViewReducer } from './manage-view-reducer'
 import type { ManageViewAction } from './manage-view-actions'
 import { editViewReducer } from './edit-view-reducer'
-import { ResourcesApiToStructuredConverter } from '../converter/resources-api-to-structured-converter'
-
-vi.mock('../converter/resources-api-to-structured-converter', () => {
+import { ResourcesApiToStructuredConverter } from '@vitruv-tools/devwebhub-model'
+vi.mock('@vitruv-tools/devwebhub-model', async () => {
     const ResourcesApiToStructuredConverter = vi.fn()
     ResourcesApiToStructuredConverter.prototype.convert = vi.fn()
-    return { ResourcesApiToStructuredConverter }
+    return {
+        ...(await vi.importActual<typeof import('@vitruv-tools/devwebhub-model')>(
+            '@vitruv-tools/devwebhub-model',
+        )),
+        ResourcesApiToStructuredConverter,
+    }
 })
 
 vi.mock('./edit-view-reducer', () => ({

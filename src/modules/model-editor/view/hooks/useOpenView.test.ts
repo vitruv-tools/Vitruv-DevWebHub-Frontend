@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
-import type { VsumDto } from '../../types/api-vitruvius-model.ts'
+import type { VsumDto } from '@vitruv-tools/devwebhub-model'
 import { useOpenView } from './useOpenView.ts'
 
 const vsumApi = {

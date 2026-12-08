@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { StructuredResource } from '../../model-editor/types/structured-resource.ts'
+import type { StructuredResource } from '@vitruv-tools/devwebhub-model'
 import type { ModelElementNode, OpenInconsistency } from '../types/open-inconsistency.ts'
 import {
     findResourceForContextElement,
