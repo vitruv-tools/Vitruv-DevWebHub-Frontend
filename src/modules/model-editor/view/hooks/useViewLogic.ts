@@ -13,8 +13,11 @@ import { manageViewReducer } from '../../state/manage-view-reducer.ts'
 import { useViewConfigCache } from './useViewConfigCache.ts'
 import { useViewApi } from './useViewApi.ts'
 import { useAsyncPropagation } from './useAsyncPropagation.ts'
-import type { DeferredPropagation, PropagationUiState } from '../../types/api-propagation-task.ts'
-import { isPropagationDeferredError } from '../../types/api-propagation-task.ts'
+import {
+    type DeferredPropagation,
+    isPropagationDeferredError,
+    type PropagationUiState,
+} from '@vitruv-tools/devwebhub-interactions'
 
 export type ViewLogic = {
     openView: (vsum: Vsum, selectorId: string, selectedObjectIds: string[]) => Promise<void>

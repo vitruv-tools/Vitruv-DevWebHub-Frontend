@@ -29,9 +29,11 @@ import CheckIcon from '@mui/icons-material/Check'
 import { useAuth } from '../../../auth/context/useAuth.ts'
 import { useNotify } from '../../../../common/systems/notification/useNotify.ts'
 import { VitruviusClientImpl } from '../../../model-editor/infra/vitruvius-client-impl.ts'
-import { UserInteractionModal } from '../../../model-editor/view/components/management/UserInteractionModal.tsx'
-import { PropagationProgressOverlay } from '../../../model-editor/view/components/management/PropagationProgressOverlay.tsx'
-import type { UserInteractionPayload } from '../../../model-editor/types/api-propagation-task.ts'
+import {
+    PropagationProgressOverlay,
+    UserInteractionModal,
+    type UserInteractionPayload,
+} from '@vitruv-tools/devwebhub-interactions'
 import { VITRUVIUS_SERVER_BASE_URL } from '../../../../base.ts'
 import {
     getTaskStatus,

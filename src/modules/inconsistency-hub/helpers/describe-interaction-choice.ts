@@ -1,5 +1,7 @@
-import type { UserInteractionPayload } from '../../model-editor/types/api-propagation-task.ts'
-import { getInteractionKind } from '../../model-editor/helpers/build-interaction-response.ts'
+import {
+    type UserInteractionPayload,
+    getInteractionKind,
+} from '@vitruv-tools/devwebhub-interactions'
 
 /**
  * Human-readable label for the answer submitted to a propagation interaction.

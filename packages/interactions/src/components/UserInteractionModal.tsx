@@ -15,11 +15,11 @@ import {
     TextField,
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
-import type { UserInteractionPayload } from '../../../types/api-propagation-task.ts'
+import type { UserInteractionPayload } from '../types/api-propagation-task.ts'
 import {
     buildInteractionResponse,
     getInteractionKind,
-} from '../../../helpers/build-interaction-response.ts'
+} from '../helpers/build-interaction-response.ts'
 
 type Props = {
     open: boolean

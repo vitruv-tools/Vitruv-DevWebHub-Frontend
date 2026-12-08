@@ -1,4 +1,4 @@
-import type { UserInteractionPayload } from '../../model-editor/types/api-propagation-task.ts'
+import type { UserInteractionPayload } from '@vitruv-tools/devwebhub-interactions'
 
 export type OpenInconsistencyState = 'OPEN' | 'RESOLVED' | 'FAILED'
 
