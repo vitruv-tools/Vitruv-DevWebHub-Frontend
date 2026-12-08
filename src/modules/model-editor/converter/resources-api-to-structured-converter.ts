@@ -33,8 +33,10 @@ export class ResourcesApiToStructuredConverter {
             const type = Object.values(ecoreModels[index]).find(
                 (ecoreClass) => ecoreClass.id === resource.eClass,
             )!
+            const rootId = `.${index}`
             return this.convertSome(
-                `.${index}`,
+                rootId,
+                `${rootId}/content`,
                 type,
                 [resource],
                 ecoreModels[index],
@@ -54,8 +56,13 @@ export class ResourcesApiToStructuredConverter {
         )
     }
 
+    /**
+     * @param pathId Id for resources without `_id` (objects not saved yet), built from the
+     * containment path; array elements append their index.
+     */
     private convertSome(
         rootId: string,
+        pathId: string,
         type: StructuredEcoreClass,
         resources: any | any[],
         ecoreModel: StructuredEcoreModel,
@@ -71,6 +78,7 @@ export class ResourcesApiToStructuredConverter {
             (single) =>
                 this.convertOne(
                     rootId,
+                    pathId,
                     type,
                     single,
                     ecoreModel,
@@ -79,9 +87,10 @@ export class ResourcesApiToStructuredConverter {
                     uri,
                 ),
             (array) =>
-                array.map((single) =>
+                array.map((single, index) =>
                     this.convertOne(
                         rootId,
+                        `${pathId}[${index}]`,
                         type,
                         single,
                         ecoreModel,
@@ -95,6 +104,7 @@ export class ResourcesApiToStructuredConverter {
 
     private convertOne(
         rootId: string,
+        pathId: string,
         defaultType: StructuredEcoreClass,
         resource: any,
         ecoreModel: StructuredEcoreModel,
@@ -110,7 +120,9 @@ export class ResourcesApiToStructuredConverter {
 
         const type = resource.eClass ? ecoreModel[resource.eClass] : defaultType
 
-        const id = `${rootId}/${resource._id}`
+        // Objects created before a commit have no _id yet. Other ids are the root id plus an EMF
+        // URI fragment, which contains no `[`, so a path id cannot collide with them.
+        const id = isNil(resource._id) ? pathId : `${rootId}/${resource._id}`
 
         const { attributes, containmentReferences } = this.convertProperties(
             rootId,
@@ -193,6 +205,7 @@ export class ResourcesApiToStructuredConverter {
                 ? undefined
                 : this.convertSome(
                       rootId,
+                      `${structuredResourceId}/${crefInfo.name}`,
                       crefInfo.type,
                       resource[crefInfo.name],
                       ecoreModel,
