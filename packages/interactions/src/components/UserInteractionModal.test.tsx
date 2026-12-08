@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import type { UserInteractionPayload } from '../../../types/api-propagation-task.ts'
-import { buildInteractionResponse } from '../../../helpers/build-interaction-response.ts'
+import type { UserInteractionPayload } from '../types/api-propagation-task.ts'
+import { buildInteractionResponse } from '../helpers/build-interaction-response.ts'
 import { UserInteractionModal } from './UserInteractionModal.tsx'
 
 const PREFIX = 'http://vitruv.tools/change/interaction#//'

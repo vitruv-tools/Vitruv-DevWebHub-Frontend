@@ -2,7 +2,7 @@ import type { VitruviusClient } from '../../model-editor/infra/vitruvius-client.
 import type {
     PropagationTaskStatus,
     UserInteractionPayload,
-} from '../../model-editor/types/api-propagation-task.ts'
+} from '@vitruv-tools/devwebhub-interactions'
 import type {
     InconsistencyComment,
     InconsistencyContext,

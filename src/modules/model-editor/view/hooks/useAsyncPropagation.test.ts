@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
-import { buildInteractionResponse } from '../../helpers/build-interaction-response.ts'
+import { buildInteractionResponse } from '@vitruv-tools/devwebhub-interactions'
 import { useAsyncPropagation } from './useAsyncPropagation.ts'
 
 const confirmationInteraction = {

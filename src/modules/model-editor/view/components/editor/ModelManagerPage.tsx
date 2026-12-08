@@ -39,12 +39,14 @@ import Box from '@mui/material/Box'
 import { StructuredResourceIdBreadcrumbs } from './helpers/StructuredResourceIdBreadcrumbs.tsx'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { UpdateVsumModal } from '../management/UpdateVsumModal.tsx'
-import { PropagationProgressOverlay } from '../management/PropagationProgressOverlay.tsx'
-import { UserInteractionModal } from '../management/UserInteractionModal.tsx'
+import {
+    isPropagationDeferredError,
+    PropagationProgressOverlay,
+    UserInteractionModal,
+} from '@vitruv-tools/devwebhub-interactions'
 import { ALLOW_MULTIPLE_SELECTED_OBJECTS, VITRUVIUS_SERVER_BASE_URL } from '../../../../../base.ts'
 import { useAuth } from '../../../../auth/context/useAuth.ts'
 import { useModelKnowledge } from '../../../../users/context/useModelKnowledge.ts'
-import { isPropagationDeferredError } from '../../../types/api-propagation-task.ts'
 
 type Props = {
     onOpenHub?: () => void

@@ -1,15 +1,13 @@
 import { useCallback, useRef, useState } from 'react'
 import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
-import type {
-    DeferredPropagation,
-    PropagationTaskStatus,
-    PropagationUiState,
-    UserInteractionPayload,
-} from '../../types/api-propagation-task.ts'
 import {
+    type DeferredPropagation,
     isPropagationDeferredError,
     PropagationDeferredError,
-} from '../../types/api-propagation-task.ts'
+    type PropagationTaskStatus,
+    type PropagationUiState,
+    type UserInteractionPayload,
+} from '@vitruv-tools/devwebhub-interactions'
 
 const POLL_INTERVAL_MS = 500
 const MAX_POLL_ATTEMPTS = 120

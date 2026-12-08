@@ -4,7 +4,7 @@
 // (single/multi selection, confirmation, free text, notification, unknown).
 
 import { describe, expect, it } from 'vitest'
-import type { UserInteractionPayload } from '../../model-editor/types/api-propagation-task.ts'
+import type { UserInteractionPayload } from '@vitruv-tools/devwebhub-interactions'
 import { describeInteractionChoice } from './describe-interaction-choice.ts'
 
 function interaction(eClass: string, choices?: string[]): UserInteractionPayload {
