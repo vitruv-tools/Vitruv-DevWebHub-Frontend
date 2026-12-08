@@ -65,6 +65,13 @@ export async function stopEnvironment(environment: Environment): Promise<void> {
     await environment.frontend.close()
     environment.backend.kill()
     removeContainer(environment.containerName)
+    // Keep the backend log next to the Playwright results (uploaded by CI on failure).
+    const results = path.join(FRONTEND_ROOT, 'e2e-results')
+    fs.mkdirSync(results, { recursive: true })
+    fs.copyFileSync(
+        path.join(environment.tempDir, 'backend.log'),
+        path.join(results, 'backend.log'),
+    )
     // The backend may hold files open for a moment after it was killed (Windows).
     fs.rmSync(environment.tempDir, {
         recursive: true,
@@ -192,6 +199,9 @@ async function startFrontend(backendPort: number): Promise<ViteDevServer> {
         server: {
             port: FRONTEND_PORT,
             strictPort: true,
+            // No file watching: the test needs no hot reload, and CI checks out the backend
+            // inside this directory.
+            watch: null,
             proxy: {
                 '/api': {
                     target: `http://127.0.0.1:${backendPort}`,

@@ -11,8 +11,9 @@ Leftovers of an aborted run (containers with the label `vitruv-devwebhub-e2e`,
 temp directories, the backend process) are removed at the next start.
 
 The test signs in with the demo login, creates a VSUM, adds two entities,
-parks one inconsistency, resolves it in the Inconsistency Hub, checks the
-result in the System view and signs out.
+parks one inconsistency, opens its visualization and resolves it in the
+Inconsistency Hub, checks the result in the System view and signs out. Any
+uncaught error in the page fails the test.
 
 ## Prerequisites
 
@@ -28,8 +29,8 @@ result in the System view and signs out.
 $env:E2E_JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.10.7-hotspot'; npm run test:e2e
 ```
 
-A run takes about 1.5 minutes. On failure, the trace and screenshot are in
-`e2e-results/`, the HTML report in `e2e-report/`.
+A run takes about 1.5 minutes. `e2e-results/` holds the backend log and, on
+failure, the trace and screenshot; `e2e-report/` holds the HTML report.
 
 ## Settings
 
@@ -41,7 +42,7 @@ A run takes about 1.5 minutes. On failure, the trace and screenshot are in
 | `E2E_POSTGRES_IMAGE`  | `postgres:17.7-alpine`        |
 | `E2E_BROWSER_CHANNEL` | `chrome`                      |
 
-## Known gap
+## CI
 
-The test skips the Visualization tab of the Inconsistency Hub; it crashes on
-duplicate tree item ids on `develop`.
+The job `End-to-end` in `.github/workflows/ci.yml` builds the backend from its
+`develop` branch and runs the test on every pull request.
