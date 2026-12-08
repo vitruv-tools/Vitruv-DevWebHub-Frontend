@@ -28,6 +28,7 @@ export class ResourcesStructuredToMermaidConverter {
     private readonly maxLength = 20
 
     private mermaidIds: { [actualId: string]: string } = {}
+    private usedMermaidIds = new Set<string>()
 
     private typeDefinitions: string[] = []
     private referenceDefinitions: string[] = []
@@ -38,6 +39,7 @@ export class ResourcesStructuredToMermaidConverter {
 
     convertAll(structuredResources: StructuredResource[]): string {
         this.mermaidIds = {}
+        this.usedMermaidIds = new Set()
         this.typeDefinitions = []
         this.referenceDefinitions = []
 
@@ -124,7 +126,14 @@ export class ResourcesStructuredToMermaidConverter {
     private getOrPutMermaidId(actualId: string): string {
         if (isNil(this.mermaidIds[actualId])) {
             const sanitized = actualId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)
-            this.mermaidIds[actualId] = sanitized ? `n${sanitized}` : randomString(12)
+            const candidate = sanitized ? `n${sanitized}` : randomString(12)
+            // Ids that differ only in removed or cut-off characters get a numeric suffix.
+            let mermaidId = candidate
+            for (let suffix = 2; this.usedMermaidIds.has(mermaidId); suffix++) {
+                mermaidId = `${candidate}x${suffix}`
+            }
+            this.usedMermaidIds.add(mermaidId)
+            this.mermaidIds[actualId] = mermaidId
         }
         return this.mermaidIds[actualId]
     }
