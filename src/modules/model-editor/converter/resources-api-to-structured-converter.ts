@@ -19,6 +19,15 @@ type SimpleReferenceKeysMap = Record<
     { value: string | string[] | undefined; info: StructuredEcorePropertyInfo }[]
 >
 
+/** State shared by all resources converted from one root of the resource set. */
+type ConversionContext = {
+    rootId: string
+    ecoreModel: StructuredEcoreModel
+    foundStructuredResources: StructuredResourceMap
+    foundSimpleReferenceKeys: SimpleReferenceKeysMap
+    uri?: string
+}
+
 /**
  * Class responsible for converting raw resource data from an API to a structured format
  * based on structured Ecore models.
@@ -33,17 +42,14 @@ export class ResourcesApiToStructuredConverter {
             const type = Object.values(ecoreModels[index]).find(
                 (ecoreClass) => ecoreClass.id === resource.eClass,
             )!
-            const rootId = `.${index}`
-            return this.convertSome(
-                rootId,
-                `${rootId}/content`,
-                type,
-                [resource],
-                ecoreModels[index],
+            const context: ConversionContext = {
+                rootId: `.${index}`,
+                ecoreModel: ecoreModels[index],
                 foundStructuredResources,
                 foundSimpleReferenceKeys,
-                root.uri as string,
-            )
+                uri: root.uri as string,
+            }
+            return this.convertSome(context, `${context.rootId}/content`, type, [resource])
         })
         this.setSimpleReferenceValues(foundStructuredResources, foundSimpleReferenceKeys)
         this.setParents(structuredResources, undefined)
@@ -61,57 +67,31 @@ export class ResourcesApiToStructuredConverter {
      * containment path; array elements append their index.
      */
     private convertSome(
-        rootId: string,
+        context: ConversionContext,
         pathId: string,
         type: StructuredEcoreClass,
         resources: any | any[],
-        ecoreModel: StructuredEcoreModel,
-        foundStructuredResources: StructuredResourceMap,
-        foundSimpleReferenceKeys: SimpleReferenceKeysMap,
-        uri?: string,
     ): StructuredResource | StructuredResource[] {
         return match<StructuredResource | StructuredResource[]>(
             resources,
             (_nil) => {
                 throw new Error(`No resources for type ${type.id}`)
             },
-            (single) =>
-                this.convertOne(
-                    rootId,
-                    pathId,
-                    type,
-                    single,
-                    ecoreModel,
-                    foundStructuredResources,
-                    foundSimpleReferenceKeys,
-                    uri,
-                ),
+            (single) => this.convertOne(context, pathId, type, single),
             (array) =>
                 array.map((single, index) =>
-                    this.convertOne(
-                        rootId,
-                        `${pathId}[${index}]`,
-                        type,
-                        single,
-                        ecoreModel,
-                        foundStructuredResources,
-                        foundSimpleReferenceKeys,
-                        uri,
-                    ),
+                    this.convertOne(context, `${pathId}[${index}]`, type, single),
                 ),
         )
     }
 
     private convertOne(
-        rootId: string,
+        context: ConversionContext,
         pathId: string,
         defaultType: StructuredEcoreClass,
         resource: any,
-        ecoreModel: StructuredEcoreModel,
-        foundStructuredResources: StructuredResourceMap,
-        foundSimpleReferenceKeys: SimpleReferenceKeysMap,
-        uri?: string,
     ): StructuredResource {
+        const { rootId, ecoreModel, foundStructuredResources, uri } = context
         const resourceSetInfo: ResourceSetInfo = {
             eClass: resource.eClass,
             _id: resource._id,
@@ -125,13 +105,10 @@ export class ResourcesApiToStructuredConverter {
         const id = isNil(resource._id) ? pathId : `${rootId}/${resource._id}`
 
         const { attributes, containmentReferences } = this.convertProperties(
-            rootId,
+            context,
             id,
             type,
             resource,
-            ecoreModel,
-            foundStructuredResources,
-            foundSimpleReferenceKeys,
         )
 
         const structuredResource: StructuredResource = {
@@ -151,14 +128,12 @@ export class ResourcesApiToStructuredConverter {
     }
 
     private convertProperties(
-        rootId: string,
+        context: ConversionContext,
         structuredResourceId: string,
         type: StructuredEcoreClass,
         resource: any,
-        ecoreModel: StructuredEcoreModel,
-        foundStructuredResources: StructuredResourceMap,
-        foundSimpleReferenceKeys: SimpleReferenceKeysMap,
     ) {
+        const { rootId, foundSimpleReferenceKeys } = context
         const attributes: StructuredAttribute[] = Object.values(type.attributes).map(
             (attrInfo) => ({
                 value: resource[attrInfo.name],
@@ -197,6 +172,8 @@ export class ResourcesApiToStructuredConverter {
             })
             .filter(isNotNil)
 
+        // Contained objects carry no uri; only the root resource does.
+        const childContext: ConversionContext = { ...context, uri: undefined }
         const containmentReferences: StructuredContainmentReference[] = Object.values(
             type.containmentReferences,
         ).map((crefInfo) => {
@@ -204,13 +181,10 @@ export class ResourcesApiToStructuredConverter {
             const value = isNil(nextResources)
                 ? undefined
                 : this.convertSome(
-                      rootId,
+                      childContext,
                       `${structuredResourceId}/${crefInfo.name}`,
                       crefInfo.type,
-                      resource[crefInfo.name],
-                      ecoreModel,
-                      foundStructuredResources,
-                      foundSimpleReferenceKeys,
+                      nextResources,
                   )
 
             return {
