@@ -1,4 +1,4 @@
-import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
+import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 
 /**
  * Provides methods to interact with the View API using the provided VitruviusClient.

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
+import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 import type { VsumDto } from '@vitruv-tools/devwebhub-model'
 import { useVsumApi } from './useVsumApi.ts'
 

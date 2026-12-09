@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useAsyncData, useOnChange, isNil } from '@vitruv-tools/devwebhub-ui-common'
 import { Box, CircularProgress, Typography } from '@mui/material'
-import type { VitruviusClient } from '../../../../model-editor/infra/vitruvius-client.ts'
+import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 import {
     getInconsistencyContext,
     getInconsistencyModelSnapshot,

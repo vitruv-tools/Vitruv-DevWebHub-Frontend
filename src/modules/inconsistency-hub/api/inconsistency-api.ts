@@ -1,4 +1,4 @@
-import type { VitruviusClient } from '../../model-editor/infra/vitruvius-client.ts'
+import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 import type {
     PropagationTaskStatus,
     UserInteractionPayload,

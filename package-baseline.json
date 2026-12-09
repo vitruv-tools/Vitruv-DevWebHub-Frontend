@@ -1,43 +1,7 @@
 [
     {
-        "importer": "src/modules/inconsistency-hub/api/inconsistency-api.test.ts",
-        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
-    },
-    {
-        "importer": "src/modules/inconsistency-hub/api/inconsistency-api.ts",
-        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
-    },
-    {
         "importer": "src/modules/inconsistency-hub/helpers/mermaid-highlight-overlays.ts",
         "target": "src/modules/model-editor/converter/resources-structured-to-mermaid-converter.ts"
-    },
-    {
-        "importer": "src/modules/inconsistency-hub/view/components/InconsistencyHubPage.tsx",
-        "target": "src/modules/model-editor/infra/vitruvius-client-impl.ts"
-    },
-    {
-        "importer": "src/modules/inconsistency-hub/view/components/tabs/CommentsTab.test.tsx",
-        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
-    },
-    {
-        "importer": "src/modules/inconsistency-hub/view/components/tabs/CommentsTab.tsx",
-        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
-    },
-    {
-        "importer": "src/modules/inconsistency-hub/view/components/tabs/CommitsTab.test.tsx",
-        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
-    },
-    {
-        "importer": "src/modules/inconsistency-hub/view/components/tabs/CommitsTab.tsx",
-        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
-    },
-    {
-        "importer": "src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.test.tsx",
-        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
-    },
-    {
-        "importer": "src/modules/inconsistency-hub/view/components/tabs/FilesChangedTab.tsx",
-        "target": "src/modules/model-editor/infra/vitruvius-client.ts"
     },
     {
         "importer": "src/modules/inconsistency-hub/view/components/tabs/HubMermaidDiagram.tsx",

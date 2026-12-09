@@ -16,7 +16,7 @@ vi.mock('../../../auth/context/useAuth.ts', () => ({
 vi.mock('../../../users/context/useModelKnowledge.ts', () => ({
     useModelKnowledge: () => knowledge,
 }))
-vi.mock('../../../model-editor/infra/vitruvius-client-impl.ts', () => ({
+vi.mock('@vitruv-tools/devwebhub-api-client', () => ({
     VitruviusClientImpl: class {},
 }))
 vi.mock('../../api/inconsistency-api.ts', () => ({

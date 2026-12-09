@@ -28,7 +28,7 @@ import FilterListIcon from '@mui/icons-material/FilterList'
 import CheckIcon from '@mui/icons-material/Check'
 import { useAuth } from '../../../auth/context/useAuth.ts'
 import { useNotify } from '../../../../common/systems/notification/useNotify.ts'
-import { VitruviusClientImpl } from '../../../model-editor/infra/vitruvius-client-impl.ts'
+import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
 import {
     PropagationProgressOverlay,
     UserInteractionModal,

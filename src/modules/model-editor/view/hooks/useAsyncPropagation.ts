@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
+import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 import {
     type DeferredPropagation,
     isPropagationDeferredError,
