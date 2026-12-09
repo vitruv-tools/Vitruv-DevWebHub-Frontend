@@ -13,6 +13,14 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
     const pageErrors: string[] = []
     page.on('pageerror', (error) => pageErrors.push(error.message))
 
+    // Quickstart row 1.1: the removed Vitruv-Server bridge must stay unused. The backend no longer
+    // has the endpoint, so the test answers it as an available server would.
+    const bridgeRequests: string[] = []
+    await page.route('**/v1/vitruv-server', (route) => {
+        bridgeRequests.push(route.request().url())
+        return route.fulfill({ json: { isAvailable: true } })
+    })
+
     await test.step('sign in with the demo login', async () => {
         await page.goto('/')
         await page.getByLabel('Username or email').fill('demo')
@@ -30,6 +38,14 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
         await page.getByRole('combobox').click()
         await page.getByRole('option', { name: 'SystemRootVsum' }).click()
         await page.getByRole('button', { name: 'Create' }).click()
+
+        // The database is fresh, so the server's VSUMs are exactly the one just created.
+        const vsumList = page
+            .getByRole('list')
+            .filter({ has: page.getByRole('button', { name: VSUM, exact: true }) })
+        await expect(vsumList.getByRole('button')).toHaveText([VSUM])
+        expect(bridgeRequests).toEqual([])
+
         await openView(page, ROOT)
         await expect(treeItem(page, 'Root')).toBeVisible()
     })
@@ -92,6 +108,7 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
         await page.getByRole('button', { name: 'Sign out' }).click()
         await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
         expect(pageErrors).toEqual([])
+        expect(bridgeRequests).toEqual([])
     })
 })
 
