@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { VitruviusClient } from '../../../../model-editor/infra/vitruvius-client.ts'
+import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 import type { ViewUpdateSummary } from '../../../types/open-inconsistency.ts'
 import { listInconsistencyViewUpdates } from '../../../api/inconsistency-api.ts'
 import { CommitsTab } from './CommitsTab.tsx'

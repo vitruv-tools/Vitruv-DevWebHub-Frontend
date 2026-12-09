@@ -27,7 +27,7 @@ import {
 import { useConfirmDialog } from '../../../../../common/systems/confirm-dialog/useConfirmDialog.ts'
 import { ResizableGrid } from './ResizableGrid.tsx'
 import { useNotify } from '../../../../../common/systems/notification/useNotify.ts'
-import { VitruviusClientImpl } from '../../../infra/vitruvius-client-impl.ts'
+import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
 import { OpenViewModal } from '../management/OpenViewModal.tsx'
 import useLocalStorageState from 'use-local-storage-state'
 import ShortTextIcon from '@mui/icons-material/ShortText'

@@ -1,5 +1,5 @@
 import type { SelectorDto, VsumDto } from '@vitruv-tools/devwebhub-model'
-import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
+import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 
 /**
  * Provides a set of functions to interact with the Vitruvius API.

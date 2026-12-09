@@ -1,6 +1,6 @@
 import { Box, List, ListItem, ListItemText, Typography } from '@mui/material'
 import { useAsyncData } from '@vitruv-tools/devwebhub-ui-common'
-import type { VitruviusClient } from '../../../../model-editor/infra/vitruvius-client.ts'
+import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 import { listInconsistencyViewUpdates } from '../../../api/inconsistency-api.ts'
 import type { ViewUpdateSummary } from '../../../types/open-inconsistency.ts'
 

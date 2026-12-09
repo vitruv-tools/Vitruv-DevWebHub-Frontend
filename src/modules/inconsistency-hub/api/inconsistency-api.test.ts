@@ -8,7 +8,7 @@ import {
     listInconsistencyViewUpdates,
     recordInconsistencyResolution,
 } from './inconsistency-api.ts'
-import type { VitruviusClient } from '../../model-editor/infra/vitruvius-client.ts'
+import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 
 function mockClient(
     handler: (path: string, init?: RequestInit) => Promise<Response>,

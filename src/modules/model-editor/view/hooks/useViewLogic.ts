@@ -6,7 +6,7 @@ import {
     getAllStructuredResources,
     ResourcesStructuredToApiConverter,
 } from '@vitruv-tools/devwebhub-model'
-import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
+import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 import type { EditViewAction } from '../../state/edit-view-actions.ts'
 import { isNil } from '@vitruv-tools/devwebhub-ui-common'
 import { manageViewReducer } from '../../state/manage-view-reducer.ts'

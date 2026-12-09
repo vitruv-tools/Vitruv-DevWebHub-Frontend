@@ -1,6 +1,6 @@
 import type { SelectableObjectDto, SelectorDto, VsumDto } from '@vitruv-tools/devwebhub-model'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
-import type { VitruviusClient } from '../../infra/vitruvius-client.ts'
+import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 import { useVsumApi } from './useVsumApi.ts'
 import { useViewConfigCache } from './useViewConfigCache.ts'
 import { isNil, isNotNil, useOnChange } from '@vitruv-tools/devwebhub-ui-common'

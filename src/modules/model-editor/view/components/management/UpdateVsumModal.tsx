@@ -10,7 +10,7 @@ import {
 import TextField from '@mui/material/TextField'
 import { useState } from 'react'
 import { Button, Divider, Typography } from '@mui/material'
-import type { VitruviusClient } from '../../../infra/vitruvius-client.ts'
+import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 import { useVsumApi } from '../../hooks/useVsumApi.ts'
 import { useConfirmDialog } from '../../../../../common/systems/confirm-dialog/useConfirmDialog.ts'
 
