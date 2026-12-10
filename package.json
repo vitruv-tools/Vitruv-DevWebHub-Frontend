@@ -29,17 +29,14 @@
         "@emotion/styled": "^11.14.1",
         "@mui/icons-material": "^9.6.0",
         "@mui/material": "^9.5.0",
-        "@mui/x-tree-view": "^9.19.0",
         "@vitruv-tools/devwebhub-api-client": "*",
         "@vitruv-tools/devwebhub-interactions": "*",
         "@vitruv-tools/devwebhub-model": "*",
         "@vitruv-tools/devwebhub-ui-common": "*",
         "@vitruv-tools/devwebhub-visualization": "*",
         "immer": "^11.2.14",
-        "mermaid": "^12.4.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
-        "svg-pan-zoom": "^3.6.2",
         "use-local-storage-state": "^20.0.0"
     },
     "devDependencies": {

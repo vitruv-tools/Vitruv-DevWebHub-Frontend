@@ -10,13 +10,12 @@ import {
 import { useViewLogic } from '../../hooks/useViewLogic.ts'
 import { useMemo, useRef, useState, useLayoutEffect } from 'react'
 import { EditorWrapper } from './EditorWrapper.tsx'
-import { CustomTreeView } from '../../../../../common/components/CustomTreeView.tsx'
 import { Button, Chip, ListItemIcon, MenuItem, Typography } from '@mui/material'
 import { useTreeNodes } from '../../hooks/useTreeNodes.ts'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import ListItemText from '@mui/material/ListItemText'
 import DeleteIcon from '@mui/icons-material/Delete'
-import { Mermaid } from './Mermaid.tsx'
+import { CustomTreeView, Mermaid } from '@vitruv-tools/devwebhub-visualization'
 import {
     getTypesToStructuresResources,
     type Vsum,

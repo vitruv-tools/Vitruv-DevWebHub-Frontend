@@ -4,7 +4,7 @@ import mermaid from 'mermaid'
 import svgPanZoom from 'svg-pan-zoom'
 import { createTheme, ThemeProvider } from '@mui/material'
 import type { Property, StructuredResource } from '@vitruv-tools/devwebhub-model'
-import { ResourcesStructuredToMermaidConverter } from '../../../converter/resources-structured-to-mermaid-converter.ts'
+import { ResourcesStructuredToMermaidConverter } from './resources-structured-to-mermaid-converter.ts'
 import { Mermaid } from './Mermaid.tsx'
 
 vi.mock('mermaid', () => ({ default: { initialize: vi.fn(), render: vi.fn() } }))

@@ -16,8 +16,7 @@ import {
     structuredResourceLabel,
     type TreeNode,
 } from '@vitruv-tools/devwebhub-model'
-import { CustomTreeView } from '../../../../../common/components/CustomTreeView.tsx'
-import { HubMermaidDiagram } from './HubMermaidDiagram.tsx'
+import { CustomTreeView, HubMermaidDiagram } from '@vitruv-tools/devwebhub-visualization'
 import {
     ecoreModelsForResourceSet,
     parseEncodedResourceSet,

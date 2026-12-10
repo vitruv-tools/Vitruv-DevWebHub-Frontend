@@ -1,10 +1,1 @@
-[
-    {
-        "importer": "src/modules/inconsistency-hub/helpers/mermaid-highlight-overlays.ts",
-        "target": "src/modules/model-editor/converter/resources-structured-to-mermaid-converter.ts"
-    },
-    {
-        "importer": "src/modules/inconsistency-hub/view/components/tabs/HubMermaidDiagram.tsx",
-        "target": "src/modules/model-editor/converter/resources-structured-to-mermaid-converter.ts"
-    }
-]
+[]

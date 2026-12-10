@@ -6,12 +6,12 @@ import { type StructuredResource, getAllStructuredResources } from '@vitruv-tool
 import {
     ResourcesStructuredToMermaidConverter,
     type MermaidHighlightOptions,
-} from '../../../../model-editor/converter/resources-structured-to-mermaid-converter.ts'
+} from './resources-structured-to-mermaid-converter.ts'
 import {
     applyInconsistencyHighlightOverlays,
     findResourceIdFromPointer,
     tagMermaidResourceNodes,
-} from '../../../helpers/mermaid-highlight-overlays.ts'
+} from './mermaid-highlight-overlays.ts'
 
 type Props = {
     structuredResources: StructuredResource[]
