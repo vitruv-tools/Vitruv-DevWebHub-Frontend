@@ -45,7 +45,9 @@ async function resolveCommit(fetch, ref) {
     const token = process.env.GITHUB_TOKEN
     if (token) headers.Authorization = `Bearer ${token}`
     const url = `https://api.github.com/repos/${REPOSITORY}/commits/${encodeURIComponent(ref)}`
-    return (await download(fetch, url, { headers })).trim()
+    const commit = (await download(fetch, url, { headers })).trim()
+    if (!COMMIT_PATTERN.test(commit)) throw new Error(`${url} gave no commit hash: ${commit}`)
+    return commit
 }
 
 /** @param {Fetch} fetch @param {string} commit */
@@ -89,7 +91,7 @@ export async function checkCopy({ root, fetch = globalThis.fetch }) {
 async function main() {
     const root = process.cwd()
     const [arg] = process.argv.slice(2)
-    if (!arg) {
+    if (!arg || (arg.startsWith('-') && arg !== '--check')) {
         console.error(
             'Usage: npm run api:sync -- <backend-ref>, or node scripts/api-sync.mjs --check',
         )
