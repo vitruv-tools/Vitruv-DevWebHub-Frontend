@@ -65,6 +65,23 @@ jobs:
 
           exit $status
 
+  api-contract:
+    name: API contract
+    # Spec 007 research R6: the OpenAPI copy must equal the backend file at the commit named on
+    # its first line. Update it with npm run api:sync -- <backend-ref>, never by hand.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # Uses only Node's built-in modules, so no npm ci.
+      - name: Compare the copy with the backend file
+        run: node scripts/api-sync.mjs --check
+
   build:
     name: Type check & build
     runs-on: ubuntu-latest
