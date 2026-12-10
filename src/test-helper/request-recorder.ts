@@ -31,7 +31,9 @@ export function recordRequests(
             const recorded: RecordedRequest = {
                 method: request.method,
                 url: request.url,
-                headers: Object.fromEntries([...request.headers.entries()].sort()),
+                headers: Object.fromEntries(
+                    [...request.headers.entries()].sort(([a], [b]) => a.localeCompare(b)),
+                ),
                 body: undefined,
             }
             requests.push(recorded)
