@@ -3,7 +3,7 @@ import mermaid from 'mermaid'
 import svgPanZoom from 'svg-pan-zoom'
 import { isNil } from '@vitruv-tools/devwebhub-ui-common'
 import type { StructuredResource } from '@vitruv-tools/devwebhub-model'
-import { ResourcesStructuredToMermaidConverter } from '../../../converter/resources-structured-to-mermaid-converter.ts'
+import { ResourcesStructuredToMermaidConverter } from './resources-structured-to-mermaid-converter.ts'
 import { useTheme } from '@mui/material'
 
 type MermaidDiagramProps = {

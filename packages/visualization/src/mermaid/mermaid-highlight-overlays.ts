@@ -1,4 +1,4 @@
-import type { MermaidHighlightOptions } from '../../model-editor/converter/resources-structured-to-mermaid-converter.ts'
+import type { MermaidHighlightOptions } from './resources-structured-to-mermaid-converter.ts'
 import {
     structuredResourceShortLabel,
     type StructuredResource,
