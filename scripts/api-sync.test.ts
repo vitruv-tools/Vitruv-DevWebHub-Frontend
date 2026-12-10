@@ -75,6 +75,13 @@ describe('syncCopy', () => {
         expect(fs.readFileSync(copyPath(), 'utf8')).toBe(`${headerLine(COMMIT)}\n${SOURCE}`)
     })
 
+    it('fails when GitHub answers with something other than a commit hash', async () => {
+        const fetch = vi.fn<Fetch>(async () => new Response('{"sha":"abc"}'))
+
+        await expect(syncCopy({ root, ref: 'develop', fetch })).rejects.toThrow(/commit hash/)
+        expect(fs.existsSync(copyPath())).toBe(false)
+    })
+
     it('fails with the URL when the download fails and leaves the copy alone', async () => {
         writeCopy('unchanged')
 

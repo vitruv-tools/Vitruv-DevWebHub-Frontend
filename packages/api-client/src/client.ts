@@ -15,15 +15,18 @@ export interface ApiClientOptions {
     getToken?: () => string | undefined | Promise<string | undefined>
 }
 
-/** Turns every non-2xx response and network failure into an ApiError. */
+/**
+ * Turns every non-2xx response and network failure into an ApiError. An abort stays the
+ * caller's own AbortError. A 2xx body that cannot be read or parsed is not wrapped.
+ */
 const errorMiddleware: Middleware = {
     async onResponse({ response }) {
         if (!response.ok) throw await ApiError.fromResponse(response)
         return undefined
     },
     // Called only when fetch itself rejects, not for the ApiError thrown above.
-    onError({ error }) {
-        return ApiError.fromNetworkFailure(error)
+    onError({ error, request }) {
+        return request.signal.aborted ? undefined : ApiError.fromNetworkFailure(error)
     },
 }
 
@@ -35,7 +38,12 @@ function withoutApiSuffix(url: string): string {
 
 /** Typed client for all paths of `packages/api-client/openapi/VitruviusServer-openapi.yaml`. */
 export function createApiClient({ baseUrl }: ApiClientOptions): ApiClient {
-    const client = createClient<paths>({ baseUrl: withoutApiSuffix(baseUrl) })
+    const client = createClient<paths>({
+        baseUrl: withoutApiSuffix(baseUrl),
+        // openapi-fetch would keep the fetch of this moment; look it up per call instead, so
+        // test stubs made after the client exists (request recorder) see the call.
+        fetch: (request) => globalThis.fetch(request),
+    })
     client.use(errorMiddleware)
     return client
 }

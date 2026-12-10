@@ -7,7 +7,6 @@ type Fetch = (input: Request) => Promise<Response>
 
 let fetchMock: Mock<Fetch>
 
-/** Stubs fetch before the client is created, because openapi-fetch keeps the fetch it finds. */
 function clientRespondingWith(
     respond: Fetch,
     baseUrl = 'http://localhost:8000/api',
@@ -148,6 +147,33 @@ describe('createApiClient', () => {
         await expect(
             client.DELETE('/api/v1/vsums/{vsumId}', { params: { path: { vsumId: 'v1' } } }),
         ).resolves.toMatchObject({ data: undefined })
+    })
+
+    it('uses the fetch of the moment of the call, so a later stub records it', async () => {
+        const client = createApiClient({ baseUrl: 'http://localhost:8000/api' })
+        const lateFetch = vi.fn<Fetch>(async () => json([]))
+        vi.stubGlobal('fetch', lateFetch)
+
+        await client.GET('/api/v1/vsums')
+
+        expect(lateFetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('rethrows an abort as it is, not as ApiError', async () => {
+        const client = clientRespondingWith(async (request) => {
+            request.signal.throwIfAborted()
+            return json([])
+        })
+        const controller = new AbortController()
+        controller.abort()
+
+        const error = await client.GET('/api/v1/vsums', { signal: controller.signal }).then(
+            () => undefined,
+            (e: unknown) => e,
+        )
+
+        expect(error).not.toBeInstanceOf(ApiError)
+        expect(error).toMatchObject({ name: 'AbortError' })
     })
 
     it('throws ApiError with status 0 on a network failure', async () => {
