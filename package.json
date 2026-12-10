@@ -8,18 +8,19 @@
         "platforms/*"
     ],
     "scripts": {
-        "dev": "vite",
-        "build": "tsc -b && vite build",
+        "dev": "npm run api:generate && vite",
+        "build": "npm run api:generate && tsc -b && vite build",
         "lint": "eslint .",
         "lint:packages": "node scripts/check-packages.mjs",
         "api:sync": "node scripts/api-sync.mjs",
+        "api:generate": "openapi-typescript packages/api-client/openapi/VitruviusServer-openapi.yaml --output packages/api-client/src/generated/schema.d.ts",
         "preview": "vite preview",
-        "test": "vitest",
-        "test:watch": "vitest --watch",
-        "test:run": "vitest run",
+        "test": "npm run api:generate && vitest",
+        "test:watch": "npm run api:generate && vitest --watch",
+        "test:run": "npm run api:generate && vitest run",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "test:coverage": "vitest run --coverage",
+        "test:coverage": "npm run api:generate && vitest run --coverage",
         "test:e2e": "playwright test"
     },
     "dependencies": {
