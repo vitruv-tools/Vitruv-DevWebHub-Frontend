@@ -5,3 +5,5 @@ package-lock.json
 eslint-report.json
 .specify
 specs
+# Copy of the backend file, checked byte for byte by the CI job api-contract
+packages/api-client/openapi

@@ -1,0 +1,1070 @@
+# Copy of vitruv-tools/Vitruv-DevWebHub-Backend at commit 494bd174c8bdcbecb2c5617f666522b8c3568ad2; do not edit, run npm run api:sync -- <backend-ref>
+openapi: "3.1.0"
+info:
+  title: "VitruviusServer API"
+  description: "VitruviusServer API"
+  version: "1.0.0"
+servers:
+  - url: "https://VitruviusServer"
+paths:
+  /api/v1/vsums:
+    get:
+      summary: "GET api/v1/vsums"
+      description: "Retrieves an array of VSUM information records, containing details like ID, metamodel name, name, and description."
+      operationId: "getVsums"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/VsumInfoResponseBody"
+    post:
+      summary: "POST api/v1/vsums"
+      description: "Creates a new VSUM information record based on the provided metamodel name, name, and description."
+      operationId: "createVsum"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVsumRequestBody"
+        required: true
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VsumInfoResponseBody"
+
+  /api/v1/vsums/{vsumId}:
+    put:
+      summary: "PUT api/v1/vsums/{vsumId}"
+      description: "Updates an existing VSUM information record (name and description) identified by the provided VSUM ID."
+      operationId: "updateVsumInfo"
+      parameters:
+        - name: "vsumId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVsumInfoRequestBody"
+        required: true
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VsumInfoResponseBody"
+    delete:
+      summary: "DELETE api/v1/vsums/{vsumId}"
+      description: "Deletes the VSUM information record identified by the provided VSUM ID."
+      operationId: "deleteVsum"
+      parameters:
+        - name: "vsumId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+
+  /api/v1/vsums/{vsumId}/view-types:
+    get:
+      summary: "GET api/v1/vsums/{vsumId}/view-types"
+      description: "Retrieves the available view types associated with the specified VSUM ID."
+      operationId: "getViewTypes"
+      parameters:
+        - name: "vsumId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  type: "string"
+
+  /api/v1/vsums/{vsumId}/view-types/{viewTypeName}/selectors:
+    post:
+      summary: "POST api/v1/vsums/{vsumId}/view-types/{viewTypeName}/selectors"
+      description: "Creates a selector for a specified VSUM and view type, returning a JSON string containing the selector identifier (id) and a list of selectableObjects."
+      operationId: "createSelector"
+      parameters:
+        - name: "vsumId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+        - name: "viewTypeName"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateSelectorResponse"
+
+  /api/v1/views:
+    post:
+      summary: "POST api/v1/views"
+      description: "Opens a view for a specified VSUM and selector. Returns a JSON string containing the view ID (id) and the associated encoded resourceSet (an array of objects with uri and content)."
+      operationId: "openView"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenViewRequestBody"
+        required: true
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "string"
+
+  /api/v1/views/{viewId}:
+    put:
+      summary: "PUT api/v1/views/{viewId}"
+      description: "Commits changes to a specific view by submitting a resourceSet as a JSON string (an array of objects with uri and content). Returns a JSON string representing the VitruviusChange (an array of eChanges, vChanges, and uInteractions)."
+      operationId: "commitChangesOfView"
+      parameters:
+        - name: "viewId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResourceSet"
+        required: true
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "string"
+    delete:
+      summary: "DELETE api/v1/views/{viewId}"
+      description: "Closes the specific view identified by its unique ID."
+      operationId: "closeView"
+      parameters:
+        - name: "viewId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+
+  /api/v1/views/{viewId}/apply-update:
+    post:
+      summary: "POST api/v1/views/{viewId}/apply-update"
+      description: "Applies updates synchronously (blocks until propagation completes). For non-blocking propagation, use POST .../apply-update/async and poll GET /v1/tasks/{taskId}."
+      operationId: "update"
+      parameters:
+        - name: "viewId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "string"
+
+  /api/v1/views/{viewId}/apply-update/async:
+    post:
+      summary: "POST api/v1/views/{viewId}/apply-update/async"
+      description: "Starts asynchronous change propagation for a view whose changes were already committed (PUT /v1/views/{viewId}). Returns immediately with a taskId; poll GET /v1/tasks/{taskId} until state is COMPLETED or FAILED. When state is WAITING_USER_INTERACTION, submit a response via POST /v1/tasks/{taskId}/interaction."
+      operationId: "startAsyncUpdate"
+      parameters:
+        - name: "viewId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      requestBody:
+        description: "Optional resource set as for PUT /v1/views/{viewId}. When present, it is committed on the propagation worker thread before the update starts."
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResourceSet"
+      responses:
+        "202":
+          description: "Accepted — propagation started"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartAsyncUpdateResponse"
+
+  /api/v1/inconsistencies:
+    get:
+      summary: "GET api/v1/inconsistencies"
+      description: "Lists inconsistencies. Default state=OPEN (at most one open pending propagation per VSUM). Pass state=RESOLVED, FAILED, or ALL for history."
+      operationId: "listOpenInconsistencies"
+      parameters:
+        - name: "state"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+            enum: ["OPEN", "RESOLVED", "FAILED", "ALL"]
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/OpenInconsistencyResponse"
+
+  /api/v1/inconsistencies/{id}:
+    get:
+      summary: "GET api/v1/inconsistencies/{id}"
+      operationId: "getInconsistency"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenInconsistencyResponse"
+        "404":
+          description: "Not found"
+
+  /api/v1/inconsistencies/{id}/context:
+    get:
+      summary: "GET api/v1/inconsistencies/{id}/context"
+      description: "Returns model elements and Vitruvius correspondences for Hub visualization (SystemRoot / AmaltheaAscet)."
+      operationId: "getInconsistencyContext"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InconsistencyContextResponse"
+        "404":
+          description: "Inconsistency not found"
+
+  /api/v1/inconsistencies/{id}/model:
+    get:
+      summary: "GET api/v1/inconsistencies/{id}/model"
+      description: "Returns the latest persisted view resource set for Hub visualization (same shape as open view)."
+      operationId: "getInconsistencyModelSnapshot"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InconsistencyModelSnapshotResponse"
+        "404":
+          description: "Inconsistency or snapshot not found"
+
+  /api/v1/inconsistencies/{id}/comments:
+    get:
+      summary: "GET api/v1/inconsistencies/{id}/comments"
+      operationId: "listInconsistencyComments"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/InconsistencyCommentResponse"
+        "404":
+          description: "Inconsistency not found"
+    post:
+      summary: "POST api/v1/inconsistencies/{id}/comments"
+      operationId: "addInconsistencyComment"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInconsistencyCommentRequest"
+      responses:
+        "201":
+          description: "Created"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InconsistencyCommentResponse"
+        "400":
+          description: "Missing body"
+        "404":
+          description: "Inconsistency not found"
+
+  /api/v1/inconsistencies/{id}/resolution:
+    post:
+      summary: "POST api/v1/inconsistencies/{id}/resolution"
+      description: "Records who resolved the inconsistency, with which choice and an optional message, and adds a comment that summarizes the resolution."
+      operationId: "recordInconsistencyResolution"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordInconsistencyResolutionRequest"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenInconsistencyResponse"
+        "400":
+          description: "resolvedBy or choice missing"
+        "404":
+          description: "Inconsistency not found"
+
+  /api/v1/inconsistencies/{id}/view-updates:
+    get:
+      summary: "GET api/v1/inconsistencies/{id}/view-updates"
+      description: "Lists persisted view updates for the inconsistency's VSUM (hub Commits tab)."
+      operationId: "listInconsistencyViewUpdates"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/ViewUpdateSummaryResponse"
+        "404":
+          description: "Inconsistency not found"
+
+  /api/v1/tasks/{taskId}:
+    get:
+      summary: "GET api/v1/tasks/{taskId}"
+      description: "Returns the current status of an async propagation task. Poll until state is COMPLETED or FAILED. When state is WAITING_USER_INTERACTION, the interaction field contains the pending Vitruv user interaction (EMF JSON)."
+      operationId: "getTaskStatus"
+      parameters:
+        - name: "taskId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropagationTaskStatusResponse"
+        "404":
+          description: "Task not found (expired or unknown taskId)"
+
+  /api/v1/tasks/{taskId}/interaction:
+    post:
+      summary: "POST api/v1/tasks/{taskId}/interaction"
+      description: "Submits the user's response to a pending Vitruv user interaction while the task is in state WAITING_USER_INTERACTION. Request body is a JSON string (EMF JSON for a UserInteraction subtype, e.g. ConfirmationUserInteraction with confirmed set)."
+      operationId: "submitTaskInteraction"
+      parameters:
+        - name: "taskId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: "string"
+              description: "Serialized Vitruv UserInteraction response (EMF JSON)"
+        required: true
+      responses:
+        "204":
+          description: "Interaction accepted — propagation resumes"
+        "404":
+          description: "Task or view not found"
+        "409":
+          description: "Task is not waiting for user interaction"
+
+  /api/v1/tasks/{taskId}/inconsistent:
+    post:
+      summary: "POST api/v1/tasks/{taskId}/inconsistent"
+      description: "Parks a waiting user interaction as the open inconsistency for its VSUM. The propagation worker stays waiting so the hub can later submit POST /v1/tasks/{taskId}/interaction and complete the update. At most one open inconsistency is allowed per VSUM."
+      operationId: "markTaskInconsistent"
+      parameters:
+        - name: "taskId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "Open inconsistency created; worker still waiting for interaction"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenInconsistencyResponse"
+        "404":
+          description: "Task not found"
+        "409":
+          description: "Task is not waiting for user interaction, or VSUM already has another open inconsistency"
+
+  /api/v1/metamodels:
+    get:
+      summary: "GET api/v1/metamodels"
+      description: "Retrieves the names of all currently available metamodels."
+      operationId: "getMetamodelNames"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  type: "string"
+
+  /api/v1/metamodels/{name}/ecore-models:
+    get:
+      summary: "GET api/v1/metamodels/{name}/ecore-models"
+      description: "Retrieves the Ecore models for a specified metamodel as a JSON array string containing the processed Ecore model objects."
+      operationId: "getEcoreModels"
+      parameters:
+        - name: "name"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "string"
+
+  /api/v1/users/session:
+    post:
+      summary: "POST api/v1/users/session"
+      description: "Creates or updates a user and returns a profile token. Sign-in replaces the token when the caller does not send the current one, so a returning user can sign in again. Reading or changing the profile still requires the latest token."
+      operationId: "signInUser"
+      parameters:
+        - $ref: "#/components/parameters/ProfileToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertUserRequest"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileResponse"
+        "401":
+          description: "Profile token is required"
+
+  /api/v1/users:
+    get:
+      summary: "GET api/v1/users"
+      description: "Lists users for display. Email addresses and metamodel selections are omitted."
+      operationId: "listUsers"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/UserProfileResponse"
+
+  /api/v1/users/knowledge-metamodels:
+    get:
+      summary: "GET api/v1/users/knowledge-metamodels"
+      description: "Lists individual metamodels taken from each provider ecore package name."
+      operationId: "listKnowledgeMetamodels"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/KnowledgeMetamodel"
+
+  /api/v1/users/{username}:
+    get:
+      summary: "GET api/v1/users/{username}"
+      description: "Returns one profile, including email and metamodel selections. Requires the profile token issued at sign-in."
+      operationId: "getUser"
+      parameters:
+        - $ref: "#/components/parameters/Username"
+        - $ref: "#/components/parameters/ProfileToken"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileResponse"
+        "401":
+          description: "Profile token is required"
+        "404":
+          description: "User not found"
+
+  /api/v1/users/{username}/metamodels:
+    put:
+      summary: "PUT api/v1/users/{username}/metamodels"
+      description: "Replaces the metamodels this user knows. Unknown names are rejected. Requires the profile token issued at sign-in."
+      operationId: "updateUserMetamodels"
+      parameters:
+        - $ref: "#/components/parameters/Username"
+        - $ref: "#/components/parameters/ProfileToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMetamodelsRequest"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileResponse"
+        "400":
+          description: "Unknown metamodel"
+        "401":
+          description: "Profile token is required"
+        "404":
+          description: "User not found"
+
+components:
+  parameters:
+    Username:
+      name: "username"
+      in: "path"
+      required: true
+      schema:
+        type: "string"
+    ProfileToken:
+      name: "X-Profile-Token"
+      in: "header"
+      required: false
+      description: "Secret returned by POST /api/v1/users/session. Required to read or change that profile."
+      schema:
+        type: "string"
+  schemas:
+    VsumInfoResponseBody:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+          nullable: true
+        metamodelName:
+          type: "string"
+          nullable: true
+        name:
+          type: "string"
+          nullable: true
+        description:
+          type: "string"
+          nullable: true
+
+    CreateVsumRequestBody:
+      type: "object"
+      properties:
+        metamodelName:
+          type: "string"
+          nullable: true
+        name:
+          type: "string"
+          nullable: true
+        description:
+          type: "string"
+          nullable: true
+
+    UpdateVsumInfoRequestBody:
+      type: "object"
+      properties:
+        name:
+          type: "string"
+          nullable: true
+        description:
+          type: "string"
+          nullable: true
+
+    OpenViewRequestBody:
+      type: "object"
+      properties:
+        vsumId:
+          type: "string"
+          format: "uuid"
+          nullable: true
+        selectorId:
+          type: "string"
+          format: "uuid"
+          nullable: true
+        selectedObjectIds:
+          type: "array"
+          nullable: true
+          items:
+            type: "string"
+            format: "uuid"
+
+    ResourceSet:
+      type: "array"
+      description: "The resources of a view, each with its URI and its content as EMF JSON."
+      items:
+        type: "object"
+        required: ["uri", "content"]
+        properties:
+          uri:
+            type: "string"
+          content:
+            description: "EMF JSON of the resource."
+
+    CreateSelectorResponse:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        selectableObjects:
+          type: "array"
+          description: "The selectable model elements, serialized as EMF JSON."
+          items:
+            type: "object"
+
+    StartAsyncUpdateResponse:
+      type: "object"
+      properties:
+        taskId:
+          type: "string"
+          format: "uuid"
+          description: "Identifier for polling GET /v1/tasks/{taskId}"
+
+    AsyncTaskState:
+      type: "string"
+      enum:
+        - "RUNNING"
+        - "WAITING_USER_INTERACTION"
+        - "COMPLETED"
+        - "FAILED"
+        - "INCONSISTENT"
+
+    PropagationTaskStatusResponse:
+      type: "object"
+      properties:
+        taskId:
+          type: "string"
+          format: "uuid"
+        viewId:
+          type: "string"
+          format: "uuid"
+        state:
+          $ref: "#/components/schemas/AsyncTaskState"
+        createdAt:
+          type: "string"
+          format: "date-time"
+          nullable: true
+        completedAt:
+          type: "string"
+          format: "date-time"
+          nullable: true
+        error:
+          type: "string"
+          nullable: true
+        interaction:
+          type: "object"
+          nullable: true
+          description: "Pending Vitruv user interaction (EMF JSON) when state is WAITING_USER_INTERACTION"
+          additionalProperties: true
+        result:
+          type: "string"
+          nullable: true
+          description: "Encoded resource set as a JSON string when state is COMPLETED; parse separately"
+
+    OpenInconsistencyResponse:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        vsumId:
+          type: "string"
+          format: "uuid"
+        taskId:
+          type: "string"
+          format: "uuid"
+        viewId:
+          type: "string"
+          format: "uuid"
+        vsumName:
+          type: "string"
+          nullable: true
+        metamodelName:
+          type: "string"
+          nullable: true
+          description: "VSUM metamodel (e.g. SystemRootVsum, AmaltheaAscet) for hub model filter"
+        title:
+          type: "string"
+        message:
+          type: "string"
+          nullable: true
+        interaction:
+          type: "object"
+          additionalProperties: true
+        state:
+          type: "string"
+          enum: ["OPEN", "RESOLVED", "FAILED"]
+        createdAt:
+          type: "string"
+          format: "date-time"
+        resolvedAt:
+          type: "string"
+          format: "date-time"
+          nullable: true
+        resolvedBy:
+          type: "string"
+          nullable: true
+        resolutionChoice:
+          type: "string"
+          nullable: true
+        resolutionComment:
+          type: "string"
+          nullable: true
+        involvedMetamodels:
+          type: "array"
+          description: "Ecore package names involved in this inconsistency, such as amalthea and ascet."
+          items:
+            type: "string"
+
+    RecordInconsistencyResolutionRequest:
+      type: "object"
+      required: ["resolvedBy", "choice"]
+      properties:
+        resolvedBy:
+          type: "string"
+        choice:
+          type: "string"
+        comment:
+          type: "string"
+          nullable: true
+
+    CreateInconsistencyCommentRequest:
+      type: "object"
+      required: ["body"]
+      properties:
+        author:
+          type: "string"
+          nullable: true
+        body:
+          type: "string"
+
+    InconsistencyCommentResponse:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        inconsistencyId:
+          type: "string"
+          format: "uuid"
+        author:
+          type: "string"
+        body:
+          type: "string"
+        createdAt:
+          type: "string"
+          format: "date-time"
+        mentions:
+          type: "array"
+          description: "Tags found in the body, in order of first appearance, without duplicates."
+          items:
+            $ref: "#/components/schemas/CommentMentionResponse"
+
+    CommentMentionResponse:
+      type: "object"
+      description: "A tag in a comment, written as @name."
+      properties:
+        kind:
+          type: "string"
+          enum: ["USER", "METAMODEL"]
+          description: "USER tags a single user; METAMODEL tags everyone who knows that metamodel."
+        name:
+          type: "string"
+          description: "Canonical username or metamodel name, i.e. what follows the @."
+        label:
+          type: "string"
+          description: "Display name of the user, or label of the metamodel."
+        users:
+          type: "array"
+          description: "Usernames the tag reaches: the one user, or everyone who knows the metamodel."
+          items:
+            type: "string"
+
+    ViewUpdateSummaryResponse:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        vsumId:
+          type: "string"
+          format: "uuid"
+          nullable: true
+        viewTypeName:
+          type: "string"
+          nullable: true
+        selectedObjectEClassNames:
+          type: "array"
+          items:
+            type: "string"
+        timestamp:
+          type: "string"
+          format: "date-time"
+          nullable: true
+        resourceSetLength:
+          type: "integer"
+
+    InconsistencyContextResponse:
+      type: "object"
+      properties:
+        inconsistencyId:
+          type: "string"
+          format: "uuid"
+        vsumId:
+          type: "string"
+          format: "uuid"
+        vsumName:
+          type: "string"
+          nullable: true
+        metamodelName:
+          type: "string"
+          nullable: true
+        viewTypeName:
+          type: "string"
+          nullable: true
+        note:
+          type: "string"
+          nullable: true
+        elements:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              id:
+                type: "string"
+              displayName:
+                type: "string"
+              eClassName:
+                type: "string"
+              metamodelName:
+                type: "string"
+              uri:
+                type: "string"
+              role:
+                type: "string"
+              parentId:
+                type: "string"
+                nullable: true
+        correspondences:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              sourceId:
+                type: "string"
+              targetId:
+                type: "string"
+              sourceLabel:
+                type: "string"
+              targetLabel:
+                type: "string"
+
+    InconsistencyModelSnapshotResponse:
+      type: "object"
+      properties:
+        inconsistencyId:
+          type: "string"
+          format: "uuid"
+        vsumId:
+          type: "string"
+          format: "uuid"
+        vsumName:
+          type: "string"
+          nullable: true
+        metamodelName:
+          type: "string"
+          nullable: true
+        viewTypeName:
+          type: "string"
+          nullable: true
+        snapshotTimestamp:
+          type: "string"
+          format: "date-time"
+          nullable: true
+        note:
+          type: "string"
+          nullable: true
+        encodedResourceSet:
+          type: "string"
+          description: "JSON array of view resources (same format as POST /v1/views resourceSet)"
+
+    UpsertUserRequest:
+      type: "object"
+      required: ["username"]
+      properties:
+        username:
+          type: "string"
+        displayName:
+          type: "string"
+          nullable: true
+        email:
+          type: "string"
+          nullable: true
+
+    UpdateMetamodelsRequest:
+      type: "object"
+      properties:
+        metamodels:
+          type: "array"
+          items:
+            type: "string"
+
+    KnowledgeMetamodel:
+      type: "object"
+      properties:
+        name:
+          type: "string"
+          description: "Ecore package name, such as amalthea."
+        label:
+          type: "string"
+
+    UserProfileResponse:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        username:
+          type: "string"
+        displayName:
+          type: "string"
+          nullable: true
+        email:
+          type: "string"
+          nullable: true
+          description: "Omitted from GET /api/v1/users."
+        createdAt:
+          type: "string"
+          format: "date-time"
+          nullable: true
+        lastLoginAt:
+          type: "string"
+          format: "date-time"
+          nullable: true
+        metamodels:
+          type: "array"
+          description: "Ecore package names this user knows. Empty in GET /api/v1/users."
+          items:
+            type: "string"
+        profileToken:
+          type: "string"
+          nullable: true
+          description: "Returned by sign-in when the caller is allowed to act as this user. Send it as X-Profile-Token afterwards."
+
