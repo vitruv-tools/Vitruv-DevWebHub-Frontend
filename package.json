@@ -12,6 +12,7 @@
         "build": "tsc -b && vite build",
         "lint": "eslint .",
         "lint:packages": "node scripts/check-packages.mjs",
+        "api:sync": "node scripts/api-sync.mjs",
         "preview": "vite preview",
         "test": "vitest",
         "test:watch": "vitest --watch",
