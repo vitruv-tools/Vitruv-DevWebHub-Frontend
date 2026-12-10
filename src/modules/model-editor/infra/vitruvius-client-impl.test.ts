@@ -1,17 +1,19 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest'
 import { VitruviusClientImpl } from './vitruvius-client-impl'
 
 const BASE_URL = 'https://api.example.com'
 
 describe('VitruviusClientImpl', () => {
-    let onError: ReturnType<typeof vi.fn>
+    let onError: Mock<(message: string) => void>
     let client: VitruviusClientImpl
 
     beforeEach(() => {
-        onError = vi.fn()
-        // @ts-expect-error ignore failures
+        onError = vi.fn<(message: string) => void>()
         client = new VitruviusClientImpl(BASE_URL, onError)
-        vi.resetAllMocks()
+    })
+
+    afterEach(() => {
+        vi.unstubAllGlobals()
     })
 
     it('returns the response on success', async () => {
@@ -31,6 +33,22 @@ describe('VitruviusClientImpl', () => {
 
         await expect(client.request('/bad')).rejects.toThrow('Bad Request')
         expect(onError).toHaveBeenCalledWith('Bad Request')
+    })
+
+    it('treats a server error like any status of 400 or more', async () => {
+        const mockResponse = new Response('Could not write the constraints', { status: 500 })
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockResponse))
+
+        await expect(client.request('/broken')).rejects.toThrow('Could not write the constraints')
+        expect(onError).toHaveBeenCalledWith('Could not write the constraints')
+    })
+
+    it('returns a response below 400 without calling onError', async () => {
+        const mockResponse = new Response(null, { status: 399 })
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockResponse))
+
+        await expect(client.request('/edge')).resolves.toBe(mockResponse)
+        expect(onError).not.toHaveBeenCalled()
     })
 
     it('calls onError and rethrows the original error on network failure', async () => {
