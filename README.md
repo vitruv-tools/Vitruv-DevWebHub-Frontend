@@ -24,6 +24,10 @@ npm run test:run
 npm run build
 ```
 
+## API contract
+
+`packages/api-client/openapi/VitruviusServer-openapi.yaml` is a copy of the backend's OpenAPI file; line 1 names the backend commit. `dev`, `build` and the test scripts generate its types first (`npm run api:generate`). To take a newer backend version, run `npm run api:sync -- <branch, tag or commit>`; never edit the copy, the CI job `api-contract` compares it with the backend.
+
 ## Environment (`.env`)
 
 | Variable                               | Purpose                                              |
