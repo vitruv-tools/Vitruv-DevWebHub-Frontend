@@ -34,6 +34,7 @@
         "@vitruv-tools/devwebhub-interactions": "*",
         "@vitruv-tools/devwebhub-model": "*",
         "@vitruv-tools/devwebhub-ui-common": "*",
+        "@vitruv-tools/devwebhub-visualization": "*",
         "immer": "^11.2.14",
         "mermaid": "^12.4.1",
         "react": "^19.3.1",
