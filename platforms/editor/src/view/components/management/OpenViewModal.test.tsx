@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
+import { recordRequests } from '../../../../../../src/test-helper/request-recorder.ts'
 import { OpenViewModal } from './OpenViewModal.tsx'
 
 const responses: Record<string, unknown> = {
@@ -13,14 +14,15 @@ const responses: Record<string, unknown> = {
     },
 }
 
+const BASE = 'http://server.test/api'
+
+/** A client whose requests are answered from `responses` and recorded at fetch. */
 function mockClient() {
-    const requests: { method: string; path: string; body?: unknown }[] = []
-    const request = vi.fn(async (path: string, init?: RequestInit) => {
-        const method = init?.method ?? 'GET'
-        requests.push({ method, path, body: init?.body })
+    const requests = recordRequests(({ method, url }) => {
+        const path = decodeURIComponent(url.slice(BASE.length))
         return new Response(JSON.stringify(responses[`${method} ${path}`]), { status: 200 })
     })
-    return { client: { request } as VitruviusClient, requests }
+    return { client: new VitruviusClientImpl(BASE, vi.fn()), requests }
 }
 
 // The first render of an MUI dialog can exceed 5 s in a parallel run.
@@ -31,6 +33,7 @@ describe('OpenViewModal', { timeout: 20_000 }, () => {
     })
     afterEach(() => {
         localStorage.clear()
+        vi.unstubAllGlobals()
         delete (Element.prototype as Partial<Element>).scrollTo
     })
 
@@ -48,15 +51,17 @@ describe('OpenViewModal', { timeout: 20_000 }, () => {
             'selector-1',
             ['obj-1'],
         )
+        const request = (method: string, path: string) => ({
+            method,
+            url: BASE + path,
+            headers: {},
+            body: undefined,
+        })
         expect(requests).toEqual([
-            { method: 'GET', path: '/v1/metamodels', body: undefined },
-            { method: 'GET', path: '/v1/vsums', body: undefined },
-            { method: 'GET', path: '/v1/vsums/vsum-1/view-types', body: undefined },
-            {
-                method: 'POST',
-                path: '/v1/vsums/vsum-1/view-types/Family view/selectors',
-                body: undefined,
-            },
+            request('GET', '/v1/metamodels'),
+            request('GET', '/v1/vsums'),
+            request('GET', '/v1/vsums/vsum-1/view-types'),
+            request('POST', '/v1/vsums/vsum-1/view-types/Family%20view/selectors'),
         ])
         expect(JSON.parse(localStorage.getItem('cached-view-config')!)).toEqual({
             vsumId: 'vsum-1',
