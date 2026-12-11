@@ -1,12 +1,13 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { VitruviusClientImpl, type VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import { recordRequests } from '../../../../../../src/test-helper/request-recorder.ts'
 import type { OpenInconsistency } from '../../../types/open-inconsistency.ts'
 import {
     getInconsistencyContext,
     getInconsistencyModelSnapshot,
 } from '../../../api/inconsistency-api.ts'
+import { createHubClient } from '../../../api/hub-client.ts'
 import { FilesChangedTab } from './FilesChangedTab.tsx'
 
 vi.mock('../../../api/inconsistency-api.ts', () => ({
@@ -17,7 +18,7 @@ vi.mock('mermaid', () => ({ default: { initialize: vi.fn(), render: vi.fn() } })
 
 type Snapshot = Awaited<ReturnType<typeof getInconsistencyModelSnapshot>>
 
-const client = {} as VitruviusClient
+const client = {} as ApiClient
 
 function inconsistency(id: string): OpenInconsistency {
     return {
@@ -102,7 +103,7 @@ describe('FilesChangedTab', () => {
 
         /** As InconsistencyHubPage creates it, with its error callback. */
         function hubClient(onError: (message: string) => void) {
-            return new VitruviusClientImpl('http://localhost:8000/api', onError)
+            return createHubClient('http://localhost:8000/api', onError)
         }
 
         beforeEach(async () => {
