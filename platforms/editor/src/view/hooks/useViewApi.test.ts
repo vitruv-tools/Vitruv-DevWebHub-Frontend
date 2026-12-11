@@ -1,4 +1,4 @@
-import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
+import { createEditorApiClient } from '../../infra/editor-api-client.ts'
 import { recordRequests } from '../../../../../src/test-helper/request-recorder.ts'
 import { useViewApi } from './useViewApi.ts'
 
@@ -11,7 +11,7 @@ const json = (body: unknown) =>
 describe('useViewApi', () => {
     afterEach(() => vi.unstubAllGlobals())
 
-    const client = () => new VitruviusClientImpl(BASE, vi.fn())
+    const client = () => createEditorApiClient(BASE, vi.fn())
 
     it('opens a view with VSUM, selector and selected objects', async () => {
         const requests = recordRequests(() => json({ id: 'view-1', resourceSet: [] }))

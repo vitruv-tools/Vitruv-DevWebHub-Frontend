@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
+import { createEditorApiClient } from '../../infra/editor-api-client.ts'
 import type { VsumDto } from '@vitruv-tools/devwebhub-model'
 import { recordRequests } from '../../../../../src/test-helper/request-recorder.ts'
 import { useVsumApi } from './useVsumApi.ts'
@@ -19,7 +19,7 @@ describe('useVsumApi', () => {
     afterEach(() => vi.unstubAllGlobals())
 
     const client = (onError: (message: string) => void = vi.fn()) =>
-        new VitruviusClientImpl(BASE, onError)
+        createEditorApiClient(BASE, onError)
 
     it('loads the metamodel names', async () => {
         const requests = recordRequests(() => json(['Families', 'Persons']))

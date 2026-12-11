@@ -1,9 +1,9 @@
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 
 /**
- * Provides methods to interact with the View API using the provided VitruviusClient.
+ * Provides methods to interact with the View API using the generated client.
  *
- * @param {VitruviusClient} client - The client instance used to send requests to the View API.
+ * @param {ApiClient} client - The client instance used to send requests to the View API.
  * @return {object} An object containing methods to manage views: `openView`, `commit`, `update`, and `closeView`.
  *   - `openView(vsumId, selectorId, selectedObjectIds)`:
  *     Opens a new view.
@@ -14,36 +14,31 @@ import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
  *   - `closeView(viewId)`:
  *     Closes the specified view.
  */
-export function useViewApi(client: VitruviusClient) {
+export function useViewApi(client: ApiClient) {
     async function openView(vsumId: string, selectorId: string, selectedObjectIds: string[]) {
-        const response = await client.request('/v1/views', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ vsumId, selectorId, selectedObjectIds }),
+        const { data } = await client.POST('/api/v1/views', {
+            body: { vsumId, selectorId, selectedObjectIds },
         })
-
-        const responseBody: { id: string; resourceSet: any } = await response.json()
-        return responseBody
+        // The OpenAPI file declares a string; the server sends this object.
+        return data as unknown as { id: string; resourceSet: any }
     }
 
     async function commit(viewId: string, resourceSet: any) {
-        await client.request(`/v1/views/${viewId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(resourceSet),
+        await client.PUT('/api/v1/views/{viewId}', {
+            params: { path: { viewId } },
+            body: resourceSet,
         })
     }
 
     async function update(viewId: string) {
-        const response = await client.request(`/v1/views/${viewId}/apply-update`, {
-            method: 'POST',
+        const { data } = await client.POST('/api/v1/views/{viewId}/apply-update', {
+            params: { path: { viewId } },
         })
-        const updatedResourceSet = await response.json()
-        return updatedResourceSet
+        return data as any
     }
 
     async function closeView(viewId: string) {
-        await client.request(`/v1/views/${viewId}`, { method: 'DELETE' })
+        await client.DELETE('/api/v1/views/{viewId}', { params: { path: { viewId } } })
     }
 
     return { openView, commit, update, closeView }

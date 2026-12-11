@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
+import { createEditorApiClient } from '../../../infra/editor-api-client.ts'
 import type { Vsum } from '@vitruv-tools/devwebhub-model'
 import { ConfirmDialogProvider } from '@vitruv-tools/devwebhub-shell'
 import { recordRequests } from '../../../../../../src/test-helper/request-recorder.ts'
@@ -28,7 +28,7 @@ function renderModal() {
             <UpdateVsumModal
                 open
                 vsum={vsum}
-                client={new VitruviusClientImpl(BASE, vi.fn())}
+                client={createEditorApiClient(BASE, vi.fn())}
                 {...callbacks}
             />
         </ConfirmDialogProvider>,

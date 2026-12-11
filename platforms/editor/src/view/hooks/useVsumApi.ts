@@ -1,10 +1,10 @@
 import type { SelectorDto, VsumDto } from '@vitruv-tools/devwebhub-model'
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 
 /**
  * Provides a set of functions to interact with the Vitruvius API.
  *
- * @param {VitruviusClient} client - The client used to make API requests.
+ * @param {ApiClient} client - The generated client used to make API requests.
  * @return {Object} An object containing multiple methods:
  * - `loadMetamodels`: Fetches a list of available metamodels.
  * - `createVsum`: Creates a new visual summary (Vsum) for a given metamodel.
@@ -14,59 +14,49 @@ import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
  * - `loadViewTypes`: Retrieves the view types associated with a given Vsum.
  * - `createSelector`: Creates a selector for a specified view type within a Vsum.
  */
-export function useVsumApi(client: VitruviusClient) {
+export function useVsumApi(client: ApiClient) {
     async function loadMetamodels() {
-        const response = await client.request('/v1/metamodels')
-        const metamodels: string[] = await response.json()
-        return metamodels
+        const { data } = await client.GET('/api/v1/metamodels')
+        return data as string[]
     }
 
     async function createVsum(metamodelName: string, name: string, description: string) {
-        const response = await client.request('/v1/vsums', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ metamodelName, name, description }),
+        const { data } = await client.POST('/api/v1/vsums', {
+            body: { metamodelName, name, description },
         })
-
-        const vsum: VsumDto = await response.json()
-        return vsum
+        return data as VsumDto
     }
 
     async function updateVsumInfo(vsumId: string, name: string, description: string) {
-        const response = await client.request(`/v1/vsums/${vsumId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, description }),
+        const { data } = await client.PUT('/api/v1/vsums/{vsumId}', {
+            params: { path: { vsumId } },
+            body: { name, description },
         })
-
-        const vsum: VsumDto = await response.json()
-        return vsum
+        return data as VsumDto
     }
 
     async function deleteVsum(vsumId: string) {
-        await client.request(`/v1/vsums/${vsumId}`, { method: 'DELETE' })
+        await client.DELETE('/api/v1/vsums/{vsumId}', { params: { path: { vsumId } } })
     }
 
     async function loadVsums() {
-        const response = await client.request('/v1/vsums')
-        const vsums: VsumDto[] = await response.json()
-        return vsums
+        const { data } = await client.GET('/api/v1/vsums')
+        return data as VsumDto[]
     }
 
     async function loadViewTypes(vsumId: string) {
-        const response = await client.request(`/v1/vsums/${vsumId}/view-types`)
-        const viewTypeNames: string[] = await response.json()
-        return viewTypeNames
+        const { data } = await client.GET('/api/v1/vsums/{vsumId}/view-types', {
+            params: { path: { vsumId } },
+        })
+        return data as string[]
     }
 
     async function createSelector(vsumId: string, viewTypeName: string) {
-        const response = await client.request(
-            `/v1/vsums/${vsumId}/view-types/${viewTypeName}/selectors`,
-            { method: 'POST' },
+        const { data } = await client.POST(
+            '/api/v1/vsums/{vsumId}/view-types/{viewTypeName}/selectors',
+            { params: { path: { vsumId, viewTypeName } } },
         )
-        const selector: SelectorDto = await response.json()
-
-        return selector
+        return data as SelectorDto
     }
 
     return {

@@ -19,13 +19,13 @@ import ListItemText from '@mui/material/ListItemText'
 import AddIcon from '@mui/icons-material/Add'
 import { CreateVsumModal } from './CreateVsumModal.tsx'
 import type { SelectableObjectDto, VsumDto } from '@vitruv-tools/devwebhub-model'
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import { useOpenView } from '../../hooks/useOpenView.ts'
 
 interface Props {
     open: boolean
     onSubmit: (vsum: VsumDto, selectorId: string, selectedObjectIds: string[]) => void
-    client: VitruviusClient
+    client: ApiClient
     allowMultipleSelections?: boolean
     topInset?: number
 }

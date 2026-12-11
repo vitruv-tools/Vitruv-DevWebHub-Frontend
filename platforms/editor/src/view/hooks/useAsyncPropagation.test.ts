@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
+import { createEditorApiClient } from '../../infra/editor-api-client.ts'
 import { buildInteractionResponse } from '@vitruv-tools/devwebhub-interactions'
 import { recordRequests } from '../../../../../src/test-helper/request-recorder.ts'
 import { useAsyncPropagation } from './useAsyncPropagation.ts'
@@ -41,7 +41,7 @@ const getStatus = { method: 'GET', url: `${BASE}/v1/tasks/${taskId}`, headers: {
 describe('useAsyncPropagation', () => {
     afterEach(() => vi.unstubAllGlobals())
 
-    const client = () => new VitruviusClientImpl(BASE, vi.fn())
+    const client = () => createEditorApiClient(BASE, vi.fn())
 
     it('polls until WAITING_USER_INTERACTION, submits response, then completes', async () => {
         const resultPayload = [{ uri: '/example.model' }]

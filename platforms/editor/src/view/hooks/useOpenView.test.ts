@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import type { VsumDto } from '@vitruv-tools/devwebhub-model'
 import { useOpenView } from './useOpenView.ts'
 
@@ -17,7 +17,7 @@ vi.mock('./useVsumApi.ts', () => ({
 }))
 
 const CACHE_KEY = 'cached-view-config'
-const client = {} as VitruviusClient
+const client = {} as ApiClient
 const vsum: VsumDto = { id: 'vsum-1', metamodelName: 'mm', name: 'VSUM 1', description: '' }
 
 function storeCache(value: unknown) {
