@@ -13,7 +13,7 @@ import {
     FormGroup,
     Typography,
 } from '@mui/material'
-import { useNotify } from '../../../common/systems/notification/useNotify.ts'
+import { useNotify } from '../../systems/notification/useNotify.ts'
 import type { KnowledgeMetamodel } from '../api/user-api.ts'
 
 type Props = {

@@ -46,11 +46,9 @@ const ALLOWED = {
 const FOLDER_MAPPING = [
     ['src/modules/model-editor/', 'editor'],
     ['src/modules/inconsistency-hub/', 'hub'],
+    // No code left after PR 4.1; the fixture of scripts/check-packages.test.ts still uses them.
     ['src/modules/auth/', 'shell'],
     ['src/modules/users/', 'shell'],
-    ['src/common/systems/', 'shell'],
-    ['src/base.ts', 'shell'],
-    ['src/app/ErrorBoundary.tsx', 'shell'],
     // No code left after PR 3.1; the fixture of scripts/check-packages.test.ts still uses it.
     ['src/common/', 'ui-common'],
 ]
