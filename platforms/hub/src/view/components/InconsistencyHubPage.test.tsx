@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { recordRequests } from '../../../../../src/test-helper/request-recorder.ts'
 import type { OpenInconsistency } from '../../types/open-inconsistency.ts'
 import {
     getInconsistencyContext,
@@ -29,11 +30,6 @@ const ecorePackage = {
         { type: 'ecore:EClass', name: 'System' },
     ],
 }
-vi.mock('@vitruv-tools/devwebhub-api-client', () => ({
-    VitruviusClientImpl: class {
-        request = vi.fn(async () => new Response(JSON.stringify([ecorePackage])))
-    },
-}))
 vi.mock('mermaid', () => ({ default: { initialize: vi.fn(), render: vi.fn() } }))
 vi.mock('../../api/inconsistency-api.ts', () => ({
     getInconsistencyContext: vi.fn(),
@@ -75,11 +71,14 @@ function renderPage() {
 describe('InconsistencyHubPage', () => {
     beforeEach(() => {
         knowledge.knownMetamodels = []
+        // The page creates the real client; its only own call here loads the Ecore models.
+        recordRequests(() => new Response(JSON.stringify([ecorePackage])))
     })
 
     afterEach(() => {
         vi.mocked(listInconsistencies).mockReset()
         notify.mockReset()
+        vi.unstubAllGlobals()
     })
 
     it('shows loading, then the open inconsistencies', async () => {
@@ -247,5 +246,25 @@ describe('InconsistencyHubPage', () => {
         fireEvent.click(screen.getByRole('button', { name: 'System' }))
         expect(screen.getAllByText('System')).toHaveLength(2)
         expect(screen.getByRole('button', { name: 'Root' })).toBeTruthy()
+    })
+
+    it("notifies with the response text when one of the client's requests fails", async () => {
+        recordRequests(() => new Response('Metamodel demo is unknown', { status: 404 }))
+        vi.mocked(listInconsistencies).mockResolvedValue([inconsistency('d1', 'Name differs')])
+        vi.mocked(getInconsistencyModelSnapshot).mockResolvedValue({
+            inconsistencyId: 'd1',
+            vsumId: 'vsum',
+            metamodelName: 'demo',
+            encodedResourceSet: JSON.stringify([{ uri: '/root.model', content: { _id: '/' } }]),
+        })
+        vi.mocked(getInconsistencyContext).mockRejectedValue(new Error('No context'))
+
+        renderPage()
+        fireEvent.click(await screen.findByText('Name differs'))
+        fireEvent.click(screen.getByRole('tab', { name: 'Visualization' }))
+
+        await vi.waitFor(() =>
+            expect(notify).toHaveBeenCalledWith('Metamodel demo is unknown', 'error'),
+        )
     })
 })
