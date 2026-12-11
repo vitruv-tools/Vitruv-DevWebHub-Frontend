@@ -32,6 +32,7 @@
         "@vitruv-tools/devwebhub-api-client": "*",
         "@vitruv-tools/devwebhub-interactions": "*",
         "@vitruv-tools/devwebhub-model": "*",
+        "@vitruv-tools/devwebhub-shell": "*",
         "@vitruv-tools/devwebhub-ui-common": "*",
         "@vitruv-tools/devwebhub-visualization": "*",
         "immer": "^11.2.14",
