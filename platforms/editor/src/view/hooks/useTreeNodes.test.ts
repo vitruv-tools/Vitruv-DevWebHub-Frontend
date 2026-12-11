@@ -9,7 +9,7 @@ import { useTreeNodes } from './useTreeNodes.ts'
 import type { ViewLogic } from './useViewLogic.ts'
 import { EcoreModelApiToStructuredConverter } from '@vitruv-tools/devwebhub-model'
 import { EcoreModelToTreeConverter } from '../../converter/ecore-model-tree-converter.ts'
-import { testHelperApiEcoreModel } from '../../../../test-helper/test-model/ecore-model/api-ecore-model.ts'
+import { testHelperApiEcoreModel } from '../../../../../src/test-helper/test-model/ecore-model/api-ecore-model.ts'
 
 function viewLogic(view: unknown): ViewLogic {
     return { view, dispatchEditViewAction: vi.fn() } as unknown as ViewLogic

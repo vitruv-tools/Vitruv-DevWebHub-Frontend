@@ -5,5 +5,19 @@
     "type": "module",
     "exports": {
         ".": "./src/index.ts"
+    },
+    "dependencies": {
+        "@vitruv-tools/devwebhub-api-client": "*",
+        "@vitruv-tools/devwebhub-interactions": "*",
+        "@vitruv-tools/devwebhub-model": "*",
+        "@vitruv-tools/devwebhub-shell": "*",
+        "@vitruv-tools/devwebhub-ui-common": "*",
+        "@vitruv-tools/devwebhub-visualization": "*"
+    },
+    "peerDependencies": {
+        "@mui/icons-material": "^9.6.0",
+        "@mui/material": "^9.5.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1"
     }
 }

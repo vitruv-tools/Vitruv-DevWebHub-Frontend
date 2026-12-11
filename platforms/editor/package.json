@@ -5,5 +5,22 @@
     "type": "module",
     "exports": {
         ".": "./src/index.ts"
+    },
+    "dependencies": {
+        "@dnd-kit/react": "^0.5.3",
+        "@vitruv-tools/devwebhub-api-client": "*",
+        "@vitruv-tools/devwebhub-interactions": "*",
+        "@vitruv-tools/devwebhub-model": "*",
+        "@vitruv-tools/devwebhub-shell": "*",
+        "@vitruv-tools/devwebhub-ui-common": "*",
+        "@vitruv-tools/devwebhub-visualization": "*",
+        "immer": "^11.2.14",
+        "use-local-storage-state": "^20.0.0"
+    },
+    "peerDependencies": {
+        "@mui/icons-material": "^9.6.0",
+        "@mui/material": "^9.5.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1"
     }
 }
