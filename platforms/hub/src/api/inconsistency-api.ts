@@ -1,4 +1,4 @@
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import type {
     PropagationTaskStatus,
     UserInteractionPayload,
@@ -15,113 +15,118 @@ import type {
 const POLL_INTERVAL_MS = 500
 const MAX_POLL_ATTEMPTS = 120
 
+// The client throws ApiError for every failed request, so `data` is the parsed 2xx body. The
+// Hub's own types stay the return types until the model types come from the OpenAPI file.
+
 export async function listInconsistencies(
-    client: VitruviusClient,
+    client: ApiClient,
     state: InconsistencyListFilter = 'OPEN',
 ): Promise<OpenInconsistency[]> {
-    const query = state === 'OPEN' ? '' : `?state=${encodeURIComponent(state)}`
-    const response = await client.request(`/v1/inconsistencies${query}`)
-    return response.json()
+    const { data } = await client.GET('/api/v1/inconsistencies', {
+        params: { query: state === 'OPEN' ? {} : { state } },
+    })
+    return data as OpenInconsistency[]
 }
 
 /** @deprecated Prefer listInconsistencies(client, 'OPEN') */
-export async function listOpenInconsistencies(
-    client: VitruviusClient,
-): Promise<OpenInconsistency[]> {
+export async function listOpenInconsistencies(client: ApiClient): Promise<OpenInconsistency[]> {
     return listInconsistencies(client, 'OPEN')
 }
 
 export async function getOpenInconsistency(
-    client: VitruviusClient,
+    client: ApiClient,
     id: string,
 ): Promise<OpenInconsistency> {
-    const response = await client.request(`/v1/inconsistencies/${id}`)
-    return response.json()
+    const { data } = await client.GET('/api/v1/inconsistencies/{id}', {
+        params: { path: { id } },
+    })
+    return data as OpenInconsistency
 }
 
 export async function listInconsistencyComments(
-    client: VitruviusClient,
+    client: ApiClient,
     id: string,
 ): Promise<InconsistencyComment[]> {
-    const response = await client.request(`/v1/inconsistencies/${id}/comments`)
-    return response.json()
+    const { data } = await client.GET('/api/v1/inconsistencies/{id}/comments', {
+        params: { path: { id } },
+    })
+    return data as InconsistencyComment[]
 }
 
 export async function addInconsistencyComment(
-    client: VitruviusClient,
+    client: ApiClient,
     id: string,
     body: { author?: string; body: string },
 ): Promise<InconsistencyComment> {
-    const response = await client.request(`/v1/inconsistencies/${id}/comments`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+    const { data } = await client.POST('/api/v1/inconsistencies/{id}/comments', {
+        params: { path: { id } },
+        body,
     })
-    return response.json()
+    return data as InconsistencyComment
 }
 
 export async function recordInconsistencyResolution(
-    client: VitruviusClient,
+    client: ApiClient,
     id: string,
     body: { resolvedBy: string; choice: string; comment?: string },
 ): Promise<OpenInconsistency> {
-    const response = await client.request(`/v1/inconsistencies/${id}/resolution`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+    const { data } = await client.POST('/api/v1/inconsistencies/{id}/resolution', {
+        params: { path: { id } },
+        body,
     })
-    if (!response.ok) {
-        const text = await response.text()
-        throw new Error(text || `Failed to record resolution (${response.status})`)
-    }
-    return response.json()
+    return data as OpenInconsistency
 }
 
 export async function listInconsistencyViewUpdates(
-    client: VitruviusClient,
+    client: ApiClient,
     id: string,
 ): Promise<ViewUpdateSummary[]> {
-    const response = await client.request(`/v1/inconsistencies/${id}/view-updates`)
-    return response.json()
+    const { data } = await client.GET('/api/v1/inconsistencies/{id}/view-updates', {
+        params: { path: { id } },
+    })
+    return data as ViewUpdateSummary[]
 }
 
 export async function getInconsistencyContext(
-    client: VitruviusClient,
+    client: ApiClient,
     id: string,
 ): Promise<InconsistencyContext> {
-    const response = await client.request(`/v1/inconsistencies/${id}/context`)
-    return response.json()
+    const { data } = await client.GET('/api/v1/inconsistencies/{id}/context', {
+        params: { path: { id } },
+    })
+    return data as InconsistencyContext
 }
 
 export async function getInconsistencyModelSnapshot(
-    client: VitruviusClient,
+    client: ApiClient,
     id: string,
 ): Promise<InconsistencyModelSnapshot> {
-    const response = await client.request(`/v1/inconsistencies/${id}/model`)
-    if (!response.ok) {
-        const text = await response.text()
-        throw new Error(text || `Failed to load model snapshot (${response.status})`)
-    }
-    return response.json()
+    const { data } = await client.GET('/api/v1/inconsistencies/{id}/model', {
+        params: { path: { id } },
+    })
+    return data as InconsistencyModelSnapshot
 }
 
 export async function getTaskStatus(
-    client: VitruviusClient,
+    client: ApiClient,
     taskId: string,
 ): Promise<PropagationTaskStatus> {
-    const response = await client.request(`/v1/tasks/${taskId}`)
-    return response.json()
+    const { data } = await client.GET('/api/v1/tasks/{taskId}', {
+        params: { path: { taskId } },
+    })
+    return data as PropagationTaskStatus
 }
 
 export async function submitTaskInteraction(
-    client: VitruviusClient,
+    client: ApiClient,
     taskId: string,
     interactionJson: string,
 ): Promise<void> {
-    await client.request(`/v1/tasks/${taskId}/interaction`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+    await client.POST('/api/v1/tasks/{taskId}/interaction', {
+        params: { path: { taskId } },
         body: interactionJson,
+        // The body already is JSON text; JSON.stringify would send it as a JSON string.
+        bodySerializer: (json: string) => json,
     })
 }
 
@@ -138,7 +143,7 @@ export function interactionKey(interaction?: UserInteractionPayload | null): str
  * (different) answer. Ignores the prompt that was just answered until the worker moves on.
  */
 export async function pollUntilCompleteOrNextInteraction(
-    client: VitruviusClient,
+    client: ApiClient,
     taskId: string,
     options?: {
         onProgress?: (message: string) => void

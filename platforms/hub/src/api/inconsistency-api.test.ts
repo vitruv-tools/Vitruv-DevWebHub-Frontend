@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
 import { recordRequests } from '../../../../src/test-helper/request-recorder.ts'
 import {
     addInconsistencyComment,
@@ -13,12 +12,13 @@ import {
     recordInconsistencyResolution,
     submitTaskInteraction,
 } from './inconsistency-api.ts'
+import { createHubClient } from './hub-client.ts'
 
 const BASE_URL = 'http://localhost:8000/api'
 
 /** The client as InconsistencyHubPage creates it, with its error callback. */
 function hubClient(onError: (message: string) => void = vi.fn()) {
-    return new VitruviusClientImpl(BASE_URL, onError)
+    return createHubClient(BASE_URL, onError)
 }
 
 type Client = ReturnType<typeof hubClient>

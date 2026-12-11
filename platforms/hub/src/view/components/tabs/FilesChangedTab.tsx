@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useAsyncData, useOnChange, isNil } from '@vitruv-tools/devwebhub-ui-common'
 import { Box, CircularProgress, Typography } from '@mui/material'
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import {
     getInconsistencyContext,
     getInconsistencyModelSnapshot,
@@ -31,7 +31,7 @@ import { CorrespondencePanel } from './CorrespondencePanel.tsx'
 
 type Props = {
     inconsistency: OpenInconsistency
-    client: VitruviusClient
+    client: ApiClient
 }
 
 function toReadOnlyTreeNodes(resources: StructuredResource[]): TreeNode[] {
@@ -72,7 +72,7 @@ type HubModel = {
 const EMPTY_MODEL: HubModel = { structuredResources: [], metamodelName: null, viewTypeName: null }
 
 async function loadHubModel(
-    client: VitruviusClient,
+    client: ApiClient,
     inconsistency: Pick<OpenInconsistency, 'id' | 'message' | 'title'>,
 ): Promise<HubModel> {
     const snapshot = await getInconsistencyModelSnapshot(client, inconsistency.id)
@@ -87,11 +87,11 @@ async function loadHubModel(
         throw new Error('Model snapshot contains no resources')
     }
 
-    const ecoreResponse = await client.request(`/v1/metamodels/${metamodel}/ecore-models`)
-    if (!ecoreResponse.ok) {
-        throw new Error(`Failed to load metamodel ${metamodel}`)
-    }
-    const apiEcoreModelPackages: ApiEcoreModelPackage[] = await ecoreResponse.json()
+    const { data } = await client.GET('/api/v1/metamodels/{name}/ecore-models', {
+        params: { path: { name: metamodel } },
+    })
+    // The OpenAPI file declares a string, but the server sends the packages as a JSON array.
+    const apiEcoreModelPackages = data as unknown as ApiEcoreModelPackage[]
     const ecoreModels = apiEcoreModelPackages.map((pkg) =>
         new EcoreModelApiToStructuredConverter().convert(pkg),
     )
@@ -110,7 +110,7 @@ async function loadHubModel(
 
 /** Loads the correspondences, falling back to an empty context with a note when that fails. */
 async function loadContextOrFallback(
-    client: VitruviusClient,
+    client: ApiClient,
     inconsistency: Pick<OpenInconsistency, 'id' | 'vsumId' | 'vsumName'>,
 ): Promise<InconsistencyContext> {
     try {
