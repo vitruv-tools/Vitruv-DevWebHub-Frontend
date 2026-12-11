@@ -41,18 +41,10 @@ const ALLOWED = {
 }
 
 // folder-mapping:start (move PRs may change this block in their import commit)
-// Folder mapping while code is still in the root application (PRs 2.1–4.2). The first match
-// wins; each move PR removes the folders it moves. The rest of src/ is the assembly.
 const FOLDER_MAPPING = [
-    ['src/modules/model-editor/', 'editor'],
-    ['src/modules/inconsistency-hub/', 'hub'],
-    // No code left after PR 4.1; the fixture of scripts/check-packages.test.ts still uses them.
-    ['src/modules/auth/', 'shell'],
-    ['src/modules/users/', 'shell'],
-    // No code left after PR 3.1; the fixture of scripts/check-packages.test.ts still uses it.
-    ['src/common/', 'ui-common'],
+    // Empty since PR 4.2: every file belongs to its workspace; the rest of src/ is the assembly.
 ]
-const MAPPED_PLATFORMS = ['editor', 'hub']
+const MAPPED_PLATFORMS = []
 // folder-mapping:end
 const TEST_HELPER = 'src/test-helper/'
 

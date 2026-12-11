@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { ModelManagerPage } from '../modules/model-editor/view/components/editor/ModelManagerPage.tsx'
-import { InconsistencyHubPage } from '../modules/inconsistency-hub/view/components/InconsistencyHubPage.tsx'
+import { ModelManagerPage } from '@vitruv-tools/devwebhub-editor'
+import { InconsistencyHubPage } from '@vitruv-tools/devwebhub-hub'
 import {
     AuthProvider,
     ConfirmDialogProvider,

@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { VITRUVIUS_SERVER_BASE_URL } from '@vitruv-tools/devwebhub-shell'
-import { recordRequests } from '../../../../../test-helper/request-recorder.ts'
-import { testHelperApiEcoreModel } from '../../../../../test-helper/test-model/ecore-model/api-ecore-model.ts'
-import { testHelperApiResources } from '../../../../../test-helper/test-model/vsum/api-resources.ts'
+import { recordRequests } from '../../../../../../src/test-helper/request-recorder.ts'
+import { testHelperApiEcoreModel } from '../../../../../../src/test-helper/test-model/ecore-model/api-ecore-model.ts'
+import { testHelperApiResources } from '../../../../../../src/test-helper/test-model/vsum/api-resources.ts'
 import { ModelManagerPage } from './ModelManagerPage.tsx'
 
 vi.mock('@vitruv-tools/devwebhub-shell', async () => ({

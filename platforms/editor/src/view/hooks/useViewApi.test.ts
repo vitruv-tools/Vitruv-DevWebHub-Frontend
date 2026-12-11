@@ -1,5 +1,5 @@
 import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
-import { recordRequests } from '../../../../test-helper/request-recorder.ts'
+import { recordRequests } from '../../../../../src/test-helper/request-recorder.ts'
 import { useViewApi } from './useViewApi.ts'
 
 // Spec 007 T057: method, path and body of each call, as they go over the wire, so that the
