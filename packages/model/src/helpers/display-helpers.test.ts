@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
     colorOfInputErrorSeverity,
     getTypeOutput,
+    modelElementShortLabel,
     structuredResourceLabel,
     structuredResourceShortLabel,
 } from './display-helpers.ts'
@@ -135,6 +136,16 @@ describe('structuredResourceShortLabel', () => {
     it('keeps a name that fits the maximum length', () => {
         const res = resource('Component', [attribute('title', 'gear')])
         expect(structuredResourceShortLabel(res, 4)).toBe('gear : Component')
+    })
+})
+
+describe('modelElementShortLabel', () => {
+    it('gives the short label of the structured resource the element comes from', () => {
+        const element = { id: 'c', eClass: 'Component', label: '', attributes: [] }
+        expect(modelElementShortLabel(element)).toBe('Component')
+        expect(modelElementShortLabel({ ...element, label: 'transmission' }, 5)).toBe(
+            'trans… : Component',
+        )
     })
 })
 

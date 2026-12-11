@@ -4,6 +4,7 @@ export { ResourcesStructuredToApiConverter } from './converter/resources-structu
 export {
     colorOfInputErrorSeverity,
     getTypeOutput,
+    modelElementShortLabel,
     structuredResourceLabel,
     structuredResourceShortLabel,
 } from './helpers/display-helpers.ts'
@@ -24,6 +25,14 @@ export type {
     ViewTypeDto,
     VsumDto,
 } from './types/api-vitruvius-model.ts'
+export type {
+    Correspondence,
+    ModelAttribute,
+    ModelElement,
+    ModelGraph,
+    ModelReference,
+} from './model-graph/model-graph.ts'
+export { structuredToModelGraph } from './model-graph/structured-to-model-graph.ts'
 export type { InputError, InputErrorSeverity } from './types/error.ts'
 export {
     createLiteralId,

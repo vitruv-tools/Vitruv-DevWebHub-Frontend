@@ -2,6 +2,7 @@ import type { StructuredAttribute, StructuredResource } from '../types/structure
 import { truncate, isNil } from '@vitruv-tools/devwebhub-ui-common'
 import type { InputErrorSeverity } from '../types/error.ts'
 import type { StructuredEcorePropertyInfo } from '../types/structured-ecore-model.ts'
+import type { ModelElement } from '../model-graph/model-graph.ts'
 
 /**
  * Constructs a structured label for a given resource by combining its type
@@ -11,7 +12,7 @@ import type { StructuredEcorePropertyInfo } from '../types/structured-ecore-mode
  * @return {string} A string representing the structured label for the resource.
  */
 export function structuredResourceLabel(resource: StructuredResource): string {
-    const name = getName(resource.attributes)
+    const name = structuredResourceName(resource.attributes)
     const value = getValue(resource.attributes)
 
     const labelPrefix = name ? `${name} : ` : ''
@@ -33,8 +34,15 @@ export function structuredResourceShortLabel(
     resource: StructuredResource,
     maxNameLength: number = Infinity,
 ): string {
-    const name = getName(resource.attributes)
+    const name = structuredResourceName(resource.attributes)
     return name ? `${truncate(name, maxNameLength)} : ${resource.type.name}` : resource.type.name
+}
+
+/** The short label of a model-graph element, as {@link structuredResourceShortLabel} gives it. */
+export function modelElementShortLabel(element: ModelElement, maxNameLength = Infinity): string {
+    return element.label
+        ? `${truncate(element.label, maxNameLength)} : ${element.eClass}`
+        : element.eClass
 }
 
 /**
@@ -73,7 +81,8 @@ export function getTypeOutput(info: StructuredEcorePropertyInfo): string {
     return `${info.type.name}${arrayOutput}`
 }
 
-function getName(attributes: StructuredAttribute[]): string | undefined {
+/** The name of a resource: the first of its name-like attributes with a single string value. */
+export function structuredResourceName(attributes: StructuredAttribute[]): string | undefined {
     const nameKeys = ['name', 'title', 'label', 'header', 'heading', 'caption']
     for (const key of nameKeys) {
         const name = attributes.find((attr) => attr.info.name === key)?.value
