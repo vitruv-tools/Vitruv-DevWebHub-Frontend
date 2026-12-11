@@ -7,13 +7,12 @@ import { InconsistencyHubPage } from './InconsistencyHubPage.tsx'
 const notify = vi.fn()
 const knowledge = { knownMetamodels: [] as string[], openSettings: vi.fn() }
 
-vi.mock('../../../../common/systems/notification/useNotify.ts', () => ({
+vi.mock('@vitruv-tools/devwebhub-shell', async () => ({
+    ...(await vi.importActual<typeof import('@vitruv-tools/devwebhub-shell')>(
+        '@vitruv-tools/devwebhub-shell',
+    )),
     useNotify: () => notify,
-}))
-vi.mock('../../../auth/context/useAuth.ts', () => ({
     useAuth: () => ({ user: { username: 'bob', name: 'Bob' }, signOut: vi.fn() }),
-}))
-vi.mock('../../../users/context/useModelKnowledge.ts', () => ({
     useModelKnowledge: () => knowledge,
 }))
 vi.mock('@vitruv-tools/devwebhub-api-client', () => ({

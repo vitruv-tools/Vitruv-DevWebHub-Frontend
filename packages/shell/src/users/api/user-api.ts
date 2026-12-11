@@ -1,4 +1,4 @@
-import { VITRUVIUS_SERVER_BASE_URL } from '../../../base.ts'
+import { VITRUVIUS_SERVER_BASE_URL } from '../../base.ts'
 import { tokenStorage } from '../../auth/utils/token-storage.ts'
 
 export type UserProfile = {

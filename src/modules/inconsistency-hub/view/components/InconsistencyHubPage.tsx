@@ -26,15 +26,18 @@ import {
 } from '@mui/material'
 import FilterListIcon from '@mui/icons-material/FilterList'
 import CheckIcon from '@mui/icons-material/Check'
-import { useAuth } from '../../../auth/context/useAuth.ts'
-import { useNotify } from '../../../../common/systems/notification/useNotify.ts'
+import {
+    useAuth,
+    useModelKnowledge,
+    useNotify,
+    VITRUVIUS_SERVER_BASE_URL,
+} from '@vitruv-tools/devwebhub-shell'
 import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
 import {
     PropagationProgressOverlay,
     UserInteractionModal,
     type UserInteractionPayload,
 } from '@vitruv-tools/devwebhub-interactions'
-import { VITRUVIUS_SERVER_BASE_URL } from '../../../../base.ts'
 import {
     getTaskStatus,
     interactionKey,
@@ -48,7 +51,6 @@ import { formatInconsistencyDescription } from '../../helpers/inconsistency-desc
 import { formatSourceTargetRelation } from '../../helpers/source-target-relation.ts'
 import { isRelevantToUser } from '../../helpers/relevant-to-user.ts'
 import { keepSelectedIfVisible } from '../../helpers/selected-if-visible.ts'
-import { useModelKnowledge } from '../../../users/context/useModelKnowledge.ts'
 import type {
     InconsistencyListFilter,
     OpenInconsistency,

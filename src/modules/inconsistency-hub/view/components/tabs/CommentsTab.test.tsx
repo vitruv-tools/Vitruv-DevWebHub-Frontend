@@ -6,7 +6,7 @@ import {
     addInconsistencyComment,
     listInconsistencyComments,
 } from '../../../api/inconsistency-api.ts'
-import { listUsers } from '../../../../users/api/user-api.ts'
+import { listUsers } from '@vitruv-tools/devwebhub-shell'
 import { CommentsTab } from './CommentsTab.tsx'
 
 vi.mock('../../../api/inconsistency-api.ts', () => ({
@@ -14,7 +14,10 @@ vi.mock('../../../api/inconsistency-api.ts', () => ({
     addInconsistencyComment: vi.fn(),
 }))
 
-vi.mock('../../../../users/api/user-api.ts', () => ({
+vi.mock('@vitruv-tools/devwebhub-shell', async () => ({
+    ...(await vi.importActual<typeof import('@vitruv-tools/devwebhub-shell')>(
+        '@vitruv-tools/devwebhub-shell',
+    )),
     listUsers: vi.fn(),
 }))
 

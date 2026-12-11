@@ -23,9 +23,15 @@ import {
     EcoreModelApiToStructuredConverter,
     type ApiEcoreModelPackage,
 } from '@vitruv-tools/devwebhub-model'
-import { useConfirmDialog } from '../../../../../common/systems/confirm-dialog/useConfirmDialog.ts'
+import {
+    ALLOW_MULTIPLE_SELECTED_OBJECTS,
+    useAuth,
+    useConfirmDialog,
+    useModelKnowledge,
+    useNotify,
+    VITRUVIUS_SERVER_BASE_URL,
+} from '@vitruv-tools/devwebhub-shell'
 import { ResizableGrid } from './ResizableGrid.tsx'
-import { useNotify } from '../../../../../common/systems/notification/useNotify.ts'
 import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
 import { OpenViewModal } from '../management/OpenViewModal.tsx'
 import useLocalStorageState from 'use-local-storage-state'
@@ -43,9 +49,6 @@ import {
     PropagationProgressOverlay,
     UserInteractionModal,
 } from '@vitruv-tools/devwebhub-interactions'
-import { ALLOW_MULTIPLE_SELECTED_OBJECTS, VITRUVIUS_SERVER_BASE_URL } from '../../../../../base.ts'
-import { useAuth } from '../../../../auth/context/useAuth.ts'
-import { useModelKnowledge } from '../../../../users/context/useModelKnowledge.ts'
 
 type Props = {
     onOpenHub?: () => void

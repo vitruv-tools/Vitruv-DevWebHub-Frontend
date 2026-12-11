@@ -1,4 +1,4 @@
-import { AUTH_API_BASE_URL } from '../../../base.ts'
+import { AUTH_API_BASE_URL } from '../../base.ts'
 import { AuthService } from './auth-service.ts'
 
 type UserInfoPayload = {

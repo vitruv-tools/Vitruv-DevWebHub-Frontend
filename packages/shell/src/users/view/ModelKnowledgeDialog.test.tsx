@@ -5,7 +5,7 @@ import { ModelKnowledgeDialog } from './ModelKnowledgeDialog.tsx'
 
 const notify = vi.fn()
 
-vi.mock('../../../common/systems/notification/useNotify.ts', () => ({
+vi.mock('../../systems/notification/useNotify.ts', () => ({
     useNotify: () => notify,
 }))
 

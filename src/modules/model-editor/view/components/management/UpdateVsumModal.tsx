@@ -12,7 +12,7 @@ import { useState } from 'react'
 import { Button, Divider, Typography } from '@mui/material'
 import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 import { useVsumApi } from '../../hooks/useVsumApi.ts'
-import { useConfirmDialog } from '../../../../../common/systems/confirm-dialog/useConfirmDialog.ts'
+import { useConfirmDialog } from '@vitruv-tools/devwebhub-shell'
 
 interface Props {
     open: boolean

@@ -10,7 +10,7 @@ import {
     splitByMentions,
     type MentionSuggestion,
 } from '../../../helpers/mentions.ts'
-import { listUsers, type KnowledgeMetamodel } from '../../../../users/api/user-api.ts'
+import { listUsers, type KnowledgeMetamodel } from '@vitruv-tools/devwebhub-shell'
 import { MentionTextField } from '../MentionTextField.tsx'
 import { useMemo, useState } from 'react'
 import { useAsyncData, useOnChange } from '@vitruv-tools/devwebhub-ui-common'
