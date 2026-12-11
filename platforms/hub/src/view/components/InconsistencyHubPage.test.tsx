@@ -1,12 +1,14 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OpenInconsistency } from '../../types/open-inconsistency.ts'
 import {
     getInconsistencyContext,
     getInconsistencyModelSnapshot,
+    getOpenInconsistency,
     listInconsistencies,
 } from '../../api/inconsistency-api.ts'
-import { InconsistencyHubPage } from './InconsistencyHubPage.tsx'
+import { HubPlatform } from '../HubPlatform.tsx'
 
 const notify = vi.fn()
 const knowledge = { knownMetamodels: [] as string[], openSettings: vi.fn() }
@@ -38,6 +40,7 @@ vi.mock('mermaid', () => ({ default: { initialize: vi.fn(), render: vi.fn() } })
 vi.mock('../../api/inconsistency-api.ts', () => ({
     getInconsistencyContext: vi.fn(),
     getInconsistencyModelSnapshot: vi.fn(),
+    getOpenInconsistency: vi.fn(),
     listInconsistencies: vi.fn(),
     getTaskStatus: vi.fn(),
     interactionKey: vi.fn(),
@@ -68,17 +71,38 @@ function deferred<T>() {
     return { promise, resolve }
 }
 
-function renderPage() {
-    return render(<InconsistencyHubPage onBack={vi.fn()} />)
+function Address() {
+    return <output aria-label="address">{useLocation().pathname}</output>
 }
 
-describe('InconsistencyHubPage', () => {
+/** The Hub as the shell mounts it at `/hub/*`, with the current address shown for assertions. */
+function hubAt(address: string) {
+    return (
+        <MemoryRouter initialEntries={[address]}>
+            <Routes>
+                <Route path="/hub/*" element={<HubPlatform />} />
+            </Routes>
+            <Address />
+        </MemoryRouter>
+    )
+}
+
+function renderPage(address = '/hub') {
+    return render(hubAt(address))
+}
+
+function address() {
+    return screen.getByRole('status', { name: 'address' }).textContent
+}
+
+describe('InconsistencyHubPage', { timeout: 20_000 }, () => {
     beforeEach(() => {
         knowledge.knownMetamodels = []
     })
 
     afterEach(() => {
         vi.mocked(listInconsistencies).mockReset()
+        vi.mocked(getOpenInconsistency).mockReset()
         notify.mockReset()
     })
 
@@ -191,7 +215,7 @@ describe('InconsistencyHubPage', () => {
         expect(screen.getByText('Amalthea issue#a1b2')).toBeTruthy()
 
         knowledge.knownMetamodels = ['ascet']
-        rerender(<InconsistencyHubPage onBack={vi.fn()} />)
+        rerender(hubAt('/hub'))
 
         expect(screen.queryByText('Amalthea issue')).toBeNull()
         expect(screen.queryByText('Amalthea issue#a1b2')).toBeNull()
@@ -247,5 +271,77 @@ describe('InconsistencyHubPage', () => {
         fireEvent.click(screen.getByRole('button', { name: 'System' }))
         expect(screen.getAllByText('System')).toHaveLength(2)
         expect(screen.getByRole('button', { name: 'Root' })).toBeTruthy()
+    })
+})
+
+/** Following an address takes several renders and requests; slow in a parallel test run. */
+const FOLLOWED = { timeout: 5_000 }
+
+describe('InconsistencyHubPage item addresses (joint 004 FR-019)', { timeout: 20_000 }, () => {
+    afterEach(() => {
+        vi.mocked(listInconsistencies).mockReset()
+        vi.mocked(getOpenInconsistency).mockReset()
+        notify.mockReset()
+    })
+
+    it('selects the item of /hub/items/<id> once the list shows it', async () => {
+        vi.mocked(listInconsistencies).mockResolvedValue([
+            inconsistency('a1b2', 'First issue'),
+            inconsistency('c3d4', 'Second issue'),
+        ])
+
+        renderPage('/hub/items/c3d4')
+
+        expect(await screen.findByText('Second issue#c3d4', {}, FOLLOWED)).toBeTruthy()
+        expect(address()).toBe('/hub/items/c3d4')
+        expect(getOpenInconsistency).not.toHaveBeenCalled()
+    })
+
+    it('shows the address of the item the user selects, and /hub once the selection is dropped', async () => {
+        vi.mocked(listInconsistencies).mockResolvedValue([inconsistency('a1b2', 'First issue')])
+
+        renderPage()
+        fireEvent.click(await screen.findByText('First issue'))
+
+        expect(screen.getByText('First issue#a1b2')).toBeTruthy()
+        expect(address()).toBe('/hub/items/a1b2')
+
+        fireEvent.click(screen.getByText('Failed'))
+
+        expect(address()).toBe('/hub')
+        expect(screen.queryByText('First issue#a1b2')).toBeNull()
+    })
+
+    it('switches the filter to the state of an item that the current list does not show', async () => {
+        vi.mocked(listInconsistencies).mockImplementation(async (_client, filter) =>
+            filter === 'RESOLVED' ? [inconsistency('r1', 'Resolved one')] : [],
+        )
+        vi.mocked(getOpenInconsistency).mockResolvedValue(inconsistency('r1', 'Resolved one'))
+
+        renderPage('/hub/items/r1')
+
+        expect(await screen.findByText('Resolved one#r1', {}, FOLLOWED)).toBeTruthy()
+        expect(vi.mocked(getOpenInconsistency).mock.calls[0][1]).toBe('r1')
+        expect(vi.mocked(listInconsistencies).mock.calls.at(-1)![1]).toBe('RESOLVED')
+        expect(address()).toBe('/hub/items/r1')
+    })
+
+    it('shows the list with an error notification for an unknown item', async () => {
+        vi.mocked(listInconsistencies).mockResolvedValue([inconsistency('a1b2', 'First issue')])
+        vi.mocked(getOpenInconsistency).mockRejectedValue(new Error('Not Found'))
+
+        renderPage('/hub/items/missing')
+
+        await vi.waitFor(
+            () =>
+                expect(notify).toHaveBeenCalledWith(
+                    'Inconsistency missing was not found.',
+                    'error',
+                ),
+            FOLLOWED,
+        )
+        await vi.waitFor(() => expect(address()).toBe('/hub'), FOLLOWED)
+        expect(screen.getByText('First issue')).toBeTruthy()
+        expect(screen.queryByText('First issue#a1b2')).toBeNull()
     })
 })
