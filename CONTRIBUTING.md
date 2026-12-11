@@ -35,9 +35,17 @@
 
 ## Releases
 
+Releases use semantic versions, starting at 1.0.0. The tag `vMAJOR.MINOR.PATCH` on `main` is the only version; the `version` field in `package.json` is not bumped.
+
+- **MAJOR**: an incompatible change of configuration keys or of data stored in the browser, or a release that needs a new backend MAJOR.
+- **MINOR**: new behaviour, and the completion of a spec.
+- **PATCH**: fixes and changes without new behaviour.
+
+Releases are cut on demand:
+
 1. Open a pull request from `develop` to `main`, titled "Release <version>".
 2. Merge it with a **merge commit**, not rebase or squash. `main` then contains the commits of `develop` unchanged, and the next release pull request has no conflicts.
-3. Publish a GitHub release from `main`.
+3. Publish a GitHub release from `main` with the tag `v<version>`. Write the release notes by hand: new features, fixes, and the backend version the client was generated from (the first line of `packages/api-client/openapi/VitruviusServer-openapi.yaml` names its commit).
 
 ## Hotfixes
 
