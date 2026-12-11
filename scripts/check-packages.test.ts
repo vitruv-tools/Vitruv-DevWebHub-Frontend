@@ -6,7 +6,7 @@ import { checkPackages, formatReport } from './check-packages.mjs'
 // check-packages-fixtures/ is one import case.
 const root = path.join(import.meta.dirname, 'check-packages-fixtures')
 const HUB = 'platforms/hub/src'
-const SRC_HUB = 'src/modules/inconsistency-hub'
+const EDITOR_THING = 'platforms/editor/src/editor-thing.ts'
 
 type Violation = {
     importer: string
@@ -51,11 +51,8 @@ describe('check-packages', () => {
         )
     })
 
-    it('lets a test file import src/test-helper, but not production code', () => {
-        expect(violationsOf(`${SRC_HUB}/hub.test.ts`)).toEqual([])
-        expect(violationsOf(`${SRC_HUB}/uses-test-helper.ts`)).toMatchObject([
-            { importerPackage: 'hub', targetPackage: 'assembly' },
-        ])
+    it('lets a test file of a package import src/test-helper', () => {
+        expect(violationsOf(`${HUB}/hub.test.ts`)).toEqual([])
     })
 
     it('applies the test-helper rule also within the root application', () => {
@@ -66,29 +63,20 @@ describe('check-packages', () => {
         expect(violationsOf('src/test-helper/uses-helper.ts')).toEqual([])
     })
 
-    it('checks relative imports into folder-mapped code against the table only', () => {
-        expect(violationsOf(`${SRC_HUB}/allowed-relative.ts`)).toEqual([])
-        expect(violationsOf(`${SRC_HUB}/forbidden-relative.ts`)).toMatchObject([
+    it('lets the root application import the workspaces its package.json declares', () => {
+        // The fixtures are test files only so that the test commit of a move PR may add them.
+        expect(violationsOf('src/app/declared.test.ts')).toEqual([])
+        expect(violationsOf('src/app/undeclared.test.ts')).toMatchObject([
             {
-                target: 'src/modules/model-editor/editor-type.ts',
-                importerPackage: 'hub',
-                targetPackage: 'editor',
+                importerPackage: 'assembly',
+                targetPackage: 'api-client',
+                reasons: [expect.stringContaining('is not declared in package.json')],
             },
         ])
-        expect(violationsOf('src/common/uses-editor.ts')).toMatchObject([
-            { importerPackage: 'ui-common', targetPackage: 'editor' },
-        ])
     })
 
-    it('lets folder-mapped code import the workspaces the root package.json declares', () => {
-        expect(violationsOf('src/modules/model-editor/uses-model.ts')).toEqual([])
-        expect(violationsOf('src/modules/model-editor/uses-undeclared.ts')).toMatchObject([
-            { importerPackage: 'editor', targetPackage: 'api-client' },
-        ])
-    })
-
-    it('does not check imports within one target package', () => {
-        expect(violationsOf('src/modules/users/user.ts')).toEqual([])
+    it('does not check imports within one package', () => {
+        expect(violationsOf('platforms/editor/src/index.ts')).toEqual([])
     })
 
     it('fails a workspace whose public entry is not exactly ./src/index.ts', () => {
@@ -122,10 +110,7 @@ describe('check-packages', () => {
     describe('baseline', () => {
         const entries = (): { importer: string; target: string }[] =>
             result.violations.map(({ importer, target }: Violation) => ({ importer, target }))
-        const known = {
-            importer: `${SRC_HUB}/forbidden-relative.ts`,
-            target: 'src/modules/model-editor/editor-type.ts',
-        }
+        const known = { importer: `${HUB}/relative-into-package.ts`, target: EDITOR_THING }
 
         it('reports every violation as new without a baseline', () => {
             expect(result.newViolations).toHaveLength(result.violations.length)
@@ -147,7 +132,7 @@ describe('check-packages', () => {
         })
 
         it('fails an entry that no longer occurs', () => {
-            const stale = { importer: `${SRC_HUB}/allowed-relative.ts`, target: known.target }
+            const stale = { importer: `${HUB}/package-name-import.ts`, target: known.target }
             const checked = checkPackages({ root, baseline: [...entries(), stale] })
             expect(checked.newViolations).toEqual([])
             expect(checked.staleEntries).toEqual([stale])
@@ -155,7 +140,7 @@ describe('check-packages', () => {
         })
 
         it('fails a swapped import as a new and a stale entry', () => {
-            const swapped = { ...known, target: 'src/modules/model-editor/other-editor-type.ts' }
+            const swapped = { ...known, target: 'platforms/editor/src/index.ts' }
             const baseline = [
                 ...entries().filter((entry) => entry.importer !== known.importer),
                 swapped,
