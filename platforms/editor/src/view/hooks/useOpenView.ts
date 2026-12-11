@@ -7,11 +7,8 @@ import { isNil, isNotNil, useOnChange } from '@vitruv-tools/devwebhub-ui-common'
 
 export type OpenViewLogic = {
     mode: 'loading' | 'select'
-    metamodels: string[]
-    vsums: VsumDto[]
-    selectVsum: (vsumId: string) => Promise<void>
+    selectVsum: (vsum: VsumDto) => Promise<void>
     selectedVsum: VsumDto | undefined
-    createVsum: (metamodel: string, name: string, description: string) => Promise<void>
     viewTypes: string[]
     selectedViewType: string | undefined
     selectViewType: (vsumId: string, viewType: string) => Promise<void>
@@ -21,9 +18,10 @@ export type OpenViewLogic = {
 }
 
 /**
- * Handles logic for opening and configuring a view, including loading metamodels, vsums, view types, and managing cache.
+ * Handles logic for opening and configuring a view, including loading view types and managing cache.
+ * The VSUM list and creating a VSUM are the shell's VsumPicker.
  *
- * @param {VitruviusClient} client - The client instance used for API calls to fetch or create vsums, metamodels, and view types.
+ * @param {VitruviusClient} client - The client instance used for API calls to restore the cached view and load view types.
  * @param {(vsum: VsumDto, selectorId: string, selectedObjectIds: string[]) => void} onSubmit - Callback executed when a view is opened successfully. Provides the selected vsum, selector ID, and selected object IDs.
  * @return {OpenViewLogic} Returns an object containing the application state and various utility methods for managing the view-opening process.
  */
@@ -57,16 +55,10 @@ export function useOpenView(
         }
     })
 
-    const [metamodels, setMetamodels] = useState<string[]>([])
-    const [vsums, setVsums] = useState<VsumDto[]>([])
     const [viewTypes, setViewTypes] = useState<string[]>([])
     const [selector, setSelector] = useState<SelectorDto>()
 
-    const [selectedVsumId, setSelectedVsumId] = useState<string>()
-    const selectedVsum = useMemo(
-        () => vsums.find((it) => it.id === selectedVsumId),
-        [vsums, selectedVsumId],
-    )
+    const [selectedVsum, setSelectedVsum] = useState<VsumDto>()
     const [selectedViewType, setSelectedViewType] = useState<string>()
     const selectableObjects = useMemo(
         () => selector?.selectableObjects ?? [],
@@ -74,12 +66,12 @@ export function useOpenView(
     )
     /* ----------------------- Selection ----------------------- */
 
-    async function selectVsum(vsumId: string) {
-        setSelectedVsumId(vsumId)
+    async function selectVsum(vsum: VsumDto) {
+        setSelectedVsum(vsum)
         setSelectedViewType(undefined)
         setSelector(undefined)
 
-        const viewTypes = await vsumApi.loadViewTypes(vsumId)
+        const viewTypes = await vsumApi.loadViewTypes(vsum.id)
         setViewTypes(viewTypes)
     }
 
@@ -166,56 +158,24 @@ export function useOpenView(
     /* ----------------------- Clear ----------------------- */
 
     function clear() {
-        setSelectedVsumId(undefined)
+        setSelectedVsum(undefined)
         setSelectedViewType(undefined)
         setSelector(undefined)
     }
 
     /* ----------------------- Preparation ----------------------- */
-    async function loadMetamodels() {
-        const metamodels = await vsumApi.loadMetamodels()
-        setMetamodels(metamodels)
-    }
-
-    async function loadVsums() {
-        const vsums = await vsumApi.loadVsums()
-        setVsums(vsums)
-    }
-
-    async function createVsum(metamodel: string, name: string, description: string) {
-        const vsum = await vsumApi.createVsum(metamodel, name, description)
-
-        await loadVsums()
-        await selectVsum(vsum.id)
-    }
-
     // An effect event always sees the latest helpers without making the effect re-run on every render.
     const bootstrap = useEffectEvent(async (isCancelled: () => boolean) => {
         try {
             const cache = viewConfigCache.load()
             if (isNotNil(cache)) {
                 await openViewFromCache()
-                return
             }
-            if (isCancelled()) {
-                return
-            }
-            await loadMetamodels()
-            if (isCancelled()) {
-                return
-            }
-            await loadVsums()
         } catch (error) {
             console.error('Failed to open VSUM picker:', error)
             viewConfigCache.clear()
             if (!isCancelled()) {
                 setMode('select')
-                try {
-                    await loadMetamodels()
-                    await loadVsums()
-                } catch {
-                    // keep select mode with whatever loaded
-                }
             }
         }
     })
@@ -237,11 +197,8 @@ export function useOpenView(
 
     return {
         mode,
-        metamodels,
-        vsums,
         selectVsum,
         selectedVsum,
-        createVsum,
         viewTypes,
         selectViewType,
         selectedViewType,

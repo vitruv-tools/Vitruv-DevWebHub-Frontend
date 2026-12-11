@@ -192,6 +192,23 @@ describe('OpenViewModal', { timeout: 20_000 }, () => {
         ])
     })
 
+    // PR 8.1: before, a stale cache left the VSUM column empty until the page was reloaded.
+    it('lists the VSUMs after a cached view whose VSUM is gone', async () => {
+        localStorage.setItem(
+            'cached-view-config',
+            JSON.stringify({ vsumId: 'gone', viewType: 'x', selectedObjectsEClasses: [] }),
+        )
+        const requests = serve()
+        renderModal()
+
+        await vsumButton('First')
+
+        expect(localStorage.getItem('cached-view-config')).toBeNull()
+        await waitFor(() =>
+            expect(requests).toEqual([get('/v1/vsums'), get('/v1/metamodels'), get('/v1/vsums')]),
+        )
+    })
+
     it('closes the create dialog on cancel without a request', async () => {
         const requests = serve()
         renderModal()

@@ -9,6 +9,7 @@ import {
     Typography,
 } from '@mui/material'
 import React, { useEffect, useRef, useState } from 'react'
+import { VsumPicker } from '@vitruv-tools/devwebhub-shell'
 import {
     useOnChange,
     ColumnLayout,
@@ -16,8 +17,6 @@ import {
     BaseFullscreenModal,
 } from '@vitruv-tools/devwebhub-ui-common'
 import ListItemText from '@mui/material/ListItemText'
-import AddIcon from '@mui/icons-material/Add'
-import { CreateVsumModal } from './CreateVsumModal.tsx'
 import type { SelectableObjectDto, VsumDto } from '@vitruv-tools/devwebhub-model'
 import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 import { useOpenView } from '../../hooks/useOpenView.ts'
@@ -32,8 +31,7 @@ interface Props {
 
 /**
  * Opens a view modal with multiple selectable and customizable options such as VSUMs, view types,
- * and selectable objects. Allows users to create new VSUMs and configure view settings based on
- * provided parameters and internal logic.
+ * and selectable objects. The VSUM column is the shell's VsumPicker, which also creates VSUMs.
  *
  * @param {object} props - The properties for the OpenViewModal component.
  * @param {boolean} props.open - Determines whether the modal is open or closed.
@@ -49,8 +47,6 @@ export function OpenViewModal({
     topInset = 0,
 }: Props) {
     const openViewLogic = useOpenView(client, onSubmit, open)
-
-    const [isAddingVsum, setIsAddingVsum] = useState(false)
 
     const [selectedObjectIds, setSelectedObjectIds] = useState<string[]>([])
 
@@ -69,10 +65,6 @@ export function OpenViewModal({
         }
     }, [openViewLogic.viewTypes, openViewLogic.selectableObjects])
 
-    async function handleShowCreateVsumModal() {
-        setIsAddingVsum(true)
-    }
-
     function handleSelect(selectedObjectId: string) {
         if (allowMultipleSelections) {
             setSelectedObjectIds((prev) => {
@@ -90,24 +82,12 @@ export function OpenViewModal({
     function renderVsumColumn() {
         return (
             <SelectorColumn>
-                <Typography>VSUMs</Typography>
-                <Divider />
-                <List>
-                    {openViewLogic.vsums.map((vsum) => (
-                        <React.Fragment key={vsum.id}>
-                            <ListItemButton
-                                selected={vsum.id === openViewLogic.selectedVsum?.id}
-                                onClick={() => openViewLogic.selectVsum(vsum.id)}
-                            >
-                                <ListItemText primary={vsum.name} />
-                            </ListItemButton>
-                            <Divider />
-                        </React.Fragment>
-                    ))}
-                </List>
-                <Button variant="outlined" onClick={handleShowCreateVsumModal}>
-                    <AddIcon />
-                </Button>
+                <VsumPicker
+                    client={client}
+                    selectedVsumId={openViewLogic.selectedVsum?.id}
+                    onSelect={(vsum) => void openViewLogic.selectVsum(vsum)}
+                    allowCreate
+                />
             </SelectorColumn>
         )
     }
@@ -194,16 +174,6 @@ export function OpenViewModal({
                         renderSelectableObjectsColumn(openViewLogic.selectableObjects)}
                 </RowLayout>
             </BaseFullscreenModal>
-
-            <CreateVsumModal
-                open={isAddingVsum}
-                onSubmit={(metamodel, name, description) => {
-                    openViewLogic.createVsum(metamodel, name, description)
-                    setIsAddingVsum(false)
-                }}
-                onCancel={() => setIsAddingVsum(false)}
-                metamodels={openViewLogic.metamodels ?? []}
-            />
         </div>
     )
 }

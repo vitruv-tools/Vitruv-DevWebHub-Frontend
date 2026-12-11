@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
 import type { VsumDto } from '@vitruv-tools/devwebhub-model'
@@ -51,13 +51,25 @@ describe('useOpenView', () => {
         localStorage.clear()
     })
 
-    it('shows the picker immediately and loads its data when opened without a cache', async () => {
+    // The shell's VsumPicker loads the VSUM list and the metamodels (spec 007 PR 8.1).
+    it('shows the picker immediately and leaves the VSUM list to it when opened without a cache', async () => {
         const { result } = renderOpenView(true)
 
         expect(result.current.mode).toBe('select')
 
-        await waitFor(() => expect(result.current.vsums).toEqual([vsum]))
-        expect(result.current.metamodels).toEqual(['mm'])
+        await Promise.resolve()
+        expect(vsumApi.loadMetamodels).not.toHaveBeenCalled()
+        expect(vsumApi.loadVsums).not.toHaveBeenCalled()
+    })
+
+    it('loads the view types of the selected VSUM', async () => {
+        const { result } = renderOpenView(true)
+
+        await act(() => result.current.selectVsum(vsum))
+
+        expect(result.current.selectedVsum).toEqual(vsum)
+        expect(result.current.viewTypes).toEqual(['TreeView'])
+        expect(vsumApi.loadViewTypes).toHaveBeenCalledWith('vsum-1')
     })
 
     it('stays in loading mode and loads nothing while closed', () => {
@@ -74,7 +86,6 @@ describe('useOpenView', () => {
         rerender({ open: true })
 
         expect(result.current.mode).toBe('select')
-        await waitFor(() => expect(result.current.vsums).toEqual([vsum]))
     })
 
     it('restores the cached view without showing the picker', async () => {
@@ -90,7 +101,6 @@ describe('useOpenView', () => {
 
     it('shows the loading state instead of the old picker when reopened with a cached view', async () => {
         const { result, rerender, onSubmit } = renderOpenView(true)
-        await waitFor(() => expect(result.current.vsums).toEqual([vsum]))
         expect(result.current.mode).toBe('select')
 
         rerender({ open: false })
@@ -118,8 +128,7 @@ describe('useOpenView', () => {
         const { result } = renderOpenView(true)
 
         expect(result.current.mode).toBe('select')
-        await waitFor(() => expect(result.current.vsums).toEqual([vsum]))
-        expect(localStorage.getItem(CACHE_KEY)).toBeNull()
+        await waitFor(() => expect(localStorage.getItem(CACHE_KEY)).toBeNull())
         consoleError.mockRestore()
     })
 })
