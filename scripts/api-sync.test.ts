@@ -18,10 +18,16 @@ const writeCopy = (text: string) => {
     fs.writeFileSync(copyPath(), text)
 }
 
-/** Serves the backend file at COMMIT and resolves the branch develop to COMMIT. */
-const backend = (source = SOURCE) =>
+const COMPARE = `https://api.github.com/repos/vitruv-tools/Vitruv-DevWebHub-Backend/compare/${COMMIT}...develop?per_page=1`
+
+/**
+ * Serves the backend file at COMMIT, resolves the branch develop to COMMIT and compares COMMIT
+ * with develop (`status` says where develop stands relative to COMMIT).
+ */
+const backend = (source = SOURCE, status = 'ahead') =>
     vi.fn<Fetch>(async (url) => {
         if (url === RAW) return new Response(source)
+        if (url === COMPARE) return Response.json({ status })
         if (url.endsWith('/commits/develop')) return new Response(COMMIT)
         return new Response('Not Found', { status: 404 })
     })
@@ -31,6 +37,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+    vi.unstubAllEnvs()
     fs.rmSync(root, { recursive: true, force: true })
 })
 
@@ -101,6 +108,58 @@ describe('checkCopy', () => {
 
         expect(result).toEqual({ ok: true, commit: COMMIT })
         expect(fetch).toHaveBeenCalledWith(RAW)
+        expect(fetch).toHaveBeenCalledWith(
+            COMPARE,
+            expect.objectContaining({
+                headers: expect.objectContaining({ Accept: 'application/vnd.github+json' }),
+            }),
+        )
+    })
+
+    it('passes when the named commit is the head of the backend develop', async () => {
+        writeCopy(`${headerLine(COMMIT)}\n${SOURCE}`)
+
+        expect(await checkCopy({ root, fetch: backend(SOURCE, 'identical') })).toEqual({
+            ok: true,
+            commit: COMMIT,
+        })
+    })
+
+    it.each(['behind', 'diverged'])(
+        'fails when the named commit is not on the backend develop (%s)',
+        async (status) => {
+            writeCopy(`${headerLine(COMMIT)}\n${SOURCE}`)
+
+            expect(await checkCopy({ root, fetch: backend(SOURCE, status) })).toEqual({
+                ok: false,
+                commit: COMMIT,
+                notOn: 'develop',
+            })
+        },
+    )
+
+    it('sends GITHUB_TOKEN with the comparison when it is set', async () => {
+        vi.stubEnv('GITHUB_TOKEN', 'token-1')
+        writeCopy(`${headerLine(COMMIT)}\n${SOURCE}`)
+        const fetch = backend()
+
+        await checkCopy({ root, fetch })
+
+        expect(fetch).toHaveBeenCalledWith(
+            COMPARE,
+            expect.objectContaining({
+                headers: expect.objectContaining({ Authorization: 'Bearer token-1' }),
+            }),
+        )
+    })
+
+    it('fails with the URL when GitHub does not know the named commit', async () => {
+        writeCopy(`${headerLine(COMMIT)}\n${SOURCE}`)
+        const fetch = vi.fn<Fetch>(async (url) =>
+            url === RAW ? new Response(SOURCE) : new Response('Not Found', { status: 404 }),
+        )
+
+        await expect(checkCopy({ root, fetch })).rejects.toThrow(/404.*compare/)
     })
 
     it('ignores CRLF line ends of a Windows working copy', async () => {
