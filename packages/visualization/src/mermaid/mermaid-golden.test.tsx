@@ -1,0 +1,237 @@
+// Golden tests (spec 007 PR 7.1): pin the Mermaid source of the editor diagram and of the Hub
+// diagram, and the Hub's highlight rings, before the renderer registry (PR 7.2) restructures them.
+// The source is taken where it leaves our code, at `mermaid.render`, so PR 7.2 may change the
+// path to it but not the files in `__golden__/`. Mermaid ids consist of letters and digits only:
+// every resource id of the fixture contains some, so the converter derives the Mermaid id from it
+// and never falls back to a random one.
+// Update the files only for an intended change: `npx vitest run -u <this file>`.
+
+import { cleanup, render, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import mermaid from 'mermaid'
+import svgPanZoom from 'svg-pan-zoom'
+import {
+    type StructuredResource,
+    getAllStructuredResources,
+    structuredResourceShortLabel,
+} from '@vitruv-tools/devwebhub-model'
+import { testHelperStructuredResources } from '../../../../src/test-helper/test-model/vsum/structured-resources.ts'
+import type { MermaidHighlightOptions } from './resources-structured-to-mermaid-converter.ts'
+import { ResourcesStructuredToMermaidConverter } from './resources-structured-to-mermaid-converter.ts'
+import { HubMermaidDiagram } from './HubMermaidDiagram.tsx'
+import { Mermaid } from './Mermaid.tsx'
+
+vi.mock('mermaid', () => ({ default: { initialize: vi.fn(), render: vi.fn() } }))
+vi.mock('svg-pan-zoom', () => ({ default: vi.fn() }))
+
+const root = testHelperStructuredResources
+const allResources = getAllStructuredResources([root])
+
+function resourceById(id: string): StructuredResource {
+    const resource = allResources.find((candidate) => candidate.id === id)
+    if (!resource) throw new Error(`No resource ${id} in the test model`)
+    return resource
+}
+
+/** The editor shows the element focused in the tree; this one references across the model. */
+const FOCUSED_ID = '.0///@testSimpleReferences.1'
+/** Two siblings whose Mermaid ids differ only in the suffix the converter adds. */
+const FIRST_ROOT_ID = '.0///@testInheritance.1/@someClass01Level1s.0'
+const SECOND_ROOT_ID = '.0///@testInheritance.1/@someClass01Level1s.1'
+const SELECTED_ID = '.0///@testDataTypes.1'
+
+const HUB_SCENARIOS: Record<string, MermaidHighlightOptions | undefined> = {
+    noHighlights: undefined,
+    root: { rootResourceId: FIRST_ROOT_ID, rootResourceIds: [FIRST_ROOT_ID] },
+    rootsAndSelection: {
+        rootResourceId: FIRST_ROOT_ID,
+        rootResourceIds: [FIRST_ROOT_ID, SECOND_ROOT_ID],
+        selectedResourceId: SELECTED_ID,
+    },
+    selectedRoot: {
+        rootResourceId: FIRST_ROOT_ID,
+        rootResourceIds: [FIRST_ROOT_ID],
+        selectedResourceId: FIRST_ROOT_ID,
+    },
+}
+
+type Box = { x: number; y: number; width: number; height: number }
+
+/** Mermaid's class diagram wraps each class in a group `classId-<Mermaid id>-<index>`. */
+function mermaidSvg(): { svg: string; boxes: Map<string, Box> } {
+    const converter = new ResourcesStructuredToMermaidConverter()
+    converter.convertAll([root])
+    const boxes = new Map<string, Box>()
+    const groups = Object.entries(converter.getResourceIdToMermaidIdMap()).map(
+        ([resourceId, mermaidId], index) => {
+            const groupId = `classId-${mermaidId}-${index}`
+            // Disjoint boxes, so each ring encloses exactly one node.
+            boxes.set(groupId, {
+                x: (index % 8) * 200,
+                y: Math.floor(index / 8) * 100,
+                width: 150,
+                height: 60,
+            })
+            const label = structuredResourceShortLabel(resourceById(resourceId), 20)
+            return `<g class="node" id="${groupId}"><text class="nodeLabel">${label}</text></g>`
+        },
+    )
+    return { svg: `<svg viewBox="0 0 1600 1000">${groups.join('')}</svg>`, boxes }
+}
+
+const { svg: hubSvg, boxes } = mermaidSvg()
+
+/** The node whose box contains the point; the boxes are disjoint. */
+function nodeAt(x: number, y: number): [string, Box] | undefined {
+    return [...boxes].find(
+        ([, box]) => x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height,
+    )
+}
+
+const stubbed: { target: object; name: string; original?: PropertyDescriptor }[] = []
+
+function stub(target: object, name: string, value: unknown) {
+    stubbed.push({ target, name, original: Object.getOwnPropertyDescriptor(target, name) })
+    Object.defineProperty(target, name, { value, configurable: true, writable: true })
+}
+
+function renderedSource(): string {
+    const calls = vi.mocked(mermaid.render).mock.calls
+    expect(calls).toHaveLength(1)
+    return calls[0][1]
+}
+
+function golden(name: string): string {
+    return `./__golden__/${name}`
+}
+
+function json(value: unknown): string {
+    return `${JSON.stringify(value, null, 4)}
+`
+}
+
+/** Renders the whole test model, as the Hub renders a model snapshot. */
+async function renderHub(highlightOptions: MermaidHighlightOptions | undefined) {
+    const view = render(
+        <HubMermaidDiagram structuredResources={[root]} highlightOptions={highlightOptions} />,
+    )
+    // Tagging and rings are painted together, two animation frames after rendering.
+    await waitFor(() =>
+        expect(view.container.querySelectorAll('g.node[data-hub-resource-id]')).toHaveLength(
+            boxes.size,
+        ),
+    )
+    return view.container
+}
+
+/** Each ring with the resource it encloses; the glow before each ring has an opacity. */
+function rings(container: HTMLElement) {
+    const rects = [...container.querySelectorAll('g.inconsistency-highlight-layer rect')]
+    return rects
+        .filter((rect) => !rect.hasAttribute('stroke-opacity'))
+        .map((ring) => {
+            const glow = ring.previousElementSibling
+            const x = Number(ring.getAttribute('x'))
+            const y = Number(ring.getAttribute('y'))
+            const node = nodeAt(
+                x + Number(ring.getAttribute('width')) / 2,
+                y + Number(ring.getAttribute('height')) / 2,
+            )
+            return {
+                resourceId: node
+                    ? container
+                          .querySelector(`[id="${node[0]}"]`)
+                          ?.getAttribute('data-hub-resource-id')
+                    : null,
+                stroke: ring.getAttribute('stroke'),
+                strokeWidth: Number(ring.getAttribute('stroke-width')),
+                padding: node ? node[1].x - x : null,
+                glowWidth: Number(glow?.getAttribute('stroke-width')),
+                glowOpacity: Number(glow?.getAttribute('stroke-opacity')),
+            }
+        })
+}
+
+afterEach(() => {
+    // Unmount first, so no pending animation frame runs against the restored prototypes.
+    cleanup()
+    for (const { target, name, original } of stubbed.splice(0).reverse()) {
+        if (original) {
+            Object.defineProperty(target, name, original)
+        } else {
+            delete (target as Record<string, unknown>)[name]
+        }
+    }
+    vi.unstubAllGlobals()
+    vi.clearAllMocks()
+})
+
+describe('Mermaid golden files', () => {
+    it('editor: source of the focused element', async () => {
+        vi.mocked(mermaid.render).mockResolvedValue({
+            svg: '<svg viewBox="0 0 10 10"></svg>',
+            diagramType: 'classDiagram',
+        })
+        const panZoom = { getZoom: vi.fn(), getPan: vi.fn(), destroy: vi.fn() }
+        vi.mocked(svgPanZoom).mockReturnValue(panZoom as unknown as SvgPanZoom.Instance)
+
+        const { container } = render(<Mermaid structuredResource={resourceById(FOCUSED_ID)} />)
+
+        await waitFor(() => expect(container.querySelector('svg')).not.toBeNull())
+        await expect(renderedSource()).toMatchFileSnapshot(golden('editor-focused-element.mmd'))
+    })
+
+    describe('Hub', () => {
+        beforeEach(() => {
+            // jsdom lays nothing out and has no ResizeObserver.
+            stub(SVGElement.prototype, 'getBBox', function (this: SVGElement) {
+                return boxes.get(this.id) ?? { x: 0, y: 0, width: 0, height: 0 }
+            })
+            stub(SVGElement.prototype, 'getCTM', () => null)
+            stub(SVGSVGElement.prototype, 'getScreenCTM', () => null)
+            vi.stubGlobal(
+                'ResizeObserver',
+                class {
+                    observe() {}
+                    disconnect() {}
+                },
+            )
+            vi.mocked(mermaid.render).mockResolvedValue({
+                svg: hubSvg,
+                diagramType: 'classDiagram',
+            })
+        })
+
+        it('source of the model snapshot, unchanged by highlights', async () => {
+            const sources: string[] = []
+            for (const options of Object.values(HUB_SCENARIOS)) {
+                await renderHub(options)
+                sources.push(renderedSource())
+                cleanup()
+                vi.mocked(mermaid.render).mockClear()
+            }
+
+            expect(new Set(sources).size).toBe(1)
+            await expect(sources[0]).toMatchFileSnapshot(golden('hub-model-snapshot.mmd'))
+        })
+
+        it('nodes tagged with their resources and rings for root and selection', async () => {
+            const tagged: Record<string, string | null> = {}
+            const container = await renderHub(undefined)
+            for (const group of container.querySelectorAll('g.node')) {
+                tagged[group.id] = group.getAttribute('data-hub-resource-id')
+            }
+            cleanup()
+
+            const ringsByScenario: Record<string, ReturnType<typeof rings>> = {}
+            for (const [name, options] of Object.entries(HUB_SCENARIOS)) {
+                ringsByScenario[name] = rings(await renderHub(options))
+                cleanup()
+            }
+
+            await expect(json({ tagged, rings: ringsByScenario })).toMatchFileSnapshot(
+                golden('hub-highlights.json'),
+            )
+        })
+    })
+})

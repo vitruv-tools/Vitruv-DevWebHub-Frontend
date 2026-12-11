@@ -1,0 +1,97 @@
+{
+    "tagged": {
+        "classId-n0-0": ".0//",
+        "classId-n0testAttributes0-1": ".0///@testAttributes.0",
+        "classId-n0testAttributes1-2": ".0///@testAttributes.1",
+        "classId-n0testSimpleReferences0-3": ".0///@testSimpleReferences.0",
+        "classId-n0testSimpleReferences1-4": ".0///@testSimpleReferences.1",
+        "classId-n0testContainmentReferenc-5": ".0///@testContainmentReferences.1/@testContainmentReference0To1",
+        "classId-n0someHelpers1someHelpers-6": ".0///@someHelpers.1/@someHelpers02.1",
+        "classId-n0someHelpers1someHelpersx2-7": ".0///@someHelpers.1/@someHelpers03.0",
+        "classId-n0someHelpers1someHelpersx3-8": ".0///@someHelpers.1/@someHelpers03.1",
+        "classId-n0someHelpers1someHelpersx4-9": ".0///@someHelpers.1/@someHelpers04.0",
+        "classId-n0someHelpers1someHelpersx5-10": ".0///@someHelpers.1/@someHelpers04.1",
+        "classId-n0testContainmentReferencx2-11": ".0///@testContainmentReferences.0",
+        "classId-n0testContainmentReferencx3-12": ".0///@testContainmentReferences.1",
+        "classId-n0testContainmentReferencx4-13": ".0///@testContainmentReferences.1/@testContainmentReference0To3.0",
+        "classId-n0testContainmentReferencx5-14": ".0///@testContainmentReferences.1/@testContainmentReference0To3.1",
+        "classId-n0testDataTypes0-15": ".0///@testDataTypes.0",
+        "classId-n0testDataTypes1-16": ".0///@testDataTypes.1",
+        "classId-n0testInheritance0-17": ".0///@testInheritance.0",
+        "classId-n0testInheritance1-18": ".0///@testInheritance.1",
+        "classId-n0testInheritance1someCla-19": ".0///@testInheritance.1/@someClass01Level1s.0",
+        "classId-n0testInheritance1someClax2-20": ".0///@testInheritance.1/@someClass01Level1s.1",
+        "classId-n0testInheritance1someClax3-21": ".0///@testInheritance.1/@someClass01Level1s.2",
+        "classId-n0testInheritance1someClax4-22": ".0///@testInheritance.1/@someClass01Level1s.3",
+        "classId-n0testInheritance1someClax5-23": ".0///@testInheritance.1/@someClass01Level1s.4",
+        "classId-n0testInheritance1someClax6-24": ".0///@testInheritance.1/@someClass01Level1s.5",
+        "classId-n0testInheritance1someClax7-25": ".0///@testInheritance.1/@someClass01Level3s.0",
+        "classId-n0testInheritance1someClax8-26": ".0///@testInheritance.1/@someClass01Level3s.1",
+        "classId-n0someHelpers0-27": ".0///@someHelpers.0",
+        "classId-n0someHelpers1-28": ".0///@someHelpers.1",
+        "classId-n0someHelpers1someHelpersx6-29": ".0///@someHelpers.1/@someHelpers01.0",
+        "classId-n0someHelpers1someHelpersx7-30": ".0///@someHelpers.1/@someHelpers01.1",
+        "classId-n0someHelpers1someHelpersx8-31": ".0///@someHelpers.1/@someHelpers02.0",
+        "classId-n0someHelpers1someHelpersx9-32": ".0///@someHelpers.1/@someHelpers05.0",
+        "classId-n0someHelpers1someHelpersx10-33": ".0///@someHelpers.1/@someHelpers05.1",
+        "classId-n0someHelpers1someHelpersx11-34": ".0///@someHelpers.1/@someHelpers06.0",
+        "classId-n0someHelpers1someHelpersx12-35": ".0///@someHelpers.1/@someHelpers06.1"
+    },
+    "rings": {
+        "noHighlights": [],
+        "root": [
+            {
+                "resourceId": ".0///@testInheritance.1/@someClass01Level1s.0",
+                "stroke": "#ff1744",
+                "strokeWidth": 6,
+                "padding": 5,
+                "glowWidth": 11,
+                "glowOpacity": 0.45
+            }
+        ],
+        "rootsAndSelection": [
+            {
+                "resourceId": ".0///@testInheritance.1/@someClass01Level1s.0",
+                "stroke": "#ff1744",
+                "strokeWidth": 6,
+                "padding": 5,
+                "glowWidth": 11,
+                "glowOpacity": 0.45
+            },
+            {
+                "resourceId": ".0///@testInheritance.1/@someClass01Level1s.1",
+                "stroke": "#ff1744",
+                "strokeWidth": 6,
+                "padding": 5,
+                "glowWidth": 11,
+                "glowOpacity": 0.45
+            },
+            {
+                "resourceId": ".0///@testDataTypes.1",
+                "stroke": "#2979ff",
+                "strokeWidth": 7,
+                "padding": 5.5,
+                "glowWidth": 14,
+                "glowOpacity": 0.55
+            }
+        ],
+        "selectedRoot": [
+            {
+                "resourceId": ".0///@testInheritance.1/@someClass01Level1s.0",
+                "stroke": "#ff1744",
+                "strokeWidth": 5,
+                "padding": 3,
+                "glowWidth": 8,
+                "glowOpacity": 0.4
+            },
+            {
+                "resourceId": ".0///@testInheritance.1/@someClass01Level1s.0",
+                "stroke": "#2979ff",
+                "strokeWidth": 7,
+                "padding": 12,
+                "glowWidth": 14,
+                "glowOpacity": 0.5
+            }
+        ]
+    }
+}
