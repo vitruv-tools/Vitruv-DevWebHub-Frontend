@@ -1,7 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OpenInconsistency } from '../../types/open-inconsistency.ts'
-import { listInconsistencies } from '../../api/inconsistency-api.ts'
+import {
+    getInconsistencyContext,
+    getInconsistencyModelSnapshot,
+    listInconsistencies,
+} from '../../api/inconsistency-api.ts'
 import { InconsistencyHubPage } from './InconsistencyHubPage.tsx'
 
 const notify = vi.fn()
@@ -15,10 +19,25 @@ vi.mock('@vitruv-tools/devwebhub-shell', async () => ({
     useAuth: () => ({ user: { username: 'bob', name: 'Bob' }, signOut: vi.fn() }),
     useModelKnowledge: () => knowledge,
 }))
+// A two-class metamodel: the snapshot's Root and System resources correspond (inferred pair).
+const ecorePackage = {
+    name: 'demo',
+    nsURI: 'http://demo',
+    nsPrefix: 'demo',
+    eClassifiers: [
+        { type: 'ecore:EClass', name: 'Root' },
+        { type: 'ecore:EClass', name: 'System' },
+    ],
+}
 vi.mock('@vitruv-tools/devwebhub-api-client', () => ({
-    VitruviusClientImpl: class {},
+    VitruviusClientImpl: class {
+        request = vi.fn(async () => new Response(JSON.stringify([ecorePackage])))
+    },
 }))
+vi.mock('mermaid', () => ({ default: { initialize: vi.fn(), render: vi.fn() } }))
 vi.mock('../../api/inconsistency-api.ts', () => ({
+    getInconsistencyContext: vi.fn(),
+    getInconsistencyModelSnapshot: vi.fn(),
     listInconsistencies: vi.fn(),
     getTaskStatus: vi.fn(),
     interactionKey: vi.fn(),
@@ -28,7 +47,6 @@ vi.mock('../../api/inconsistency-api.ts', () => ({
 }))
 vi.mock('./tabs/CommentsTab.tsx', () => ({ CommentsTab: () => <div>comments tab</div> }))
 vi.mock('./tabs/CommitsTab.tsx', () => ({ CommitsTab: () => <div>commits tab</div> }))
-vi.mock('./tabs/FilesChangedTab.tsx', () => ({ FilesChangedTab: () => <div>files tab</div> }))
 
 function inconsistency(id: string, title: string, extra: Partial<OpenInconsistency> = {}) {
     return {
@@ -178,5 +196,56 @@ describe('InconsistencyHubPage', () => {
         expect(screen.queryByText('Amalthea issue')).toBeNull()
         expect(screen.queryByText('Amalthea issue#a1b2')).toBeNull()
         expect(screen.getByText('Ascet issue')).toBeTruthy()
+    })
+
+    it("renders a resolved item's description and the correspondences of the selected element", async () => {
+        vi.mocked(listInconsistencies).mockResolvedValue([
+            inconsistency('d1', 'Name differs', {
+                message: 'The names differ.',
+                interaction: {
+                    eClass: 'MultipleChoiceSingleSelectionUserInteraction',
+                    choices: ['Keep', 'Rename'],
+                },
+                resolvedBy: 'bob',
+                resolutionChoice: 'Keep',
+                resolutionComment: 'Looks fine',
+            }),
+        ])
+        vi.mocked(getInconsistencyModelSnapshot).mockResolvedValue({
+            inconsistencyId: 'd1',
+            vsumId: 'vsum',
+            metamodelName: 'demo',
+            encodedResourceSet: JSON.stringify([
+                { uri: '/root.model', content: { _id: '/', eClass: 'http://demo#//Root' } },
+                { uri: '/system.model', content: { _id: '/', eClass: 'http://demo#//System' } },
+            ]),
+        })
+        vi.mocked(getInconsistencyContext).mockRejectedValue(new Error('No context'))
+
+        renderPage()
+        fireEvent.click(await screen.findByText('Name differs'))
+
+        expect(screen.getByText(/Resolved by: bob/).textContent).toBe(
+            [
+                'The names differ.',
+                '\nOptions:',
+                '1:  Keep',
+                '2:  Rename',
+                '',
+                '— Resolution —',
+                'Resolved by: bob',
+                'Choice: Keep',
+                'Comment: Looks fine',
+            ].join('\n'),
+        )
+
+        fireEvent.click(screen.getByRole('tab', { name: 'Visualization' }))
+        fireEvent.click(await screen.findByText('Root'))
+
+        expect(screen.getByText('Correspondences')).toBeTruthy()
+        expect(screen.getAllByText('Root')).toHaveLength(2)
+        fireEvent.click(screen.getByRole('button', { name: 'System' }))
+        expect(screen.getAllByText('System')).toHaveLength(2)
+        expect(screen.getByRole('button', { name: 'Root' })).toBeTruthy()
     })
 })
