@@ -80,6 +80,9 @@ jobs:
 
       # Uses only Node's built-in modules, so no npm ci.
       - name: Compare the copy with the backend file
+        env:
+          # Raises the GitHub API limit for the check whether the commit is on the backend develop.
+          GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/api-sync.mjs --check
 
   build:
