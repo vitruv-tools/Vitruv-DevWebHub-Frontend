@@ -2,11 +2,11 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react'
 import mermaid from 'mermaid'
 import { useTheme } from '@mui/material'
 import { isNil } from '@vitruv-tools/devwebhub-ui-common'
-import { type StructuredResource, getAllStructuredResources } from '@vitruv-tools/devwebhub-model'
+import { type StructuredResource, structuredToModelGraph } from '@vitruv-tools/devwebhub-model'
 import {
-    ResourcesStructuredToMermaidConverter,
+    ModelGraphToMermaidConverter,
     type MermaidHighlightOptions,
-} from './resources-structured-to-mermaid-converter.ts'
+} from './model-graph-to-mermaid-converter.ts'
 import {
     applyInconsistencyHighlightOverlays,
     findResourceIdFromPointer,
@@ -36,24 +36,18 @@ export function HubMermaidDiagram({
     highlightOptions,
     onSelectResource,
 }: Props) {
-    const { code, resourceIdToMermaidId } = useMemo(() => {
-        const converter = new ResourcesStructuredToMermaidConverter()
+    const { code, resourceIdToMermaidId, resourcesById } = useMemo(() => {
+        const graph = structuredToModelGraph(structuredResources)
+        const converter = new ModelGraphToMermaidConverter()
         return {
-            code: converter.convertAll(structuredResources),
+            code: converter.convert(
+                graph,
+                structuredResources.map((resource) => resource.id),
+            ),
             resourceIdToMermaidId: converter.getResourceIdToMermaidIdMap(),
+            resourcesById: new Map(graph.elements.map((element) => [element.id, element])),
         }
     }, [structuredResources])
-
-    const resourcesById = useMemo(
-        () =>
-            new Map(
-                getAllStructuredResources(structuredResources).map((resource) => [
-                    resource.id,
-                    resource,
-                ]),
-            ),
-        [structuredResources],
-    )
 
     const id = useId().replace(/:/g, '_')
     const viewportRef = useRef<HTMLDivElement | null>(null)

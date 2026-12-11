@@ -1,14 +1,16 @@
 // NOTE: AI-generated test (Claude Code), only lightly reviewed. It asserts current
 // behavior; if it conflicts with the requirements, trust the requirements.
-// Tests generating the Mermaid class diagram from structured resources:
+// Tests generating the Mermaid class diagram from the model graph of structured resources:
 // class definitions, attribute values, references and the resource-to-Mermaid id map.
 
 import { describe, expect, it } from 'vitest'
-import { ResourcesStructuredToMermaidConverter } from './resources-structured-to-mermaid-converter.ts'
+import { ModelGraphToMermaidConverter } from './model-graph-to-mermaid-converter.ts'
 import {
+    type ModelGraph,
     type Property,
     type StructuredResource,
     structuredResourceShortLabel,
+    structuredToModelGraph,
 } from '@vitruv-tools/devwebhub-model'
 type Info = StructuredResource['attributes'][0]['info']
 
@@ -41,7 +43,15 @@ function resource(
     }
 }
 
-describe('ResourcesStructuredToMermaidConverter', () => {
+/** Converts the graph of the given resources, starting from them, as the editor and the Hub do. */
+function convert(converter: ModelGraphToMermaidConverter, resources: StructuredResource[]): string {
+    return converter.convert(
+        structuredToModelGraph(resources),
+        resources.map((res) => res.id),
+    )
+}
+
+describe('ModelGraphToMermaidConverter', () => {
     it('renders classes, attribute values and references', () => {
         const customer = resource('cust-1', 'Entity', {
             attributes: [attribute('name', 'Customer'), attribute('tags', ['a', 'b'])],
@@ -54,8 +64,8 @@ describe('ResourcesStructuredToMermaidConverter', () => {
             contained: [reference('entities', [customer, order]), reference('empty', undefined)],
         })
 
-        const converter = new ResourcesStructuredToMermaidConverter()
-        const diagram = converter.convert(root)
+        const converter = new ModelGraphToMermaidConverter()
+        const diagram = convert(converter, [root])
 
         expect(diagram.startsWith('classDiagram\n')).toBe(true)
         expect(diagram).toContain('class nroot["Root"]')
@@ -75,10 +85,10 @@ describe('ResourcesStructuredToMermaidConverter', () => {
     })
 
     it('renders several top-level resources and resets between conversions', () => {
-        const converter = new ResourcesStructuredToMermaidConverter()
-        converter.convert(resource('first', 'A'))
+        const converter = new ModelGraphToMermaidConverter()
+        convert(converter, [resource('first', 'A')])
 
-        const diagram = converter.convertAll([resource('a', 'A'), resource('b', 'B')])
+        const diagram = convert(converter, [resource('a', 'A'), resource('b', 'B')])
 
         expect(diagram).toContain('class na["A"]')
         expect(diagram).toContain('class nb["B"]')
@@ -93,8 +103,8 @@ describe('ResourcesStructuredToMermaidConverter', () => {
             contained: [reference('entities', [saved, unsaved])],
         })
 
-        const converter = new ResourcesStructuredToMermaidConverter()
-        converter.convert(root)
+        const converter = new ModelGraphToMermaidConverter()
+        convert(converter, [root])
 
         // The suffix has no `-`, which the Hub's node matching treats as a separator.
         expect(converter.getResourceIdToMermaidIdMap()).toEqual({
@@ -105,11 +115,29 @@ describe('ResourcesStructuredToMermaidConverter', () => {
     })
 
     it('uses a random id when the resource id has no usable characters', () => {
-        const converter = new ResourcesStructuredToMermaidConverter()
-        converter.convert(resource('/#/', 'A'))
+        const converter = new ModelGraphToMermaidConverter()
+        convert(converter, [resource('/#/', 'A')])
 
         const mermaidId = converter.getResourceIdToMermaidIdMap()['/#/']
         expect(mermaidId).toMatch(/^.{12}$/)
+    })
+
+    it('starts from the elements without a parent by default', () => {
+        const graph: ModelGraph = {
+            elements: [
+                { id: 'child', eClass: 'B', label: '', parentId: 'top', attributes: [] },
+                { id: 'top', eClass: 'A', label: '', attributes: [] },
+            ],
+            references: [{ sourceId: 'top', targetId: 'child', name: 'parts', containment: true }],
+            correspondences: [],
+            truncated: false,
+        }
+
+        const diagram = new ModelGraphToMermaidConverter().convert(graph)
+
+        expect(diagram).toBe(
+            'classDiagram\nclass ntop["A"] {\n\n}\n\nclass nchild["B"] {\n\n}\n\nntop *-- nchild : parts',
+        )
     })
 
     it('truncates long names in the short label', () => {

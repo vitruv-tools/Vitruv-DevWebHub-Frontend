@@ -1,33 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { Property, StructuredResource } from '@vitruv-tools/devwebhub-model'
+import type { ModelElement } from '@vitruv-tools/devwebhub-model'
 import {
     applyInconsistencyHighlightOverlays,
     findResourceIdFromPointer,
     tagMermaidResourceNodes,
 } from './mermaid-highlight-overlays.ts'
 
-type Info = StructuredResource['attributes'][0]['info']
 type Box = { x: number; y: number; width: number; height: number }
 
 const RED = '#ff1744'
 const BLUE = '#2979ff'
 const TAG = 'data-hub-resource-id'
 
-function resource(id: string, name: string): StructuredResource {
-    const nameAttribute: Property<string> = {
-        value: name,
-        info: { name: 'name', type: { name: 'EString' } } as unknown as Info,
-    }
-    return {
-        id,
-        parentId: undefined,
-        type: { name: 'Entity' } as unknown as StructuredResource['type'],
-        attributes: [nameAttribute],
-        simpleReferences: [],
-        containmentReferences: [],
-        resourceSetInfo: undefined,
-        propertiesWithErrors: [],
-    }
+function resource(id: string, name: string): ModelElement {
+    return { id, eClass: 'Entity', label: name, attributes: [] }
 }
 
 const customer = resource('cust', 'Customer')

@@ -1,8 +1,5 @@
-import type { MermaidHighlightOptions } from './resources-structured-to-mermaid-converter.ts'
-import {
-    structuredResourceShortLabel,
-    type StructuredResource,
-} from '@vitruv-tools/devwebhub-model'
+import type { MermaidHighlightOptions } from './model-graph-to-mermaid-converter.ts'
+import { modelElementShortLabel, type ModelElement } from '@vitruv-tools/devwebhub-model'
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const RESOURCE_ATTR = 'data-hub-resource-id'
 const INCONSISTENCY_STROKE = '#ff1744'
@@ -64,7 +61,7 @@ const OUTER_SELECTION_STYLE: FrameStyle = {
 export function tagMermaidResourceNodes(
     svg: SVGSVGElement,
     resourceIdToMermaidId: Record<string, string>,
-    resourcesById: Map<string, StructuredResource>,
+    resourcesById: Map<string, ModelElement>,
 ): void {
     const mermaidEntries = Object.entries(resourceIdToMermaidId)
         .map(([resourceId, mermaidId]) => ({ resourceId, mermaidId }))
@@ -171,7 +168,7 @@ export function applyInconsistencyHighlightOverlays(
     svg: SVGSVGElement,
     highlightOptions: MermaidHighlightOptions | undefined,
     resourceIdToMermaidId: Record<string, string>,
-    resourcesById?: Map<string, StructuredResource>,
+    resourcesById?: Map<string, ModelElement>,
 ): void {
     clearHighlightLayer(svg)
 
@@ -351,7 +348,7 @@ function findTaggedNode(svg: SVGSVGElement, resourceId: string): SVGGElement | n
 
 function resolveResourceIdByLabel(
     group: SVGGElement,
-    resourcesById: Map<string, StructuredResource>,
+    resourcesById: Map<string, ModelElement>,
 ): string | null {
     const title = normalizeText(
         group.querySelector('.label-group, .nodeLabel, .classTitle, .label, .labelText')
@@ -359,7 +356,7 @@ function resolveResourceIdByLabel(
     )
     const candidates = title
         ? [...resourcesById.values()].filter((resource) => {
-              const label = normalizeText(structuredResourceShortLabel(resource, 40))
+              const label = normalizeText(modelElementShortLabel(resource, 40))
               return label !== '' && (title === label || title.startsWith(label))
           })
         : []
@@ -371,7 +368,7 @@ function resolveResourceIdByLabel(
     // Exact short-label match on full node text (no loose includes — avoids System matching a parent).
     const text = normalizeText(group.textContent ?? '')
     const exact = [...resourcesById.values()].filter((resource) => {
-        const label = normalizeText(structuredResourceShortLabel(resource, 40))
+        const label = normalizeText(modelElementShortLabel(resource, 40))
         return (
             label !== '' &&
             (text === label || text.startsWith(`${label} `) || text.startsWith(`${label}:`))
@@ -401,7 +398,7 @@ function ensureHighlightLayer(svg: SVGSVGElement): SVGGElement {
 function findMermaidNodeGroup(
     svg: SVGSVGElement,
     mermaidId: string | undefined,
-    resource: StructuredResource | undefined,
+    resource: ModelElement | undefined,
 ): SVGGElement | null {
     if (mermaidId) {
         const matches = collectCandidateGroups(svg).filter((group) =>
@@ -419,7 +416,7 @@ function findMermaidNodeGroup(
         return null
     }
 
-    const label = normalizeText(structuredResourceShortLabel(resource, 40))
+    const label = normalizeText(modelElementShortLabel(resource, 40))
     const matches = collectCandidateGroups(svg).filter((group) => nodeTitleMatches(group, label))
     return matches.length === 1 ? matches[0] : pickSmallestNode(matches)
 }

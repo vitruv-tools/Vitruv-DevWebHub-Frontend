@@ -1,16 +1,10 @@
 import {
-    type StructuredContainmentReference,
-    type StructuredResource,
-    type StructuredSimpleReference,
-    structuredResourceShortLabel,
+    type ModelElement,
+    type ModelGraph,
+    type ModelReference,
+    modelElementShortLabel,
 } from '@vitruv-tools/devwebhub-model'
-import {
-    isNil,
-    isNotNil,
-    randomString,
-    truncate,
-    normalizeAsArray,
-} from '@vitruv-tools/devwebhub-ui-common'
+import { isNil, randomString, truncate } from '@vitruv-tools/devwebhub-ui-common'
 export type MermaidHighlightOptions = {
     /** Inconsistency root — red highlight (single; also used when {@link rootResourceIds} is empty). */
     rootResourceId?: string | null
@@ -21,29 +15,43 @@ export type MermaidHighlightOptions = {
 }
 
 /**
- * Class responsible for converting a `StructuredResource` object to a Mermaid.js class diagram definition.
+ * Converts a model graph into a Mermaid.js class diagram definition. From each start element it
+ * defines every reachable class once, depth-first through the references of an element in their
+ * order, and adds each reference after its target.
  */
-export class ResourcesStructuredToMermaidConverter {
+export class ModelGraphToMermaidConverter {
     private readonly maxLength = 20
 
     private mermaidIds: { [actualId: string]: string } = {}
     private usedMermaidIds = new Set<string>()
+    private elementsById = new Map<string, ModelElement>()
+    private referencesBySource = new Map<string, ModelReference[]>()
 
     private typeDefinitions: string[] = []
     private referenceDefinitions: string[] = []
 
-    convert(structuredResource: StructuredResource): string {
-        return this.convertAll([structuredResource])
-    }
-
-    convertAll(structuredResources: StructuredResource[]): string {
+    /**
+     * @param startIds Elements to start from, in order; default: the elements without a parent, in
+     * graph order.
+     */
+    convert(graph: ModelGraph, startIds?: string[]): string {
         this.mermaidIds = {}
         this.usedMermaidIds = new Set()
         this.typeDefinitions = []
         this.referenceDefinitions = []
+        this.elementsById = new Map(graph.elements.map((element) => [element.id, element]))
+        this.referencesBySource = new Map()
+        for (const reference of graph.references) {
+            const outgoing = this.referencesBySource.get(reference.sourceId) ?? []
+            outgoing.push(reference)
+            this.referencesBySource.set(reference.sourceId, outgoing)
+        }
 
-        for (const resource of structuredResources) {
-            this.fillDefinitions(resource)
+        const starts =
+            startIds ??
+            graph.elements.filter((element) => isNil(element.parentId)).map(({ id }) => id)
+        for (const id of starts) {
+            this.fillDefinitions(id)
         }
 
         const typeString = this.typeDefinitions.join('\n\n')
@@ -56,34 +64,35 @@ export class ResourcesStructuredToMermaidConverter {
         return { ...this.mermaidIds }
     }
 
-    private fillDefinitions(res: StructuredResource) {
-        if (isNotNil(this.mermaidIds[res.id])) return
+    private fillDefinitions(id: string) {
+        const element = this.elementsById.get(id)
+        if (isNil(element) || !isNil(this.mermaidIds[id])) return
 
-        this.addTypeDefinition(res)
+        this.addTypeDefinition(element)
 
-        res.simpleReferences.forEach((sref) => {
-            this.addSimpleReferenceDefinition(res, sref)
-        })
+        for (const reference of this.referencesBySource.get(id) ?? []) {
+            this.fillDefinitions(reference.targetId)
 
-        res.containmentReferences.forEach((cref) => {
-            this.addContainmentReferenceDefinition(res, cref)
-        })
+            const arrow = reference.containment ? '*--' : '-->'
+            const refDefinition = `${this.getOrPutMermaidId(id)} ${arrow} ${this.getOrPutMermaidId(reference.targetId)} : ${reference.name}`
+            this.referenceDefinitions.push(refDefinition)
+        }
     }
 
-    private addTypeDefinition(res: StructuredResource) {
-        const attributesDefinition = res.attributes
+    private addTypeDefinition(element: ModelElement) {
+        const attributesDefinition = element.attributes
             .map((attr) => {
-                return `${attr.info.name} : ${attr.info.type.name} = ${this.getAttributeValueOutput(attr.value)}`
+                return `${attr.name} : ${attr.type} = ${this.getAttributeValueOutput(attr.value)}`
             })
             .join('\n')
 
-        const typeDefinition = `class ${this.getObjectHeader(res)} {\n${attributesDefinition}\n}`
+        const typeDefinition = `class ${this.getObjectHeader(element)} {\n${attributesDefinition}\n}`
 
         this.typeDefinitions.push(typeDefinition)
     }
 
-    private getObjectHeader(res: StructuredResource) {
-        return `${this.getOrPutMermaidId(res.id)}["${structuredResourceShortLabel(res, this.maxLength)}"]`
+    private getObjectHeader(element: ModelElement) {
+        return `${this.getOrPutMermaidId(element.id)}["${modelElementShortLabel(element, this.maxLength)}"]`
     }
 
     private getAttributeValueOutput(value: string | string[] | undefined): string {
@@ -95,31 +104,6 @@ export class ResourcesStructuredToMermaidConverter {
             ? `[${truncate(value.join(','), this.maxLength)}]`
             : truncate(value, this.maxLength)
         return `${output}`
-    }
-
-    private addSimpleReferenceDefinition(res: StructuredResource, sref: StructuredSimpleReference) {
-        if (isNil(sref.value)) return
-
-        normalizeAsArray(sref.value).forEach((dependencyRes) => {
-            this.fillDefinitions(dependencyRes)
-
-            const refDefinition = `${this.getOrPutMermaidId(res.id)} --> ${this.getOrPutMermaidId(dependencyRes.id)} : ${sref.info.name}`
-            this.referenceDefinitions.push(refDefinition)
-        })
-    }
-
-    private addContainmentReferenceDefinition(
-        res: StructuredResource,
-        cref: StructuredContainmentReference,
-    ) {
-        if (isNil(cref.value)) return
-
-        normalizeAsArray(cref.value).forEach((dependencyRes) => {
-            this.fillDefinitions(dependencyRes)
-
-            const refDefinition = `${this.getOrPutMermaidId(res.id)} *-- ${this.getOrPutMermaidId(dependencyRes.id)} : ${cref.info.name}`
-            this.referenceDefinitions.push(refDefinition)
-        })
     }
 
     private getOrPutMermaidId(actualId: string): string {

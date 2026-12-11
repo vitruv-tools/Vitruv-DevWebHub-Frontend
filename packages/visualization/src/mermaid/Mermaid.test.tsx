@@ -3,8 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import mermaid from 'mermaid'
 import svgPanZoom from 'svg-pan-zoom'
 import { createTheme, ThemeProvider } from '@mui/material'
-import type { Property, StructuredResource } from '@vitruv-tools/devwebhub-model'
-import { ResourcesStructuredToMermaidConverter } from './resources-structured-to-mermaid-converter.ts'
+import {
+    type Property,
+    type StructuredResource,
+    structuredToModelGraph,
+} from '@vitruv-tools/devwebhub-model'
+import { ModelGraphToMermaidConverter } from './model-graph-to-mermaid-converter.ts'
 import { Mermaid } from './Mermaid.tsx'
 
 vi.mock('mermaid', () => ({ default: { initialize: vi.fn(), render: vi.fn() } }))
@@ -56,7 +60,11 @@ describe('Mermaid', () => {
         )
         const source = vi.mocked(mermaid.render).mock.calls[0][1]
         expect(source).toContain('"Customer : Entity"')
-        expect(source).toBe(new ResourcesStructuredToMermaidConverter().convert(customer))
+        expect(source).toBe(
+            new ModelGraphToMermaidConverter().convert(structuredToModelGraph([customer]), [
+                'cust',
+            ]),
+        )
         expect(svgPanZoom).toHaveBeenCalledWith(
             container.querySelector('svg'),
             expect.objectContaining({ zoomEnabled: true, panEnabled: true }),

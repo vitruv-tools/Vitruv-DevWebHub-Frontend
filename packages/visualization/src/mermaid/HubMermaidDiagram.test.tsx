@@ -1,8 +1,12 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import mermaid from 'mermaid'
-import type { Property, StructuredResource } from '@vitruv-tools/devwebhub-model'
-import { ResourcesStructuredToMermaidConverter } from './resources-structured-to-mermaid-converter.ts'
+import {
+    type Property,
+    type StructuredResource,
+    structuredToModelGraph,
+} from '@vitruv-tools/devwebhub-model'
+import { ModelGraphToMermaidConverter } from './model-graph-to-mermaid-converter.ts'
 import { HubMermaidDiagram } from './HubMermaidDiagram.tsx'
 
 vi.mock('mermaid', () => ({ default: { initialize: vi.fn(), render: vi.fn() } }))
@@ -129,7 +133,7 @@ describe('HubMermaidDiagram', () => {
         expect(source).toContain('"Customer : Entity"')
         expect(source).toContain('"Order : Entity"')
         expect(source).toBe(
-            new ResourcesStructuredToMermaidConverter().convertAll([customer, order]),
+            new ModelGraphToMermaidConverter().convert(structuredToModelGraph([customer, order])),
         )
         expect(
             container.querySelector('#classId-ncust-0')?.getAttribute('data-hub-resource-id'),
