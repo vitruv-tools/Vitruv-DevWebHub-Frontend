@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import type { InconsistencyComment } from '../../../types/open-inconsistency.ts'
 import {
     addInconsistencyComment,
@@ -21,7 +21,7 @@ vi.mock('@vitruv-tools/devwebhub-shell', async () => ({
     listUsers: vi.fn(),
 }))
 
-const client = {} as VitruviusClient
+const client = {} as ApiClient
 
 function comment(id: string, body: string): InconsistencyComment {
     return { id, inconsistencyId: 'inc', author: 'Alice', body }

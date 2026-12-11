@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import type { ViewUpdateSummary } from '../../../types/open-inconsistency.ts'
 import { listInconsistencyViewUpdates } from '../../../api/inconsistency-api.ts'
 import { CommitsTab } from './CommitsTab.tsx'
@@ -9,7 +9,7 @@ vi.mock('../../../api/inconsistency-api.ts', () => ({
     listInconsistencyViewUpdates: vi.fn(),
 }))
 
-const client = {} as VitruviusClient
+const client = {} as ApiClient
 
 function update(id: string, viewTypeName: string): ViewUpdateSummary {
     return { id, viewTypeName, resourceSetLength: 42 }
