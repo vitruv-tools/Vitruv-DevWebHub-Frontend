@@ -10,14 +10,14 @@ import {
 import TextField from '@mui/material/TextField'
 import { useState } from 'react'
 import { Button, Divider, Typography } from '@mui/material'
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import { useVsumApi } from '../../hooks/useVsumApi.ts'
 import { useConfirmDialog } from '@vitruv-tools/devwebhub-shell'
 
 interface Props {
     open: boolean
     vsum: Vsum | undefined
-    client: VitruviusClient
+    client: ApiClient
     close: () => void
     afterSave: (vsumDto: VsumDto) => void
     afterDelete: () => void

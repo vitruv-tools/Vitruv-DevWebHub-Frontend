@@ -32,7 +32,7 @@ import {
     VITRUVIUS_SERVER_BASE_URL,
 } from '@vitruv-tools/devwebhub-shell'
 import { ResizableGrid } from './ResizableGrid.tsx'
-import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
+import { createEditorApiClient } from '../../../infra/editor-api-client.ts'
 import { OpenViewModal } from '../management/OpenViewModal.tsx'
 import useLocalStorageState from 'use-local-storage-state'
 import ShortTextIcon from '@mui/icons-material/ShortText'
@@ -71,7 +71,7 @@ export function ModelManagerPage({ onOpenHub }: Props) {
     const { user, signOut } = useAuth()
     const { openSettings } = useModelKnowledge()
     const clientRef = useRef(
-        new VitruviusClientImpl(VITRUVIUS_SERVER_BASE_URL, (message) => notify(message, 'error')),
+        createEditorApiClient(VITRUVIUS_SERVER_BASE_URL, (message) => notify(message, 'error')),
     )
     const client = clientRef.current
 
@@ -125,10 +125,11 @@ export function ModelManagerPage({ onOpenHub }: Props) {
         selectorId: string,
         selectedObjectIds: string[],
     ) {
-        const response = await client.request(
-            `/v1/metamodels/${vsumDto.metamodelName}/ecore-models`,
-        )
-        const apiEcoreModelPackages: ApiEcoreModelPackage[] = await response.json()
+        const { data } = await client.GET('/api/v1/metamodels/{name}/ecore-models', {
+            params: { path: { name: vsumDto.metamodelName } },
+        })
+        // The OpenAPI file declares a string; the server sends this array.
+        const apiEcoreModelPackages = data as unknown as ApiEcoreModelPackage[]
 
         const ecoreModels = apiEcoreModelPackages.map((it) =>
             new EcoreModelApiToStructuredConverter().convert(it),

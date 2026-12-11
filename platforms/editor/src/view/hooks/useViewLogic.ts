@@ -6,7 +6,7 @@ import {
     getAllStructuredResources,
     ResourcesStructuredToApiConverter,
 } from '@vitruv-tools/devwebhub-model'
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import type { EditViewAction } from '../../state/edit-view-actions.ts'
 import { isNil } from '@vitruv-tools/devwebhub-ui-common'
 import { manageViewReducer } from '../../state/manage-view-reducer.ts'
@@ -38,7 +38,7 @@ export type ViewLogic = {
  * Responsible for managing the logic and state of a view, including opening, updating, closing views,
  * and handling user-driven edit actions.
  *
- * @param {VitruviusClient} client - The client instance used to interact with the Vitruvius API.
+ * @param {ApiClient} client - The client instance used to interact with the Vitruvius API.
  * @return {ViewLogic} An object containing methods and state for managing the view:
  *   - `openView(vsum: Vsum, selectorId: string, selectedObjectIds: string[])`: Opens a new view with the specified parameters.
  *   - `updateView(): Promise<void>`: Updates the current view with any changes made and synchronizes with the server.
@@ -48,7 +48,7 @@ export type ViewLogic = {
  *   - `allStructuredResources`: All structured resources associated with the current view.
  *   - `hasChanges`: A boolean indicating whether there are unsaved changes in the view.
  */
-export function useViewLogic(client: VitruviusClient): ViewLogic {
+export function useViewLogic(client: ApiClient): ViewLogic {
     const viewApi = useViewApi(client)
     const asyncPropagation = useAsyncPropagation(client)
     const [{ view, success }, dispatch] = useReducer(manageViewReducer, {

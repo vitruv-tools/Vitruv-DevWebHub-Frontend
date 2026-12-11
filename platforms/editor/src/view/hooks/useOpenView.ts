@@ -1,6 +1,6 @@
 import type { SelectableObjectDto, SelectorDto, VsumDto } from '@vitruv-tools/devwebhub-model'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import { useVsumApi } from './useVsumApi.ts'
 import { useViewConfigCache } from './useViewConfigCache.ts'
 import { isNil, isNotNil, useOnChange } from '@vitruv-tools/devwebhub-ui-common'
@@ -23,12 +23,12 @@ export type OpenViewLogic = {
 /**
  * Handles logic for opening and configuring a view, including loading metamodels, vsums, view types, and managing cache.
  *
- * @param {VitruviusClient} client - The client instance used for API calls to fetch or create vsums, metamodels, and view types.
+ * @param {ApiClient} client - The client instance used for API calls to fetch or create vsums, metamodels, and view types.
  * @param {(vsum: VsumDto, selectorId: string, selectedObjectIds: string[]) => void} onSubmit - Callback executed when a view is opened successfully. Provides the selected vsum, selector ID, and selected object IDs.
  * @return {OpenViewLogic} Returns an object containing the application state and various utility methods for managing the view-opening process.
  */
 export function useOpenView(
-    client: VitruviusClient,
+    client: ApiClient,
     onSubmit: (vsum: VsumDto, selectorId: string, selectedObjectIds: string[]) => void,
     open: boolean,
 ): OpenViewLogic {

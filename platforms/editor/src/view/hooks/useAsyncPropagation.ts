@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import {
     type DeferredPropagation,
     isPropagationDeferredError,
@@ -17,7 +17,7 @@ const IDLE_STATE: PropagationUiState = { isActive: false, phase: 'idle' }
 /**
  * Runs async change propagation: start task → poll status → handle user interactions → return resource set.
  */
-export function useAsyncPropagation(client: VitruviusClient) {
+export function useAsyncPropagation(client: ApiClient) {
     const [uiState, setUiState] = useState<PropagationUiState>(IDLE_STATE)
     const interactionResolverRef = useRef<((responseJson: string) => void) | null>(null)
     const interactionRejecterRef = useRef<((error: Error) => void) | null>(null)
@@ -25,29 +25,26 @@ export function useAsyncPropagation(client: VitruviusClient) {
     const pendingInteractionRef = useRef<UserInteractionPayload | undefined>(undefined)
 
     async function startAsyncUpdate(viewId: string, resourceSet?: unknown): Promise<string> {
-        const response = await client.request(`/v1/views/${viewId}/apply-update/async`, {
-            method: 'POST',
-            ...(resourceSet !== undefined
-                ? {
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify(resourceSet),
-                  }
-                : {}),
+        const { data } = await client.POST('/api/v1/views/{viewId}/apply-update/async', {
+            params: { path: { viewId } },
+            body: resourceSet as any,
         })
-        const body: { taskId: string } = await response.json()
-        return body.taskId
+        return data!.taskId!
     }
 
     async function getTaskStatus(taskId: string): Promise<PropagationTaskStatus> {
-        const response = await client.request(`/v1/tasks/${taskId}`)
-        return response.json()
+        const { data } = await client.GET('/api/v1/tasks/{taskId}', {
+            params: { path: { taskId } },
+        })
+        return data as PropagationTaskStatus
     }
 
     async function submitTaskInteraction(taskId: string, interactionJson: string): Promise<void> {
-        await client.request(`/v1/tasks/${taskId}/interaction`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+        await client.POST('/api/v1/tasks/{taskId}/interaction', {
+            params: { path: { taskId } },
             body: interactionJson,
+            // Already JSON: sent as it is, not encoded again as a JSON string.
+            bodySerializer: (body) => body,
         })
     }
 
@@ -91,15 +88,14 @@ export function useAsyncPropagation(client: VitruviusClient) {
             return null
         }
 
-        const response = await client.request(`/v1/tasks/${active.taskId}/inconsistent`, {
-            method: 'POST',
+        const { data: body } = await client.POST('/api/v1/tasks/{taskId}/inconsistent', {
+            params: { path: { taskId: active.taskId } },
         })
-        const body = (await response.json()) as { id?: string }
 
         const snapshot: DeferredPropagation = {
             taskId: active.taskId,
             viewId: active.viewId,
-            inconsistencyId: body.id,
+            inconsistencyId: body!.id,
             interaction: pendingInteractionRef.current,
         }
 

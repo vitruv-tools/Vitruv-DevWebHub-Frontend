@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
+import { createEditorApiClient } from '../../../infra/editor-api-client.ts'
 import { recordRequests } from '../../../../../../src/test-helper/request-recorder.ts'
 import { OpenViewModal } from './OpenViewModal.tsx'
 
@@ -22,7 +22,7 @@ function mockClient() {
         const path = decodeURIComponent(url.slice(BASE.length))
         return new Response(JSON.stringify(responses[`${method} ${path}`]), { status: 200 })
     })
-    return { client: new VitruviusClientImpl(BASE, vi.fn()), requests }
+    return { client: createEditorApiClient(BASE, vi.fn()), requests }
 }
 
 // The first render of an MUI dialog can exceed 5 s in a parallel run.
