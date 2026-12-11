@@ -30,6 +30,8 @@
         "@mui/icons-material": "^9.6.0",
         "@mui/material": "^9.5.0",
         "@vitruv-tools/devwebhub-api-client": "*",
+        "@vitruv-tools/devwebhub-editor": "*",
+        "@vitruv-tools/devwebhub-hub": "*",
         "@vitruv-tools/devwebhub-interactions": "*",
         "@vitruv-tools/devwebhub-model": "*",
         "@vitruv-tools/devwebhub-shell": "*",
