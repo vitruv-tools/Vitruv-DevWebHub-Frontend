@@ -2,8 +2,8 @@ import React, { useEffect, useId, useMemo, useRef } from 'react'
 import mermaid from 'mermaid'
 import svgPanZoom from 'svg-pan-zoom'
 import { isNil } from '@vitruv-tools/devwebhub-ui-common'
-import type { StructuredResource } from '@vitruv-tools/devwebhub-model'
-import { ResourcesStructuredToMermaidConverter } from './resources-structured-to-mermaid-converter.ts'
+import { type StructuredResource, structuredToModelGraph } from '@vitruv-tools/devwebhub-model'
+import { ModelGraphToMermaidConverter } from './model-graph-to-mermaid-converter.ts'
 import { useTheme } from '@mui/material'
 
 type MermaidDiagramProps = {
@@ -23,7 +23,11 @@ type ViewState = {
  */
 export function Mermaid({ structuredResource }: MermaidDiagramProps) {
     const code = useMemo(
-        () => new ResourcesStructuredToMermaidConverter().convert(structuredResource),
+        () =>
+            new ModelGraphToMermaidConverter().convert(
+                structuredToModelGraph([structuredResource]),
+                [structuredResource.id],
+            ),
         [structuredResource],
     )
 
