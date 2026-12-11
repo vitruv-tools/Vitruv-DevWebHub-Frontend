@@ -10,14 +10,9 @@ import { cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import mermaid from 'mermaid'
 import svgPanZoom from 'svg-pan-zoom'
-import {
-    type StructuredResource,
-    getAllStructuredResources,
-    structuredResourceShortLabel,
-} from '@vitruv-tools/devwebhub-model'
+import { type StructuredResource, getAllStructuredResources } from '@vitruv-tools/devwebhub-model'
 import { testHelperStructuredResources } from '../../../../src/test-helper/test-model/vsum/structured-resources.ts'
 import type { MermaidHighlightOptions } from './resources-structured-to-mermaid-converter.ts'
-import { ResourcesStructuredToMermaidConverter } from './resources-structured-to-mermaid-converter.ts'
 import { HubMermaidDiagram } from './HubMermaidDiagram.tsx'
 import { Mermaid } from './Mermaid.tsx'
 
@@ -57,13 +52,21 @@ const HUB_SCENARIOS: Record<string, MermaidHighlightOptions | undefined> = {
 
 type Box = { x: number; y: number; width: number; height: number }
 
-/** Mermaid's class diagram wraps each class in a group `classId-<Mermaid id>-<index>`. */
-function mermaidSvg(): { svg: string; boxes: Map<string, Box> } {
-    const converter = new ResourcesStructuredToMermaidConverter()
-    converter.convertAll([root])
-    const boxes = new Map<string, Box>()
-    const groups = Object.entries(converter.getResourceIdToMermaidIdMap()).map(
-        ([resourceId, mermaidId], index) => {
+/** Boxes of the nodes of the last mocked rendering, by group id. */
+const boxes = new Map<string, Box>()
+
+function escapeXml(text: string): string {
+    return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
+}
+
+/**
+ * Stands in for Mermaid: one group `classId-<Mermaid id>-<index>` per class of the source, as the
+ * class diagram renders it, so the SVG depends only on the source and not on how it was made.
+ */
+function mermaidSvg(source: string): string {
+    boxes.clear()
+    const groups = [...source.matchAll(/^class (\w+)\["(.*)"\] \{$/gm)].map(
+        ([, mermaidId, label], index) => {
             const groupId = `classId-${mermaidId}-${index}`
             // Disjoint boxes, so each ring encloses exactly one node.
             boxes.set(groupId, {
@@ -72,14 +75,11 @@ function mermaidSvg(): { svg: string; boxes: Map<string, Box> } {
                 width: 150,
                 height: 60,
             })
-            const label = structuredResourceShortLabel(resourceById(resourceId), 20)
-            return `<g class="node" id="${groupId}"><text class="nodeLabel">${label}</text></g>`
+            return `<g class="node" id="${groupId}"><text class="nodeLabel">${escapeXml(label)}</text></g>`
         },
     )
-    return { svg: `<svg viewBox="0 0 1600 1000">${groups.join('')}</svg>`, boxes }
+    return `<svg viewBox="0 0 1600 1000">${groups.join('')}</svg>`
 }
-
-const { svg: hubSvg, boxes } = mermaidSvg()
 
 /** The node whose box contains the point; the boxes are disjoint. */
 function nodeAt(x: number, y: number): [string, Box] | undefined {
@@ -115,11 +115,10 @@ async function renderHub(highlightOptions: MermaidHighlightOptions | undefined) 
     const view = render(
         <HubMermaidDiagram structuredResources={[root]} highlightOptions={highlightOptions} />,
     )
-    // Tagging and rings are painted together, two animation frames after rendering.
+    // Two animation frames after rendering, one synchronous paint tags all nodes and draws the
+    // rings, so the first tag means the paint is done; untagged nodes show up in the golden file.
     await waitFor(() =>
-        expect(view.container.querySelectorAll('g.node[data-hub-resource-id]')).toHaveLength(
-            boxes.size,
-        ),
+        expect(view.container.querySelector('g.node[data-hub-resource-id]')).not.toBeNull(),
     )
     return view.container
 }
@@ -196,10 +195,10 @@ describe('Mermaid golden files', () => {
                     disconnect() {}
                 },
             )
-            vi.mocked(mermaid.render).mockResolvedValue({
-                svg: hubSvg,
+            vi.mocked(mermaid.render).mockImplementation(async (_id, source) => ({
+                svg: mermaidSvg(source),
                 diagramType: 'classDiagram',
-            })
+            }))
         })
 
         it('source of the model snapshot, unchanged by highlights', async () => {
