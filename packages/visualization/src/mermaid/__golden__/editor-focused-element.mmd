@@ -1,0 +1,46 @@
+classDiagram
+class n0testSimpleReferences1["TestSimpleReferences"] {
+
+}
+
+class n0testContainmentReferenc["Hello 1 : SomeHelper01"] {
+name : EString = Hello 1
+value : EInt = 1
+}
+
+class n0someHelpers1someHelpers["SomeHelper02"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx2["SomeHelper03"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx3["SomeHelper03"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx4["SomeHelper04"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx5["SomeHelper04"] {
+name : EString = null
+value : EInt = null
+}
+
+n0testSimpleReferences1 --> n0testContainmentReferenc : testSimpleReference0To1
+
+n0testSimpleReferences1 --> n0someHelpers1someHelpers : testSimpleReference1To1
+
+n0testSimpleReferences1 --> n0someHelpers1someHelpersx2 : testSimpleReference0To3
+
+n0testSimpleReferences1 --> n0someHelpers1someHelpersx3 : testSimpleReference0To3
+
+n0testSimpleReferences1 --> n0someHelpers1someHelpersx4 : testSimpleReference1To3
+
+n0testSimpleReferences1 --> n0someHelpers1someHelpersx5 : testSimpleReference1To3

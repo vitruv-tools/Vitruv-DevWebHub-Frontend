@@ -1,0 +1,279 @@
+classDiagram
+class n0["TestAll"] {
+
+}
+
+class n0testAttributes0["TestAttributes"] {
+testString0To1 : EString = null
+testString1To1 : EString = null
+testString0To3 : EString = null
+testString2To4 : EString = null
+testNotChangeable : EInt = null
+testDerived : EInt = null
+testUnsettable : EInt = null
+}
+
+class n0testAttributes1["TestAttributes"] {
+testString0To1 : EString = Hello
+testString1To1 : EString = Hello
+testString0To3 : EString = [Hello 1,Hello 2]
+testString2To4 : EString = [Hello 1,Hello 2]
+testNotChangeable : EInt = null
+testDerived : EInt = null
+testUnsettable : EInt = null
+}
+
+class n0testSimpleReferences0["TestSimpleReferences"] {
+
+}
+
+class n0testSimpleReferences1["TestSimpleReferences"] {
+
+}
+
+class n0testContainmentReferenc["Hello 1 : SomeHelper01"] {
+name : EString = Hello 1
+value : EInt = 1
+}
+
+class n0someHelpers1someHelpers["SomeHelper02"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx2["SomeHelper03"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx3["SomeHelper03"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx4["SomeHelper04"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx5["SomeHelper04"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0testContainmentReferencx2["TestContainmentReferences"] {
+
+}
+
+class n0testContainmentReferencx3["TestContainmentReferences"] {
+
+}
+
+class n0testContainmentReferencx4["Hello 2 : SomeHelper01"] {
+name : EString = Hello 2
+value : EInt = 2
+}
+
+class n0testContainmentReferencx5["Hello 3 : SomeHelper01"] {
+name : EString = Hello 3
+value : EInt = 3
+}
+
+class n0testDataTypes0["TestDataTypes"] {
+testBoolean0To1 : EBoolean = null
+testChar0To1 : EChar = null
+testByte0To1 : EByte = null
+testShort0To1 : EShort = null
+testInt0To1 : EInt = null
+testLong0To1 : ELong = null
+testBigInteger0To1 : EBigInteger = null
+testFloat0To1 : EFloat = null
+testDouble0To1 : EDouble = null
+testBigDecimal0To1 : EBigDecimal = null
+testBoolean0ToInfinity : EBoolean = null
+testInt0ToInfinity : EInt = null
+testDouble0ToInfinity : EDouble = null
+}
+
+class n0testDataTypes1["TestDataTypes"] {
+testBoolean0To1 : EBoolean = true
+testChar0To1 : EChar = a
+testByte0To1 : EByte = 123
+testShort0To1 : EShort = 12312
+testInt0To1 : EInt = 1231231231
+testLong0To1 : ELong = 1231231231231231200
+testBigInteger0To1 : EBigInteger = 1.2312312312312312e+…
+testFloat0To1 : EFloat = 123.123
+testDouble0To1 : EDouble = 123123.123123
+testBigDecimal0To1 : EBigDecimal = 123123123.12312312
+testBoolean0ToInfinity : EBoolean = null
+testInt0ToInfinity : EInt = [123,123123,123123123]
+testDouble0ToInfinity : EDouble = [123.123,123]
+}
+
+class n0testInheritance0["TestInheritance"] {
+
+}
+
+class n0testInheritance1["TestInheritance"] {
+
+}
+
+class n0testInheritance1someCla["SomeClass01Level1"] {
+name : EString = null
+}
+
+class n0testInheritance1someClax2["SomeClass01Level1"] {
+name : EString = null
+}
+
+class n0testInheritance1someClax3["SomeClass01Level1"] {
+name : EString = null
+}
+
+class n0testInheritance1someClax4["SomeClass01Level1"] {
+name : EString = null
+}
+
+class n0testInheritance1someClax5["SomeClass01Level1"] {
+name : EString = null
+}
+
+class n0testInheritance1someClax6["SomeClass01Level1"] {
+name : EString = null
+}
+
+class n0testInheritance1someClax7["SomeClass01Level3"] {
+name : EString = null
+value : EDouble = null
+}
+
+class n0testInheritance1someClax8["SomeClass01Level3"] {
+name : EString = null
+value : EDouble = null
+}
+
+class n0someHelpers0["SomeHelpers"] {
+
+}
+
+class n0someHelpers1["SomeHelpers"] {
+
+}
+
+class n0someHelpers1someHelpersx6["SomeHelper01"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx7["SomeHelper01"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx8["SomeHelper02"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx9["SomeHelper05"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx10["SomeHelper05"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx11["SomeHelper06"] {
+name : EString = null
+value : EInt = null
+}
+
+class n0someHelpers1someHelpersx12["SomeHelper06"] {
+name : EString = null
+value : EInt = null
+}
+
+n0 *-- n0testAttributes0 : testAttributes
+
+n0 *-- n0testAttributes1 : testAttributes
+
+n0 *-- n0testSimpleReferences0 : testSimpleReferences
+
+n0testSimpleReferences1 --> n0testContainmentReferenc : testSimpleReference0To1
+
+n0testSimpleReferences1 --> n0someHelpers1someHelpers : testSimpleReference1To1
+
+n0testSimpleReferences1 --> n0someHelpers1someHelpersx2 : testSimpleReference0To3
+
+n0testSimpleReferences1 --> n0someHelpers1someHelpersx3 : testSimpleReference0To3
+
+n0testSimpleReferences1 --> n0someHelpers1someHelpersx4 : testSimpleReference1To3
+
+n0testSimpleReferences1 --> n0someHelpers1someHelpersx5 : testSimpleReference1To3
+
+n0 *-- n0testSimpleReferences1 : testSimpleReferences
+
+n0 *-- n0testContainmentReferencx2 : testContainmentReferences
+
+n0testContainmentReferencx3 *-- n0testContainmentReferenc : testContainmentReference0To1
+
+n0testContainmentReferencx3 *-- n0testContainmentReferencx4 : testContainmentReference0To3
+
+n0testContainmentReferencx3 *-- n0testContainmentReferencx5 : testContainmentReference0To3
+
+n0 *-- n0testContainmentReferencx3 : testContainmentReferences
+
+n0 *-- n0testDataTypes0 : testDataTypes
+
+n0 *-- n0testDataTypes1 : testDataTypes
+
+n0 *-- n0testInheritance0 : testInheritance
+
+n0testInheritance1 *-- n0testInheritance1someCla : someClass01Level1s
+
+n0testInheritance1 *-- n0testInheritance1someClax2 : someClass01Level1s
+
+n0testInheritance1 *-- n0testInheritance1someClax3 : someClass01Level1s
+
+n0testInheritance1 *-- n0testInheritance1someClax4 : someClass01Level1s
+
+n0testInheritance1 *-- n0testInheritance1someClax5 : someClass01Level1s
+
+n0testInheritance1 *-- n0testInheritance1someClax6 : someClass01Level1s
+
+n0testInheritance1 *-- n0testInheritance1someClax7 : someClass01Level3s
+
+n0testInheritance1 *-- n0testInheritance1someClax8 : someClass01Level3s
+
+n0 *-- n0testInheritance1 : testInheritance
+
+n0 *-- n0someHelpers0 : someHelpers
+
+n0someHelpers1 *-- n0someHelpers1someHelpersx6 : someHelpers01
+
+n0someHelpers1 *-- n0someHelpers1someHelpersx7 : someHelpers01
+
+n0someHelpers1 *-- n0someHelpers1someHelpersx8 : someHelpers02
+
+n0someHelpers1 *-- n0someHelpers1someHelpers : someHelpers02
+
+n0someHelpers1 *-- n0someHelpers1someHelpersx2 : someHelpers03
+
+n0someHelpers1 *-- n0someHelpers1someHelpersx3 : someHelpers03
+
+n0someHelpers1 *-- n0someHelpers1someHelpersx4 : someHelpers04
+
+n0someHelpers1 *-- n0someHelpers1someHelpersx5 : someHelpers04
+
+n0someHelpers1 *-- n0someHelpers1someHelpersx9 : someHelpers05
+
+n0someHelpers1 *-- n0someHelpers1someHelpersx10 : someHelpers05
+
+n0someHelpers1 *-- n0someHelpers1someHelpersx11 : someHelpers06
+
+n0someHelpers1 *-- n0someHelpers1someHelpersx12 : someHelpers06
+
+n0 *-- n0someHelpers1 : someHelpers
