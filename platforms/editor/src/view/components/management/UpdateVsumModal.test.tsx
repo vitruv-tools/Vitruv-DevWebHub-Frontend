@@ -1,9 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
 import type { Vsum } from '@vitruv-tools/devwebhub-model'
 import { ConfirmDialogProvider } from '@vitruv-tools/devwebhub-shell'
+import { recordRequests } from '../../../../../../src/test-helper/request-recorder.ts'
 import { UpdateVsumModal } from './UpdateVsumModal.tsx'
+
+const BASE = 'http://server.test/api'
 
 const vsum: Vsum = {
     id: 'vsum-1',
@@ -14,9 +17,9 @@ const vsum: Vsum = {
 }
 
 function renderModal() {
-    const request = vi.fn(async (_path: string, init?: RequestInit) =>
-        init?.method === 'PUT'
-            ? new Response(JSON.stringify({ ...vsum, ...JSON.parse(String(init.body)) }))
+    const requests = recordRequests(async (request) =>
+        request.method === 'PUT'
+            ? new Response(JSON.stringify({ ...vsum, ...(await request.json()) }))
             : new Response(null, { status: 204 }),
     )
     const callbacks = { close: vi.fn(), afterSave: vi.fn(), afterDelete: vi.fn() }
@@ -25,43 +28,50 @@ function renderModal() {
             <UpdateVsumModal
                 open
                 vsum={vsum}
-                client={{ request } as VitruviusClient}
+                client={new VitruviusClientImpl(BASE, vi.fn())}
                 {...callbacks}
             />
         </ConfirmDialogProvider>,
     )
-    return { request, ...callbacks }
+    return { requests, ...callbacks }
 }
 
 // The first render of an MUI dialog can exceed 5 s in a parallel run.
 describe('UpdateVsumModal', { timeout: 20_000 }, () => {
+    afterEach(() => vi.unstubAllGlobals())
+
     it('saves the trimmed name and the description', async () => {
-        const { request, afterSave, close } = renderModal()
+        const { requests, afterSave, close } = renderModal()
 
         fireEvent.change(screen.getByLabelText('Name'), { target: { value: ' Renamed ' } })
         fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'new' } })
         fireEvent.click(screen.getByRole('button', { name: 'Update' }))
 
         await waitFor(() => expect(close).toHaveBeenCalled())
-        expect(request).toHaveBeenCalledWith('/v1/vsums/vsum-1', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: 'Renamed', description: 'new' }),
-        })
+        expect(requests).toEqual([
+            {
+                method: 'PUT',
+                url: `${BASE}/v1/vsums/vsum-1`,
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ name: 'Renamed', description: 'new' }),
+            },
+        ])
         expect(afterSave).toHaveBeenCalledWith(
             expect.objectContaining({ name: 'Renamed', description: 'new' }),
         )
     })
 
     it('deletes the VSUM after confirmation', async () => {
-        const { request, afterDelete, close } = renderModal()
+        const { requests, afterDelete, close } = renderModal()
 
         fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
         const dialog = await screen.findByRole('dialog', { name: 'Delete VSUM' })
         fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }))
 
         await waitFor(() => expect(close).toHaveBeenCalled())
-        expect(request).toHaveBeenCalledWith('/v1/vsums/vsum-1', { method: 'DELETE' })
+        expect(requests).toEqual([
+            { method: 'DELETE', url: `${BASE}/v1/vsums/vsum-1`, headers: {}, body: undefined },
+        ])
         expect(afterDelete).toHaveBeenCalled()
     })
 })

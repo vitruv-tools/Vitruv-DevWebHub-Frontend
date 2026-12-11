@@ -5,12 +5,14 @@ import { testHelperApiEcoreModel } from '../../../../../../src/test-helper/test-
 import { testHelperApiResources } from '../../../../../../src/test-helper/test-model/vsum/api-resources.ts'
 import { ModelManagerPage } from './ModelManagerPage.tsx'
 
+const notify = vi.hoisted(() => vi.fn())
+
 vi.mock('@vitruv-tools/devwebhub-shell', async () => ({
     ...(await vi.importActual<typeof import('@vitruv-tools/devwebhub-shell')>(
         '@vitruv-tools/devwebhub-shell',
     )),
     ALLOW_MULTIPLE_SELECTED_OBJECTS: true,
-    useNotify: () => vi.fn(),
+    useNotify: () => notify,
     useAuth: () => ({ user: { username: 'ada', name: 'Ada' }, signOut: vi.fn() }),
     useModelKnowledge: () => ({ openSettings: vi.fn() }),
     useConfirmDialog: () => ({ openConfirmDialog: vi.fn() }),
@@ -42,9 +44,10 @@ const SERVER: Record<string, unknown> = {
     },
 }
 
-function serve() {
+function serve(failures: Record<string, Response> = {}) {
     return recordRequests((request) => {
         const key = `${request.method} ${request.url.slice(VITRUVIUS_SERVER_BASE_URL.length)}`
+        if (key in failures) return failures[key].clone()
         if (!(key in SERVER)) throw new Error(`unexpected request ${key}`)
         return json(SERVER[key])
     })
@@ -70,6 +73,7 @@ async function openView(elementClass: string) {
 describe('ModelManagerPage', { timeout: 20_000 }, () => {
     beforeEach(() => {
         localStorage.clear()
+        notify.mockClear()
         Element.prototype.scrollTo = () => {} // not in jsdom; OpenViewModal scrolls its columns
         vi.stubGlobal(
             'ResizeObserver',
@@ -81,6 +85,7 @@ describe('ModelManagerPage', { timeout: 20_000 }, () => {
     })
     afterEach(() => {
         vi.unstubAllGlobals()
+        vi.restoreAllMocks()
         delete (Element.prototype as Partial<Element>).scrollTo
     })
 
@@ -116,6 +121,13 @@ describe('ModelManagerPage', { timeout: 20_000 }, () => {
             'POST /v1/views/view-1/apply-update/async',
             'GET /v1/tasks/task-1',
         ])
+        // T090: handleOpenView loads the Ecore models of the VSUM's metamodel.
+        expect(requests[4]).toEqual({
+            method: 'GET',
+            url: `${VITRUVIUS_SERVER_BASE_URL}/v1/metamodels/Tests/ecore-models`,
+            headers: {},
+            body: undefined,
+        })
         expect(JSON.parse(requests[5].body!)).toEqual({
             vsumId: 'vsum-1',
             selectorId: 'selector-1',
@@ -136,5 +148,14 @@ describe('ModelManagerPage', { timeout: 20_000 }, () => {
 
         expect(reference()).toHaveProperty('value', 'Hello 2 : SomeHelper01')
         expect(screen.getByRole('button', { name: 'Update' })).toHaveProperty('disabled', false)
+    })
+
+    it('shows the response text of a failed request as an error', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        serve({ 'GET /v1/metamodels': new Response('Server busy', { status: 503 }) })
+
+        render(<ModelManagerPage />)
+
+        await waitFor(() => expect(notify).toHaveBeenCalledWith('Server busy', 'error'))
     })
 })
