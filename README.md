@@ -16,6 +16,18 @@ npm run dev -- --host 0.0.0.0 --port 5173
 
 UI: http://localhost:5173
 
+## Addresses
+
+| Address           | Shows                              |
+| ----------------- | ---------------------------------- |
+| `/`               | redirects to `/editor`             |
+| `/editor`         | model editor                       |
+| `/hub`            | Inconsistency Hub                  |
+| `/hub/items/<id>` | Hub with that item selected        |
+| anything else     | not-found page with platform links |
+
+All but the not-found page need sign-in; afterwards the requested address opens. The app uses browser history, so the server must answer `/editor`, `/hub` and every address below them with `index.html`. The Vite dev server and `npm run preview` do; a production server or reverse proxy needs a fallback such as nginx's `try_files $uri /index.html;`.
+
 ## Tests
 
 ```bash

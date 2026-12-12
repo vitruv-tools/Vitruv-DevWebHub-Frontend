@@ -65,8 +65,8 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
     })
 
     await test.step('comment on the parked item in the Hub, visualize and resolve it', async () => {
-        // The VSUM dialog marks the page behind it aria-hidden; the header stays clickable above it.
-        await page.getByRole('button', { name: 'Inconsistency Hub', includeHidden: true }).click()
+        // The view dialog marks the page behind it aria-hidden; the shell's top bar stays clickable.
+        await page.getByRole('link', { name: 'Inconsistency Hub', includeHidden: true }).click()
         await page.getByText(QUESTION).first().click()
 
         await page.getByRole('tab', { name: 'Comments' }).click()
@@ -90,13 +90,29 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
         await expect(page.getByText(/Resolved by: .+\sChoice: Device/)).toBeVisible()
     })
 
+    await test.step('quickstart row 5.1: the item address in a new tab, an unknown address', async () => {
+        await expect(page).toHaveURL(/\/hub\/items\/[^/]+$/)
+        const tab = await page.context().newPage()
+        tab.on('pageerror', (error) => pageErrors.push(error.message))
+        await tab.goto(page.url())
+        await expect(tab.getByRole('heading', { level: 1, name: QUESTION })).toBeVisible()
+        await tab.goto('/unknown')
+        await expect(tab.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+        await tab.close()
+    })
+
     await test.step('the editor shows both answers in the System model', async () => {
-        await page.getByRole('button', { name: 'Editor' }).click()
+        await page.getByRole('link', { name: 'Editor' }).click()
         await openView(page, SYSTEM)
         await treeItem(page, 'System').click()
         await page.keyboard.press('ArrowRight')
         await expect(treeItem(page, 'Server')).toBeVisible()
         await expect(treeItem(page, 'Device')).toBeVisible()
+
+        // Quickstart row 5.1: a reload on /editor reopens the remembered view.
+        await page.reload()
+        await expect(page).toHaveURL(/\/editor$/)
+        await expect(treeItem(page, 'System')).toBeVisible()
     })
 
     await test.step('open Model knowledge and sign out', async () => {
@@ -107,6 +123,14 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
         await dismissNotifications(page)
         await page.getByRole('button', { name: 'Sign out' }).click()
         await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+
+        // Quickstart row 5.1: signed out, /hub asks for sign-in and then opens the Hub.
+        await page.goto('/hub')
+        await page.getByLabel('Username or email').fill('demo')
+        await page.getByLabel('Password').fill('demo')
+        await page.getByRole('button', { name: 'Sign in' }).click()
+        await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible()
+        await expect(page).toHaveURL(/\/hub$/)
         expect(pageErrors).toEqual([])
         expect(bridgeRequests).toEqual([])
     })
