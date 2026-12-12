@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useNavigate, useParams } from 'react-router'
 import {
     useOnChange,
     useAsyncData,
@@ -38,6 +39,7 @@ import {
     type UserInteractionPayload,
 } from '@vitruv-tools/devwebhub-interactions'
 import {
+    getOpenInconsistency,
     getTaskStatus,
     interactionKey,
     listInconsistencies,
@@ -61,6 +63,19 @@ import { FilesChangedTab } from './tabs/FilesChangedTab.tsx'
 import { ResolutionCommentDialog } from './ResolutionCommentDialog.tsx'
 
 const NO_ITEMS: OpenInconsistency[] = []
+
+const HUB_ADDRESS = '/hub'
+
+/** An item address (joint 004 FR-019), shown while the item is selected. */
+function itemAddress(id: string): string {
+    return `${HUB_ADDRESS}/items/${encodeURIComponent(id)}`
+}
+
+/**
+ * The item the address asks for, until it is selected or reported unknown: first looked for in
+ * the list, then on the server (`lookup`), then in the list of its state (`reload`).
+ */
+type AddressedItem = { id: string; phase: 'list' | 'lookup' | 'reload' }
 
 type DetailTab = 'comments' | 'commits' | 'files'
 
@@ -195,6 +210,92 @@ export function InconsistencyHubPage() {
             setTaskAlive(false)
         }
     }
+
+    // The address selects an item (joint 004 FR-019); the selection writes its address.
+    const { id: addressedId } = useParams()
+    const navigate = useNavigate()
+    const [addressed, setAddressed] = useState<AddressedItem | null>(
+        addressedId ? { id: addressedId, phase: 'list' } : null,
+    )
+
+    useOnChange([addressedId], () => {
+        setAddressed(addressedId ? { id: addressedId, phase: 'list' } : null)
+        if (!addressedId) {
+            setSelected(null)
+            setAnswerOpen(false)
+            setCommentDialogOpen(false)
+            setPendingAnswer(null)
+        }
+    })
+
+    const reportUnknownItem = useEffectEvent((id: string) => {
+        setAddressed(null)
+        notify(`Inconsistency ${id} was not found.`, 'error')
+        navigate(HUB_ADDRESS, { replace: true })
+    })
+
+    const followAddress = useEffectEvent(() => {
+        if (!addressed || addressed.phase === 'lookup') {
+            return
+        }
+        if (addressed.id === selected?.id) {
+            setAddressed(null)
+            return
+        }
+        if (loading) {
+            return
+        }
+        const item = items.find((candidate) => candidate.id === addressed.id)
+        if (item) {
+            setAddressed(null)
+            void selectInconsistency(item)
+        } else if (addressed.phase === 'list') {
+            setAddressed({ id: addressed.id, phase: 'lookup' })
+        } else {
+            reportUnknownItem(addressed.id)
+        }
+    })
+    useEffect(() => {
+        // The addressed item can be selected only once the list holding it has loaded, and
+        // selecting starts the task-status request, so this cannot happen during render.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        followAddress()
+    }, [addressed, loading, items])
+
+    // An item the list does not show: load the list of its state (filter or reload).
+    const showListOf = useEffectEvent((item: OpenInconsistency) => {
+        setAddressed({ id: item.id, phase: 'reload' })
+        if (filter === 'ALL' || filter === item.state) {
+            reloadItems()
+        } else {
+            setFilter(item.state)
+        }
+    })
+    const lookupId = addressed?.phase === 'lookup' ? addressed.id : undefined
+    useEffect(() => {
+        if (!lookupId) {
+            return
+        }
+        let ignore = false
+        getOpenInconsistency(client, lookupId).then(
+            (item) => {
+                if (!ignore) showListOf(item)
+            },
+            () => {
+                if (!ignore) reportUnknownItem(lookupId)
+            },
+        )
+        return () => {
+            ignore = true
+        }
+    }, [client, lookupId])
+
+    const followSelection = useEffectEvent((selectedId: string | undefined) => {
+        if (!addressed && selectedId !== addressedId) {
+            navigate(selectedId ? itemAddress(selectedId) : HUB_ADDRESS)
+        }
+    })
+    useEffect(() => followSelection(selected?.id), [selected?.id])
 
     function handleInteractionChosen(responseJson: string) {
         if (!interaction) {
