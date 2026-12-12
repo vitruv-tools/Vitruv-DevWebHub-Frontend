@@ -10,6 +10,9 @@ export { useNotify } from './systems/notification/useNotify.ts'
 export { ConfirmDialogProvider } from './systems/confirm-dialog/ConfirmDialogProvider.tsx'
 export { useConfirmDialog } from './systems/confirm-dialog/useConfirmDialog.ts'
 export { ErrorBoundary } from './ErrorBoundary.tsx'
+export type { PlatformEntry } from './platform/platform-entry.ts'
+export { ShellLayout } from './layout/ShellLayout.tsx'
+export { NotFoundPage } from './layout/NotFoundPage.tsx'
 export {
     ALLOW_MULTIPLE_SELECTED_OBJECTS,
     AUTH_API_BASE_URL,
