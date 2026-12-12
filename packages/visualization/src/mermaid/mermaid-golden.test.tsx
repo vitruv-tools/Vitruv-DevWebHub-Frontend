@@ -12,7 +12,7 @@ import mermaid from 'mermaid'
 import svgPanZoom from 'svg-pan-zoom'
 import { type StructuredResource, getAllStructuredResources } from '@vitruv-tools/devwebhub-model'
 import { testHelperStructuredResources } from '../../../../src/test-helper/test-model/vsum/structured-resources.ts'
-import type { MermaidHighlightOptions } from './resources-structured-to-mermaid-converter.ts'
+import type { MermaidHighlightOptions } from './model-graph-to-mermaid-converter.ts'
 import { HubMermaidDiagram } from './HubMermaidDiagram.tsx'
 import { Mermaid } from './Mermaid.tsx'
 
