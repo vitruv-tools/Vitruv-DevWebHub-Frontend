@@ -8,7 +8,7 @@ type Props = {
     platforms: readonly PlatformEntry[]
 }
 
-function PlatformLink({ platform }: { platform: PlatformEntry }) {
+function PlatformLink({ platform }: Readonly<{ platform: PlatformEntry }>) {
     const active = useMatch(`${platform.routePrefix}/*`) !== null
     return (
         <Button
@@ -34,7 +34,7 @@ function PlatformLink({ platform }: { platform: PlatformEntry }) {
  * The top bar for all platforms (navigation, user, "Model knowledge", sign-out; joint 001 FR-007,
  * FR-013; joint 004 FR-001) above the platform of the current address.
  */
-export function ShellLayout({ platforms }: Props) {
+export function ShellLayout({ platforms }: Readonly<Props>) {
     const { user, signOut } = useAuth()
     const { openSettings } = useModelKnowledge()
 
