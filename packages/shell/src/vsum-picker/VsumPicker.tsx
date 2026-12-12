@@ -20,7 +20,12 @@ interface Props {
  * mounted and holds no state shared across platforms (decision 51): the caller owns the
  * selection. A created VSUM is selected through `onSelect`.
  */
-export function VsumPicker({ client, selectedVsumId, onSelect, allowCreate = false }: Props) {
+export function VsumPicker({
+    client,
+    selectedVsumId,
+    onSelect,
+    allowCreate = false,
+}: Readonly<Props>) {
     const [metamodels, setMetamodels] = useState<string[]>([])
     const [vsums, setVsums] = useState<VsumDto[]>([])
     const [isCreating, setIsCreating] = useState(false)
