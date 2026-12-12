@@ -7,7 +7,7 @@ type Props = {
 }
 
 /** Shown for an address that belongs to no platform, with links to all platforms. */
-export function NotFoundPage({ platforms }: Props) {
+export function NotFoundPage({ platforms }: Readonly<Props>) {
     const { pathname } = useLocation()
 
     return (

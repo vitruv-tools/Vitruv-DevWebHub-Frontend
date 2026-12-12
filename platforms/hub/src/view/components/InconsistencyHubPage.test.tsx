@@ -344,4 +344,21 @@ describe('InconsistencyHubPage item addresses (joint 004 FR-019)', { timeout: 20
         expect(screen.getByText('First issue')).toBeTruthy()
         expect(screen.queryByText('First issue#a1b2')).toBeNull()
     })
+
+    it('reloads the list for an item of the current filter and reports it if the list still lacks it', async () => {
+        vi.mocked(listInconsistencies).mockResolvedValue([])
+        vi.mocked(getOpenInconsistency).mockResolvedValue(
+            inconsistency('o9', 'Open nine', { state: 'OPEN' }),
+        )
+
+        renderPage('/hub/items/o9')
+
+        await vi.waitFor(
+            () => expect(notify).toHaveBeenCalledWith('Inconsistency o9 was not found.', 'error'),
+            FOLLOWED,
+        )
+        expect(listInconsistencies).toHaveBeenCalledTimes(2)
+        expect(vi.mocked(listInconsistencies).mock.calls[1][1]).toBe('OPEN')
+        await vi.waitFor(() => expect(address()).toBe('/hub'), FOLLOWED)
+    })
 })
