@@ -1,1 +1,1 @@
-export { InconsistencyHubPage } from './view/components/InconsistencyHubPage.tsx'
+export { HubPlatform } from './view/HubPlatform.tsx'

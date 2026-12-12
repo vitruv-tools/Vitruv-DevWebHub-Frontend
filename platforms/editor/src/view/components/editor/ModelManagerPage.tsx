@@ -5,7 +5,6 @@ import {
     isNil,
     isNotNil,
     BasicMenu,
-    AppNavButton,
 } from '@vitruv-tools/devwebhub-ui-common'
 import { useViewLogic } from '../../hooks/useViewLogic.ts'
 import { useMemo, useRef, useState, useLayoutEffect } from 'react'
@@ -25,9 +24,7 @@ import {
 } from '@vitruv-tools/devwebhub-model'
 import {
     ALLOW_MULTIPLE_SELECTED_OBJECTS,
-    useAuth,
     useConfirmDialog,
-    useModelKnowledge,
     useNotify,
     VITRUVIUS_SERVER_BASE_URL,
 } from '@vitruv-tools/devwebhub-shell'
@@ -50,10 +47,6 @@ import {
     UserInteractionModal,
 } from '@vitruv-tools/devwebhub-interactions'
 
-type Props = {
-    onOpenHub?: () => void
-}
-
 /**
  * The `ModelManagerPage` component serves as the main interface for managing and interacting
  * with structured resources and models. It provides functionalities to view, update, and close
@@ -66,10 +59,8 @@ type Props = {
  * - Handling errors in structured resources.
  * - Providing modals for opening views and updating VSUM metadata.
  */
-export function ModelManagerPage({ onOpenHub }: Props) {
+export function ModelManagerPage() {
     const notify = useNotify()
-    const { user, signOut } = useAuth()
-    const { openSettings } = useModelKnowledge()
     const clientRef = useRef(
         new VitruviusClientImpl(VITRUVIUS_SERVER_BASE_URL, (message) => notify(message, 'error')),
     )
@@ -96,14 +87,15 @@ export function ModelManagerPage({ onOpenHub }: Props) {
         const bar: HTMLElement = element
 
         function updateHeight() {
-            setTopBarHeight(bar.offsetHeight)
+            // The view dialog starts below the bar, which sits below the shell's top bar.
+            setTopBarHeight(Math.ceil(bar.getBoundingClientRect().bottom))
         }
 
         updateHeight()
         const observer = new ResizeObserver(updateHeight)
         observer.observe(bar)
         return () => observer.disconnect()
-    }, [user, selectedVsum, viewLogic.hasChanges, viewLogic.propagationUiState.isActive, hasErrors])
+    }, [selectedVsum, viewLogic.hasChanges, viewLogic.propagationUiState.isActive, hasErrors])
 
     const typesToStructuresResources = useMemo(
         () => getTypesToStructuresResources(viewLogic.view?.structuredResources),
@@ -263,19 +255,7 @@ export function ModelManagerPage({ onOpenHub }: Props) {
                             gap: 1,
                         }}
                     >
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'flex-start',
-                                gap: 1,
-                                flex: 1,
-                            }}
-                        >
-                            {onOpenHub && (
-                                <AppNavButton label="Inconsistency Hub" onClick={onOpenHub} />
-                            )}
-                        </Box>
+                        <Box sx={{ flex: 1 }} />
                         {isNotNil(selectedVsum) && (
                             <Chip
                                 size="small"
@@ -297,23 +277,6 @@ export function ModelManagerPage({ onOpenHub }: Props) {
                                 flex: 1,
                             }}
                         >
-                            {user && (
-                                <Chip
-                                    size="small"
-                                    label={user.name || user.username || user.email || 'User'}
-                                />
-                            )}
-                            <Button size="small" onClick={openSettings}>
-                                Model knowledge
-                            </Button>
-                            <Button
-                                size="small"
-                                onClick={() => {
-                                    void signOut()
-                                }}
-                            >
-                                Sign out
-                            </Button>
                             <Button
                                 size="small"
                                 variant="contained"

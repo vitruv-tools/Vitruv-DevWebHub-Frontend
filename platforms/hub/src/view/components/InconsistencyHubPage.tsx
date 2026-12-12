@@ -4,7 +4,6 @@ import {
     useAsyncData,
     ColumnLayout,
     RowLayout,
-    AppNavButton,
 } from '@vitruv-tools/devwebhub-ui-common'
 import {
     Alert,
@@ -63,10 +62,6 @@ import { ResolutionCommentDialog } from './ResolutionCommentDialog.tsx'
 
 const NO_ITEMS: OpenInconsistency[] = []
 
-type Props = {
-    onBack: () => void
-}
-
 type DetailTab = 'comments' | 'commits' | 'files'
 
 const FILTERS: { value: InconsistencyListFilter; label: string }[] = [
@@ -122,10 +117,10 @@ function listItemMeta(item: OpenInconsistency): string {
  * Inconsistency Hub — overview and detail layout
  * (title#ref, status, description, Comments / Commits / Files), without copying any vendor UI.
  */
-export function InconsistencyHubPage({ onBack }: Props) {
+export function InconsistencyHubPage() {
     const notify = useNotify()
-    const { user, signOut } = useAuth()
-    const { catalog, knownMetamodels, openSettings } = useModelKnowledge()
+    const { user } = useAuth()
+    const { catalog, knownMetamodels } = useModelKnowledge()
     const [client] = useState(
         () =>
             new VitruviusClientImpl(VITRUVIUS_SERVER_BASE_URL, (message) =>
@@ -347,47 +342,9 @@ export function InconsistencyHubPage({ onBack }: Props) {
             <RowLayout
                 sx={{ height: 'unset', alignItems: 'center', justifyContent: 'flex-end', gap: 1 }}
             >
-                <Box
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'flex-start',
-                        gap: 1,
-                        flex: 1,
-                    }}
-                >
-                    <AppNavButton label="Editor" onClick={onBack} />
-                </Box>
-                <Box
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'flex-end',
-                        gap: 1,
-                        flex: 1,
-                    }}
-                >
-                    <Button size="small" onClick={reloadItems} disabled={loading}>
-                        Refresh
-                    </Button>
-                    {user && (
-                        <Chip
-                            size="small"
-                            label={user.name || user.username || user.email || 'User'}
-                        />
-                    )}
-                    <Button size="small" onClick={openSettings}>
-                        Model knowledge
-                    </Button>
-                    <Button
-                        size="small"
-                        onClick={() => {
-                            void signOut()
-                        }}
-                    >
-                        Sign out
-                    </Button>
-                </Box>
+                <Button size="small" onClick={reloadItems} disabled={loading}>
+                    Refresh
+                </Button>
             </RowLayout>
 
             <Box
