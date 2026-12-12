@@ -10,6 +10,7 @@ export { useNotify } from './systems/notification/useNotify.ts'
 export { ConfirmDialogProvider } from './systems/confirm-dialog/ConfirmDialogProvider.tsx'
 export { useConfirmDialog } from './systems/confirm-dialog/useConfirmDialog.ts'
 export { ErrorBoundary } from './ErrorBoundary.tsx'
+export { VsumPicker } from './vsum-picker/VsumPicker.tsx'
 export {
     ALLOW_MULTIPLE_SELECTED_OBJECTS,
     AUTH_API_BASE_URL,
