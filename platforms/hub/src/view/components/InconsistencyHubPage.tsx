@@ -32,7 +32,6 @@ import {
     useNotify,
     VITRUVIUS_SERVER_BASE_URL,
 } from '@vitruv-tools/devwebhub-shell'
-import { VitruviusClientImpl } from '@vitruv-tools/devwebhub-api-client'
 import {
     PropagationProgressOverlay,
     UserInteractionModal,
@@ -46,6 +45,7 @@ import {
     recordInconsistencyResolution,
     submitTaskInteraction,
 } from '../../api/inconsistency-api.ts'
+import { createHubClient } from '../../api/hub-client.ts'
 import { describeInteractionChoice } from '../../helpers/describe-interaction-choice.ts'
 import { formatInconsistencyDescription } from '../../helpers/inconsistency-description.ts'
 import { formatSourceTargetRelation } from '../../helpers/source-target-relation.ts'
@@ -126,11 +126,8 @@ export function InconsistencyHubPage({ onBack }: Props) {
     const notify = useNotify()
     const { user, signOut } = useAuth()
     const { catalog, knownMetamodels, openSettings } = useModelKnowledge()
-    const [client] = useState(
-        () =>
-            new VitruviusClientImpl(VITRUVIUS_SERVER_BASE_URL, (message) =>
-                notify(message, 'error'),
-            ),
+    const [client] = useState(() =>
+        createHubClient(VITRUVIUS_SERVER_BASE_URL, (message) => notify(message, 'error')),
     )
 
     const [filter, setFilter] = useState<InconsistencyListFilter>('OPEN')

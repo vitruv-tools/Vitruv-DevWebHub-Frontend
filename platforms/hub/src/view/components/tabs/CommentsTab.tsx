@@ -1,4 +1,4 @@
-import type { VitruviusClient } from '@vitruv-tools/devwebhub-api-client'
+import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import {
     addInconsistencyComment,
     listInconsistencyComments,
@@ -18,7 +18,7 @@ import { Avatar, Box, Button, Stack, Tooltip, Typography } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 
 type Props = Readonly<{
-    client: VitruviusClient
+    client: ApiClient
     inconsistencyId: string
     authorLabel: string
     /** Username of the signed-in user; tags that reach them are highlighted. */
