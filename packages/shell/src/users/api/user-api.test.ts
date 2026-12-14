@@ -210,7 +210,12 @@ describe('user-api', () => {
         it('with the status when the response has no body', async () => {
             recordRequests(() => new Response(null, { status: 500 }))
 
-            await expect(listKnowledgeMetamodels()).rejects.toThrow('Request failed (500)')
+            // ApiError's message; the hand-written code said "Request failed (500)".
+            await expect(listKnowledgeMetamodels()).rejects.toMatchObject({
+                name: 'ApiError',
+                status: 500,
+                message: 'HTTP 500',
+            })
         })
 
         it('with the message of a network failure', async () => {

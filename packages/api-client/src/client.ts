@@ -10,7 +10,7 @@ export interface ApiClientOptions {
     /**
      * Session token for the request header. Not called yet: the header is sent once joint 001
      * FR-019 is implemented (backend issue vitruv-tools/Vitruv-DevWebHub-Backend#41, spec 007
-     * FR-011); until then requests carry what the hand-written client sends.
+     * FR-011); until then requests carry what the hand-written client sent.
      */
     getToken?: () => string | undefined | Promise<string | undefined>
 }

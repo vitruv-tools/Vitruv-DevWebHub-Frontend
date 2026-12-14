@@ -1,3 +1,4 @@
+import { createApiClient } from '@vitruv-tools/devwebhub-api-client'
 import { VITRUVIUS_SERVER_BASE_URL } from '../../base.ts'
 import { tokenStorage } from '../../auth/utils/token-storage.ts'
 
@@ -17,22 +18,14 @@ export type KnowledgeMetamodel = {
     label: string
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-    const response = await fetch(`${VITRUVIUS_SERVER_BASE_URL}${path}`, {
-        ...init,
-        headers: {
-            'Content-Type': 'application/json',
-            ...(init?.headers ?? {}),
-        },
-    })
-    if (!response.ok) {
-        const text = await response.text()
-        throw new Error(text || `Request failed (${response.status})`)
-    }
-    return response.json() as Promise<T>
-}
+// Callers handle failures themselves (ApiError), so unlike the editor and the Hub the shell
+// needs no middleware that reports them.
+const client = createApiClient({ baseUrl: VITRUVIUS_SERVER_BASE_URL })
 
-function profileHeaders(username: string): HeadersInit {
+// openapi-fetch sets Content-Type only for a body; the hand-written code sent it on every request.
+const jsonContent = { 'Content-Type': 'application/json' }
+
+function profileHeaders(username: string): { 'X-Profile-Token'?: string } {
     const token = tokenStorage.getProfileToken(username)
     return token ? { 'X-Profile-Token': token } : {}
 }
@@ -43,7 +36,7 @@ export function persistProfileToken(profile: UserProfile): void {
     }
 }
 
-export function syncUserSession(
+export async function syncUserSession(
     user: {
         username: string
         name?: string
@@ -51,37 +44,47 @@ export function syncUserSession(
     },
     signal?: AbortSignal,
 ): Promise<UserProfile> {
-    return request<UserProfile>('/v1/users/session', {
-        method: 'POST',
-        headers: profileHeaders(user.username),
-        body: JSON.stringify({
+    const { data } = await client.POST('/api/v1/users/session', {
+        params: { header: profileHeaders(user.username) },
+        body: {
             username: user.username,
             displayName: user.name || user.username,
             email: user.email ?? null,
-        }),
+        },
         signal,
     })
+    return data as UserProfile
 }
 
-export function getUserProfile(username: string): Promise<UserProfile> {
-    return request<UserProfile>(`/v1/users/${encodeURIComponent(username)}`, {
-        headers: profileHeaders(username),
+export async function getUserProfile(username: string): Promise<UserProfile> {
+    const { data } = await client.GET('/api/v1/users/{username}', {
+        params: { path: { username }, header: profileHeaders(username) },
+        headers: jsonContent,
     })
+    return data as UserProfile
 }
 
 /** Directory of users: username and display name only. */
-export function listUsers(signal?: AbortSignal): Promise<UserProfile[]> {
-    return request<UserProfile[]>('/v1/users', { signal })
+export async function listUsers(signal?: AbortSignal): Promise<UserProfile[]> {
+    const { data } = await client.GET('/api/v1/users', { headers: jsonContent, signal })
+    return data as UserProfile[]
 }
 
-export function listKnowledgeMetamodels(signal?: AbortSignal): Promise<KnowledgeMetamodel[]> {
-    return request<KnowledgeMetamodel[]>('/v1/users/knowledge-metamodels', { signal })
-}
-
-export function updateUserMetamodels(username: string, metamodels: string[]): Promise<UserProfile> {
-    return request<UserProfile>(`/v1/users/${encodeURIComponent(username)}/metamodels`, {
-        method: 'PUT',
-        headers: profileHeaders(username),
-        body: JSON.stringify({ metamodels }),
+export async function listKnowledgeMetamodels(signal?: AbortSignal): Promise<KnowledgeMetamodel[]> {
+    const { data } = await client.GET('/api/v1/users/knowledge-metamodels', {
+        headers: jsonContent,
+        signal,
     })
+    return data as KnowledgeMetamodel[]
+}
+
+export async function updateUserMetamodels(
+    username: string,
+    metamodels: string[],
+): Promise<UserProfile> {
+    const { data } = await client.PUT('/api/v1/users/{username}/metamodels', {
+        params: { path: { username }, header: profileHeaders(username) },
+        body: { metamodels },
+    })
+    return data as UserProfile
 }
