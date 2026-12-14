@@ -1,4 +1,3 @@
-export { AppNavButton } from './components/AppNavButton.tsx'
 export { BaseFrame } from './components/BaseFrame.tsx'
 export { BaseFullscreenModal } from './components/BaseFullscreenModal.tsx'
 export { BasicMenu } from './components/BasicMenu.tsx'
