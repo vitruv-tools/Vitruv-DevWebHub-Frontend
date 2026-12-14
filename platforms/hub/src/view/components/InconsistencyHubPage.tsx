@@ -72,6 +72,27 @@ const FILTERS: { value: InconsistencyListFilter; label: string }[] = [
     { value: 'ALL', label: 'All' },
 ]
 
+/** The Visualization tab fills the pane's height and keeps title and description compact. */
+const VISUALIZATION_LAYOUT = {
+    pane: { gap: 1, flex: 1, minHeight: 0, height: '100%', maxWidth: 'none' },
+    titleFontSize: { xs: '1.05rem', md: '1.25rem' },
+    metaMarginTop: 0.5,
+    // Keep Visualization tall: shrink description and scroll its content.
+    description: { maxHeight: { xs: 96, md: 112 }, overflow: 'auto', p: 1 },
+    descriptionFontSize: '0.85rem',
+    content: { flex: 1, minHeight: { xs: 420, md: 520 }, display: 'flex', overflow: 'hidden' },
+} as const
+
+/** The Comments and Commits tabs keep a readable width. */
+const TEXT_LAYOUT = {
+    pane: { gap: 1.5, maxWidth: 960 },
+    titleFontSize: { xs: '1.35rem', md: '1.75rem' },
+    metaMarginTop: 1,
+    description: {},
+    descriptionFontSize: undefined,
+    content: { display: 'block' },
+} as const
+
 function shortRef(id: string): string {
     return id.replace(/-/g, '').slice(0, 4)
 }
@@ -350,6 +371,8 @@ export function InconsistencyHubPage() {
         return `${selected.vsumName || selected.vsumId}${model}${relationPart} · created ${created}`
     }, [selected])
 
+    const layout = detailTab === 'files' ? VISUALIZATION_LAYOUT : TEXT_LAYOUT
+
     return (
         <ColumnLayout
             sx={{ padding: 0.5, gap: 0.5, height: '100%', width: '100%', boxSizing: 'border-box' }}
@@ -598,17 +621,7 @@ export function InconsistencyHubPage() {
                     )}
 
                     {selected && (
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                gap: detailTab === 'files' ? 1 : 1.5,
-                                flex: detailTab === 'files' ? 1 : undefined,
-                                minHeight: detailTab === 'files' ? 0 : undefined,
-                                height: detailTab === 'files' ? '100%' : undefined,
-                                maxWidth: detailTab === 'files' ? 'none' : 960,
-                            }}
-                        >
+                        <Box sx={{ display: 'flex', flexDirection: 'column', ...layout.pane }}>
                             <Box
                                 sx={{
                                     display: 'flex',
@@ -621,10 +634,7 @@ export function InconsistencyHubPage() {
                                     <Typography
                                         component="h1"
                                         sx={{
-                                            fontSize:
-                                                detailTab === 'files'
-                                                    ? { xs: '1.05rem', md: '1.25rem' }
-                                                    : { xs: '1.35rem', md: '1.75rem' },
+                                            fontSize: layout.titleFontSize,
                                             fontWeight: 700,
                                             lineHeight: 1.25,
                                             wordBreak: 'break-word',
@@ -638,7 +648,7 @@ export function InconsistencyHubPage() {
                                             alignItems: 'center',
                                             flexWrap: 'wrap',
                                             gap: 1,
-                                            mt: detailTab === 'files' ? 0.5 : 1,
+                                            mt: layout.metaMarginTop,
                                         }}
                                     >
                                         <Chip
@@ -662,14 +672,7 @@ export function InconsistencyHubPage() {
                                     p: 1.5,
                                     bgcolor: 'action.hover',
                                     flexShrink: 0,
-                                    // Keep Visualization tall: shrink description and scroll its content.
-                                    ...(detailTab === 'files'
-                                        ? {
-                                              maxHeight: { xs: 96, md: 112 },
-                                              overflow: 'auto',
-                                              p: 1,
-                                          }
-                                        : {}),
+                                    ...layout.description,
                                 }}
                             >
                                 <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -678,7 +681,7 @@ export function InconsistencyHubPage() {
                                 <Typography
                                     sx={{
                                         whiteSpace: 'pre-wrap',
-                                        fontSize: detailTab === 'files' ? '0.85rem' : undefined,
+                                        fontSize: layout.descriptionFontSize,
                                     }}
                                 >
                                     {formatInconsistencyDescription(selected)}
@@ -752,17 +755,7 @@ export function InconsistencyHubPage() {
                                 )}
                             </Box>
 
-                            <Box
-                                sx={{
-                                    pt: 0.5,
-                                    flex: detailTab === 'files' ? 1 : undefined,
-                                    minHeight:
-                                        detailTab === 'files' ? { xs: 420, md: 520 } : undefined,
-                                    display: detailTab === 'files' ? 'flex' : 'block',
-                                    flexDirection: 'column',
-                                    overflow: detailTab === 'files' ? 'hidden' : undefined,
-                                }}
-                            >
+                            <Box sx={{ pt: 0.5, flexDirection: 'column', ...layout.content }}>
                                 {detailTab === 'comments' && (
                                     <CommentsTab
                                         client={client}
