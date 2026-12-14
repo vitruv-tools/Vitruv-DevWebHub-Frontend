@@ -1,5 +1,9 @@
-import { type StructuredResource, getAllStructuredResources } from '@vitruv-tools/devwebhub-model'
-import type { ModelElementNode, OpenInconsistency } from '../types/open-inconsistency.ts'
+import {
+    type ModelElementNode,
+    type StructuredResource,
+    getAllStructuredResources,
+} from '@vitruv-tools/devwebhub-model'
+import type { OpenInconsistency } from '../types/open-inconsistency.ts'
 
 export type InconsistencyHighlight = {
     /** Primary element for tree highlight (first of {@link rootResourceIds}). */

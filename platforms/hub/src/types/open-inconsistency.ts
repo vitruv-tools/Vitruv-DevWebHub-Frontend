@@ -1,4 +1,5 @@
 import type { UserInteractionPayload } from '@vitruv-tools/devwebhub-interactions'
+import type { CorrespondenceEdge, ModelElementNode } from '@vitruv-tools/devwebhub-model'
 
 export type OpenInconsistencyState = 'OPEN' | 'RESOLVED' | 'FAILED'
 
@@ -51,23 +52,6 @@ export type ViewUpdateSummary = {
     selectedObjectEClassNames?: string[]
     timestamp?: string | null
     resourceSetLength: number
-}
-
-export type ModelElementNode = {
-    id: string
-    displayName: string
-    eClassName: string
-    metamodelName: string
-    uri: string
-    role: string
-    parentId?: string | null
-}
-
-export type CorrespondenceEdge = {
-    sourceId: string
-    targetId: string
-    sourceLabel: string
-    targetLabel: string
 }
 
 export type InconsistencyContext = {
