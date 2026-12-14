@@ -104,7 +104,7 @@ jobs:
       - name: Generate the API types
         run: npm run api:generate
 
-      # Package rules of spec 007 (contracts/package-rules.md); fails on any new or stale violation.
+      # Package rules of spec 007 (contracts/package-rules.md); fails on any violation.
       - name: Package rules
         run: npm run lint:packages
 

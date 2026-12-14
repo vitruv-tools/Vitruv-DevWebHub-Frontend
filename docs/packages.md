@@ -1,6 +1,6 @@
 # Packages
 
-The frontend is split into npm workspaces under the scope `@vitruv-tools` (spec 007 in `vitruv-tools/vitruv-devwebhub-specs`, decision 56). The root stays the application (assembly: `index.html`, `src/main.tsx`, `src/app/`). Until the moves of spec 007 step 3 and 4 are done, most code is still in `src/`; `scripts/check-packages.mjs` maps its folders to the target packages.
+The frontend is split into npm workspaces under the scope `@vitruv-tools` (spec 007 in `vitruv-tools/vitruv-devwebhub-specs`, decision 56). The root stays the application (assembly: `index.html`, `src/main.tsx`, `src/app/`).
 
 ## Packages and allowed dependencies
 
@@ -11,7 +11,7 @@ The frontend is split into npm workspaces under the scope `@vitruv-tools` (spec 
 | `model`         | `packages/model`         | Model types (API and structured form of resource sets and Ecore models) and their converters                                                                                                     | `ui-common`                                                                  |
 | `interactions`  | `packages/interactions`  | Question dialog, answer building and progress overlay, used by the editor and the Hub                                                                                                            | `ui-common`, `model`, `api-client`                                           |
 | `visualization` | `packages/visualization` | Renderer registry and renderers (today the Mermaid class diagram with highlight overlays, and the model tree)                                                                                    | `ui-common`, `model`                                                         |
-| `ui-common`     | `packages/ui-common`     | Generic components, hooks and utilities without domain knowledge (today `src/common`)                                                                                                            | –                                                                            |
+| `ui-common`     | `packages/ui-common`     | Generic components, hooks and utilities without domain knowledge                                                                                                                                 | –                                                                            |
 | `editor`        | `platforms/editor`       | Model editor platform under `/editor/*`                                                                                                                                                          | `shell`, `api-client`, `model`, `interactions`, `visualization`, `ui-common` |
 | `hub`           | `platforms/hub`          | Inconsistency Hub platform under `/hub/*`                                                                                                                                                        | as `editor`                                                                  |
 | assembly        | root                     | Route table and platform list                                                                                                                                                                    | everything                                                                   |
@@ -22,7 +22,7 @@ The frontend is split into npm workspaces under the scope `@vitruv-tools` (spec 
 
 ## Package check
 
-`npm run lint:packages` runs `scripts/check-packages.mjs` and fails on any violation of the rules above, also in CI (build job). Existing violations are listed in `package-baseline.json`; the check fails on new ones and on entries that no longer occur, so a pull request that removes a violation removes its entry. `node scripts/check-packages.mjs --write-baseline` rewrites the file; use it only to remove entries.
+`npm run lint:packages` runs `scripts/check-packages.mjs` and fails on any violation of the rules above, also in CI (build job).
 
 Pull requests labelled `kind: move` also run `scripts/check-move-commits.mjs` (CI job "Move commits"): scaffold commit, rename-only commit, import-only commit, optionally after a commit that only changes tests.
 

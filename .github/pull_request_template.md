@@ -3,7 +3,6 @@
 - **Spec 007 PR**: <!-- e.g. 3.2 -->
 - **Kind** (behaviour, removal, tooling, move, restructuring, tests): <!-- label move PRs "kind: move" -->
 - **FR ids touched**:
-- **Baseline entries removed** (`package-baseline.json`, before → after):
 - **Tests added before the change**:
 - **Requests to the backend unchanged?** <!-- yes, or which paths and bodies change -->
 - **Storage keys unchanged?** <!-- yes, or which keys change (spec 007 research R12) -->
