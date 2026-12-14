@@ -13,10 +13,12 @@ import {
     ResourcesApiToStructuredConverter,
     type StructuredResource,
     getAllStructuredResources,
+    hubContextToCorrespondences,
     structuredResourceLabel,
+    structuredToModelGraph,
     type TreeNode,
 } from '@vitruv-tools/devwebhub-model'
-import { CustomTreeView, HubMermaidDiagram } from '@vitruv-tools/devwebhub-visualization'
+import { CustomTreeView, ModelGraphView } from '@vitruv-tools/devwebhub-visualization'
 import {
     ecoreModelsForResourceSet,
     parseEncodedResourceSet,
@@ -190,13 +192,22 @@ export function FilesChangedTab({ inconsistency, client }: Props) {
         setUserSelectedResourceId(resourceId)
     }, [])
 
-    const mermaidHighlightOptions = useMemo(
+    /** The diagram of the snapshot, from its resources, with the context's correspondences. */
+    const diagram = useMemo(() => {
+        const graph = structuredToModelGraph(structuredResources)
+        const correspondences = context ? hubContextToCorrespondences(context, graph) : []
+        return {
+            graph: { ...graph, correspondences },
+            startIds: structuredResources.map(({ id }) => id),
+        }
+    }, [structuredResources, context])
+
+    const highlights = useMemo(
         () => ({
-            rootResourceId: highlight.rootResourceId,
-            rootResourceIds: highlight.rootResourceIds,
-            selectedResourceId: userSelectedResourceId,
+            primary: highlight.rootResourceIds,
+            selected: userSelectedResourceId ? [userSelectedResourceId] : [],
         }),
-        [highlight.rootResourceId, highlight.rootResourceIds, userSelectedResourceId],
+        [highlight.rootResourceIds, userSelectedResourceId],
     )
 
     if (loading) {
@@ -318,10 +329,11 @@ export function FilesChangedTab({ inconsistency, client }: Props) {
                         bgcolor: 'background.default',
                     }}
                 >
-                    <HubMermaidDiagram
-                        structuredResources={structuredResources}
-                        highlightOptions={mermaidHighlightOptions}
-                        onSelectResource={selectResource}
+                    <ModelGraphView
+                        renderer="mermaid-class-diagram"
+                        {...diagram}
+                        highlights={highlights}
+                        onSelect={selectResource}
                     />
                 </Box>
 
