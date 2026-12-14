@@ -272,6 +272,73 @@ describe('InconsistencyHubPage', { timeout: 20_000 }, () => {
         expect(screen.getByRole('button', { name: 'Root' })).toBeTruthy()
     })
 
+    it('gives the Visualization tab a full-height detail pane with a compact header', async () => {
+        vi.mocked(listInconsistencies).mockResolvedValue([
+            inconsistency('d1', 'Name differs', { message: 'The names differ.' }),
+        ])
+        vi.mocked(getInconsistencyModelSnapshot).mockResolvedValue({
+            inconsistencyId: 'd1',
+            vsumId: 'vsum',
+            metamodelName: 'demo',
+            encodedResourceSet: JSON.stringify([{ uri: '/root.model', content: { _id: '/' } }]),
+        })
+        vi.mocked(getInconsistencyContext).mockRejectedValue(new Error('No context'))
+
+        renderPage()
+        fireEvent.click(await screen.findByText('Name differs'))
+
+        // A resolved item opens on the Visualization tab. jsdom's 1024 px window gets the md sizes.
+        const layout = () => {
+            const description = screen.getByText('Description').parentElement!
+            const pane = description.parentElement!
+            return {
+                pane: getComputedStyle(pane),
+                title: getComputedStyle(screen.getByRole('heading', { level: 1 })),
+                meta: getComputedStyle(screen.getByText(/vsum · created/).parentElement!),
+                description: getComputedStyle(description),
+                text: getComputedStyle(screen.getByText('The names differ.')),
+                content: getComputedStyle(pane.lastElementChild!),
+            }
+        }
+        const visualization = layout()
+        expect(visualization.pane.flex).toBe('1 1 0%')
+        expect(visualization.pane.minHeight).toBe('0px')
+        expect(visualization.pane.maxWidth).toBe('none')
+        expect(visualization.pane.height).toBe('100%')
+        expect(visualization.pane.gap).toBe('8px')
+        expect(visualization.title.fontSize).toBe('20px')
+        expect(visualization.meta.marginTop).toBe('4px')
+        expect(visualization.description.maxHeight).toBe('112px')
+        expect(visualization.description.overflow).toBe('auto')
+        expect(visualization.description.padding).toBe('8px')
+        expect(visualization.text.fontSize).toBe('13.6px')
+        expect(visualization.content.flex).toBe('1 1 0%')
+        expect(visualization.content.display).toBe('flex')
+        expect(visualization.content.overflow).toBe('hidden')
+        expect(visualization.content.minHeight).toBe('520px')
+        expect(screen.queryByText('Task task-d1')).toBeNull()
+
+        fireEvent.click(screen.getByRole('tab', { name: 'Comments' }))
+
+        const comments = layout()
+        expect(comments.pane.flex).toBe('0 1 auto')
+        expect(comments.pane.minHeight).toBe('auto')
+        expect(comments.pane.maxWidth).toBe('960px')
+        expect(comments.pane.height).toBe('auto')
+        expect(comments.pane.gap).toBe('12px')
+        expect(comments.title.fontSize).toBe('28px')
+        expect(comments.meta.marginTop).toBe('8px')
+        expect(comments.description.maxHeight).toBe('none')
+        expect(comments.description.overflow).toBe('visible')
+        expect(comments.description.padding).toBe('12px')
+        expect(comments.text.fontSize).toBe('16px')
+        expect(comments.content.flex).toBe('0 1 auto')
+        expect(comments.content.display).toBe('block')
+        expect(comments.content.overflow).toBe('visible')
+        expect(comments.content.minHeight).toBe('auto')
+        expect(screen.getByText('Task task-d1')).toBeTruthy()
+    })
+
     it("notifies with the response text when one of the client's requests fails", async () => {
         recordRequests(() => new Response('Metamodel demo is unknown', { status: 404 }))
         vi.mocked(listInconsistencies).mockResolvedValue([inconsistency('d1', 'Name differs')])
