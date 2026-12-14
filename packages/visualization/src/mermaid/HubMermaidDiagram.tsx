@@ -33,7 +33,12 @@ type CompactViewState = {
 /**
  * Hub Mermaid: sharp zoom, red inconsistency highlight, blue only after click, click-vs-pan aware.
  */
-export function HubMermaidDiagram({ graph, startIds, highlightOptions, onSelectResource }: Props) {
+export function HubMermaidDiagram({
+    graph,
+    startIds,
+    highlightOptions,
+    onSelectResource,
+}: Readonly<Props>) {
     const { code, resourceIdToMermaidId, resourcesById } = useMemo(() => {
         const converter = new ModelGraphToMermaidConverter()
         return {

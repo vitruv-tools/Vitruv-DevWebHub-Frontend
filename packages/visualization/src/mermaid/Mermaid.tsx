@@ -23,7 +23,7 @@ type ViewState = {
 /**
  * Editor Mermaid diagram with svg-pan-zoom. Unchanged from the original editor pipeline.
  */
-export function Mermaid({ graph, startIds }: MermaidDiagramProps) {
+export function Mermaid({ graph, startIds }: Readonly<MermaidDiagramProps>) {
     const code = useMemo(
         () => new ModelGraphToMermaidConverter().convert(graph, startIds),
         [graph, startIds],
