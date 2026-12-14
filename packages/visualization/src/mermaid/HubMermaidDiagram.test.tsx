@@ -33,6 +33,11 @@ function resource(id: string, name: string): StructuredResource {
     }
 }
 
+/** The Hub's props: the graph of the resources, starting from them. */
+function graphOf(resources: StructuredResource[]) {
+    return { graph: structuredToModelGraph(resources), startIds: resources.map(({ id }) => id) }
+}
+
 const customer = resource('cust', 'Customer')
 const order = resource('order', 'Order')
 
@@ -75,10 +80,7 @@ function panX(stage: HTMLElement): number {
 
 async function renderDiagram(onSelectResource?: (id: string) => void) {
     const view = render(
-        <HubMermaidDiagram
-            structuredResources={[customer, order]}
-            onSelectResource={onSelectResource}
-        />,
+        <HubMermaidDiagram {...graphOf([customer, order])} onSelectResource={onSelectResource} />,
     )
     await waitFor(() =>
         expect(
@@ -123,7 +125,7 @@ describe('HubMermaidDiagram', () => {
     it('renders all resources and rings the inconsistency root red', async () => {
         const { container } = render(
             <HubMermaidDiagram
-                structuredResources={[customer, order]}
+                {...graphOf([customer, order])}
                 highlightOptions={{ rootResourceId: 'cust' }}
             />,
         )
@@ -147,7 +149,7 @@ describe('HubMermaidDiagram', () => {
         const resources = [customer, order]
         const { container, rerender } = render(
             <HubMermaidDiagram
-                structuredResources={resources}
+                {...graphOf(resources)}
                 highlightOptions={{ rootResourceId: 'cust' }}
             />,
         )
@@ -155,7 +157,7 @@ describe('HubMermaidDiagram', () => {
 
         rerender(
             <HubMermaidDiagram
-                structuredResources={resources}
+                {...graphOf(resources)}
                 highlightOptions={{ rootResourceId: 'cust', selectedResourceId: 'order' }}
             />,
         )
@@ -215,7 +217,7 @@ describe('HubMermaidDiagram', () => {
     it('shows the source and the error when rendering fails', async () => {
         vi.mocked(mermaid.render).mockRejectedValue(new Error('Lexical error'))
 
-        const { container } = render(<HubMermaidDiagram structuredResources={[customer]} />)
+        const { container } = render(<HubMermaidDiagram {...graphOf([customer])} />)
 
         await waitFor(() => expect(container.querySelector('pre')).not.toBeNull())
         expect(container.querySelector('pre')?.textContent).toContain('⚠️ Lexical error')

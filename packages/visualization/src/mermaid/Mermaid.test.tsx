@@ -33,6 +33,11 @@ function resource(id: string, name: string): StructuredResource {
     }
 }
 
+/** The editor's props: the graph of the resource, starting from it. */
+function graphOf(res: StructuredResource) {
+    return { graph: structuredToModelGraph([res]), startIds: [res.id] }
+}
+
 const panZoom = { getZoom: vi.fn(), getPan: vi.fn(), destroy: vi.fn(), zoom: vi.fn(), pan: vi.fn() }
 
 function renderSvg(id: string) {
@@ -52,7 +57,7 @@ describe('Mermaid', () => {
         const customer = resource('cust', 'Customer')
         renderSvg('rendered')
 
-        const { container, unmount } = render(<Mermaid structuredResource={customer} />)
+        const { container, unmount } = render(<Mermaid {...graphOf(customer)} />)
 
         await waitFor(() => expect(container.querySelector('svg#rendered')).not.toBeNull())
         expect(mermaid.initialize).toHaveBeenCalledWith(
@@ -79,13 +84,13 @@ describe('Mermaid', () => {
         panZoom.getZoom.mockReturnValue(2)
         panZoom.getPan.mockReturnValue({ x: 5, y: 6 })
         const { container, rerender } = render(
-            <Mermaid structuredResource={resource('cust', 'Customer')} />,
+            <Mermaid {...graphOf(resource('cust', 'Customer'))} />,
         )
         await waitFor(() => expect(container.querySelector('svg#first')).not.toBeNull())
         expect(panZoom.zoom).not.toHaveBeenCalled()
 
         renderSvg('second')
-        rerender(<Mermaid structuredResource={resource('cust', 'Client')} />)
+        rerender(<Mermaid {...graphOf(resource('cust', 'Client'))} />)
 
         await waitFor(() => expect(container.querySelector('svg#second')).not.toBeNull())
         expect(panZoom.destroy).toHaveBeenCalledTimes(1)
@@ -98,7 +103,7 @@ describe('Mermaid', () => {
 
         const { container } = render(
             <ThemeProvider theme={createTheme({ palette: { mode: 'dark' } })}>
-                <Mermaid structuredResource={resource('cust', 'Customer')} />
+                <Mermaid {...graphOf(resource('cust', 'Customer'))} />
             </ThemeProvider>,
         )
 
@@ -109,9 +114,7 @@ describe('Mermaid', () => {
     it('shows the source and the error when rendering fails', async () => {
         vi.mocked(mermaid.render).mockRejectedValue(new Error('Parse error on line 2'))
 
-        const { container } = render(
-            <Mermaid structuredResource={resource('cust', '<b>Customer</b>')} />,
-        )
+        const { container } = render(<Mermaid {...graphOf(resource('cust', '<b>Customer</b>'))} />)
 
         await waitFor(() => expect(container.querySelector('pre')).not.toBeNull())
         const text = container.querySelector('pre')?.textContent ?? ''

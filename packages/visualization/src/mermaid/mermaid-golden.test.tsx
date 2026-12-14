@@ -1,5 +1,5 @@
 // Golden tests (spec 007 PR 7.1): pin the Mermaid source of the editor diagram and of the Hub
-// diagram, and the Hub's highlight rings, before the renderer registry (PR 7.2) restructures them.
+// diagram, and the Hub's highlight rings. Since PR 7.2 they render through `ModelGraphView`.
 // The source is taken where it leaves our code, at `mermaid.render`, so PR 7.2 may change the
 // path to it but not the files in `__golden__/`. Mermaid ids consist of letters and digits only:
 // every resource id of the fixture contains some, so the converter derives the Mermaid id from it
@@ -10,11 +10,13 @@ import { cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import mermaid from 'mermaid'
 import svgPanZoom from 'svg-pan-zoom'
-import { type StructuredResource, getAllStructuredResources } from '@vitruv-tools/devwebhub-model'
+import {
+    type StructuredResource,
+    getAllStructuredResources,
+    structuredToModelGraph,
+} from '@vitruv-tools/devwebhub-model'
 import { testHelperStructuredResources } from '../../../../src/test-helper/test-model/vsum/structured-resources.ts'
-import type { MermaidHighlightOptions } from './model-graph-to-mermaid-converter.ts'
-import { HubMermaidDiagram } from './HubMermaidDiagram.tsx'
-import { Mermaid } from './Mermaid.tsx'
+import { type Highlights, ModelGraphView } from '../index.ts'
 
 vi.mock('mermaid', () => ({ default: { initialize: vi.fn(), render: vi.fn() } }))
 vi.mock('svg-pan-zoom', () => ({ default: vi.fn() }))
@@ -35,19 +37,12 @@ const FIRST_ROOT_ID = '.0///@testInheritance.1/@someClass01Level1s.0'
 const SECOND_ROOT_ID = '.0///@testInheritance.1/@someClass01Level1s.1'
 const SELECTED_ID = '.0///@testDataTypes.1'
 
-const HUB_SCENARIOS: Record<string, MermaidHighlightOptions | undefined> = {
-    noHighlights: undefined,
-    root: { rootResourceId: FIRST_ROOT_ID, rootResourceIds: [FIRST_ROOT_ID] },
-    rootsAndSelection: {
-        rootResourceId: FIRST_ROOT_ID,
-        rootResourceIds: [FIRST_ROOT_ID, SECOND_ROOT_ID],
-        selectedResourceId: SELECTED_ID,
-    },
-    selectedRoot: {
-        rootResourceId: FIRST_ROOT_ID,
-        rootResourceIds: [FIRST_ROOT_ID],
-        selectedResourceId: FIRST_ROOT_ID,
-    },
+// Given highlights, even empty ones, select the Hub's diagram.
+const HUB_SCENARIOS: Record<string, Highlights> = {
+    noHighlights: {},
+    root: { primary: [FIRST_ROOT_ID] },
+    rootsAndSelection: { primary: [FIRST_ROOT_ID, SECOND_ROOT_ID], selected: [SELECTED_ID] },
+    selectedRoot: { primary: [FIRST_ROOT_ID], selected: [FIRST_ROOT_ID] },
 }
 
 type Box = { x: number; y: number; width: number; height: number }
@@ -111,9 +106,14 @@ function json(value: unknown): string {
 }
 
 /** Renders the whole test model, as the Hub renders a model snapshot. */
-async function renderHub(highlightOptions: MermaidHighlightOptions | undefined) {
+async function renderHub(highlights: Highlights) {
     const view = render(
-        <HubMermaidDiagram structuredResources={[root]} highlightOptions={highlightOptions} />,
+        <ModelGraphView
+            renderer="mermaid-class-diagram"
+            graph={structuredToModelGraph([root])}
+            startIds={[root.id]}
+            highlights={highlights}
+        />,
     )
     // Two animation frames after rendering, one synchronous paint tags all nodes and draws the
     // rings, so the first tag means the paint is done; untagged nodes show up in the golden file.
@@ -174,7 +174,14 @@ describe('Mermaid golden files', () => {
         const panZoom = { getZoom: vi.fn(), getPan: vi.fn(), destroy: vi.fn() }
         vi.mocked(svgPanZoom).mockReturnValue(panZoom as unknown as SvgPanZoom.Instance)
 
-        const { container } = render(<Mermaid structuredResource={resourceById(FOCUSED_ID)} />)
+        const focused = resourceById(FOCUSED_ID)
+        const { container } = render(
+            <ModelGraphView
+                renderer="mermaid-class-diagram"
+                graph={structuredToModelGraph([focused])}
+                startIds={[focused.id]}
+            />,
+        )
 
         await waitFor(() => expect(container.querySelector('svg')).not.toBeNull())
         await expect(renderedSource()).toMatchFileSnapshot(golden('editor-focused-element.mmd'))
@@ -216,7 +223,7 @@ describe('Mermaid golden files', () => {
 
         it('nodes tagged with their resources and rings for root and selection', async () => {
             const tagged: Record<string, string | null> = {}
-            const container = await renderHub(undefined)
+            const container = await renderHub(HUB_SCENARIOS.noHighlights)
             for (const group of container.querySelectorAll('g.node')) {
                 tagged[group.id] = group.getAttribute('data-hub-resource-id')
             }

@@ -8,6 +8,8 @@ const ROOT = 'http://vitruv.tools/methodologisttemplate/model2#//Root'
 const SYSTEM = 'http://vitruv.tools/methodologisttemplate/model#//System'
 const QUESTION = 'Select the component type to create in the System model'
 const COMMENT = 'Checked by the end-to-end test'
+const RED = '#ff1744'
+const BLUE = '#2979ff'
 
 test('editor, questions and Hub work against the backend', async ({ page }) => {
     const pageErrors: string[] = []
@@ -79,6 +81,7 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
         await expect(page.getByText('Model overview')).toBeVisible()
         await expect(treeItem(page, 'Root')).toBeVisible()
         await expect(page.locator('svg[id^="hub_mermaid_"]')).toBeVisible()
+        await checkHubDiagram(page)
         expect(pageErrors).toEqual([])
 
         await page.getByRole('button', { name: '+ choice' }).click()
@@ -105,6 +108,7 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
         await page.getByRole('link', { name: 'Editor' }).click()
         await openView(page, SYSTEM)
         await treeItem(page, 'System').click()
+        await checkEditorDiagram(page)
         await page.keyboard.press('ArrowRight')
         await expect(treeItem(page, 'Server')).toBeVisible()
         await expect(treeItem(page, 'Device')).toBeVisible()
@@ -150,6 +154,72 @@ async function addEntityAndUpdate(page: Page): Promise<void> {
     await page.getByRole('menuitem', { name: 'entities : Entity' }).click()
     await page.getByRole('button', { name: 'Update', exact: true }).click()
     await expect(page.getByText('Propagation requires your input')).toBeVisible()
+}
+
+/**
+ * The Hub's diagram (spec 007 T104): a red ring on the inconsistency (joint 004 FR-016), a blue
+ * ring after a click on an element, wheel zoom and drag pan on an empty spot.
+ */
+async function checkHubDiagram(page: Page): Promise<void> {
+    const svg = page.locator('svg[id^="hub_mermaid_"]')
+    const stage = svg.locator('xpath=..')
+    const viewport = stage.locator('xpath=../..')
+    const strokes = () =>
+        page
+            .locator('g.inconsistency-highlight-layer rect:not([stroke-opacity])')
+            .evaluateAll((rings) => rings.map((ring) => ring.getAttribute('stroke')))
+    await expect.poll(strokes).toEqual([RED])
+
+    // Click before zooming and panning, while every element is inside the clipped viewport.
+    const node = await page.locator('g.node[data-hub-resource-id]').last().boundingBox()
+    if (!node) throw new Error('The Hub diagram has no element')
+    await page.mouse.click(node.x + node.width / 2, node.y + node.height / 2)
+    await expect.poll(strokes).toContain(BLUE)
+
+    const width = () => svg.evaluate((element) => element.getBoundingClientRect().width)
+    const widthBefore = await width()
+    const corner = await viewport.boundingBox()
+    if (!corner) throw new Error('The Hub diagram is not shown')
+    await page.mouse.move(corner.x + 4, corner.y + 4)
+    await page.mouse.wheel(0, -100)
+    await expect.poll(width).toBeGreaterThan(widthBefore)
+
+    const transformBefore = await stage.evaluate((element) => element.style.transform)
+    await drag(page, corner.x + 4, corner.y + 4)
+    await expect
+        .poll(() => stage.evaluate((element) => element.style.transform))
+        .not.toBe(transformBefore)
+}
+
+/** The editor's diagram of the selected element zooms and pans (joint 002 FR-017). */
+async function checkEditorDiagram(page: Page): Promise<void> {
+    const svg = page.locator('svg[id^="mermaid_"]')
+    await expect(svg.locator('#svg-pan-zoom-controls')).toBeVisible()
+    const view = svg.locator('g.svg-pan-zoom_viewport')
+    const transform = () =>
+        view.evaluate(
+            (element) => `${element.getAttribute('transform')} ${element.style.transform}`,
+        )
+
+    const center = await svg.boundingBox()
+    if (!center) throw new Error('The editor diagram is not shown')
+    const x = center.x + center.width / 2
+    const y = center.y + center.height / 2
+    const beforeZoom = await transform()
+    await page.mouse.move(x, y)
+    await page.mouse.wheel(0, -100)
+    await expect.poll(transform).not.toBe(beforeZoom)
+
+    const beforePan = await transform()
+    await drag(page, x, y)
+    await expect.poll(transform).not.toBe(beforePan)
+}
+
+async function drag(page: Page, x: number, y: number): Promise<void> {
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 40, y + 30, { steps: 5 })
+    await page.mouse.up()
 }
 
 function treeItem(page: Page, label: string) {
