@@ -1,20 +1,17 @@
 // Package check of spec 007 (FR-002, FR-003, FR-016; contracts/package-rules.md, research R2).
 //
-//   node scripts/check-packages.mjs                   check, exit code 1 on any error
-//   node scripts/check-packages.mjs --write-baseline  write package-baseline.json
+//   node scripts/check-packages.mjs   check, exit code 1 on any error
 //
 // Every import and re-export of the .ts/.tsx files in src/, packages/ and platforms/ (tests
 // included) is resolved with the TypeScript compiler API. An import into another package is a
 // violation unless the dependency table allows it, the importer declares the target and the
-// import uses the target's public entry. Known violations are listed in package-baseline.json;
-// new violations and entries that no longer occur fail.
+// import uses the target's public entry.
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
 
 const PACKAGE_SCOPE = '@vitruv-tools/devwebhub-'
-const BASELINE_FILE = 'package-baseline.json'
 const WORKSPACE_FOLDERS = ['packages', 'platforms']
 const SOURCE_FOLDERS = ['src', ...WORKSPACE_FOLDERS]
 const SKIPPED_FOLDERS = new Set(['node_modules', 'dist', 'coverage'])
@@ -30,7 +27,7 @@ const PLATFORM_DEPENDENCIES = [
 ]
 
 // Allowed internal dependencies (contracts/package-rules.md). Platforms are the workspaces in
-// platforms/ and the folder-mapped editor and hub; the assembly may depend on everything.
+// platforms/; the assembly (the rest of src/) may depend on everything.
 const ALLOWED = {
     'ui-common': [],
     model: ['ui-common'],
@@ -40,12 +37,6 @@ const ALLOWED = {
     shell: ['ui-common', 'model', 'api-client'],
 }
 
-// folder-mapping:start (move PRs may change this block in their import commit)
-const FOLDER_MAPPING = [
-    // Empty since PR 4.2: every file belongs to its workspace; the rest of src/ is the assembly.
-]
-const MAPPED_PLATFORMS = []
-// folder-mapping:end
 const TEST_HELPER = 'src/test-helper/'
 
 const toPosix = (file) => file.split(path.sep).join('/')
@@ -121,12 +112,9 @@ function createModel(root) {
     const ownerOf = (file) => {
         const workspace = workspaceOfFile(file)
         if (workspace) return { name: workspace.folder, workspace }
-        if (!file.startsWith('src/')) return undefined
-        const mapped = FOLDER_MAPPING.find(([prefix]) => file.startsWith(prefix))
-        return { name: mapped ? mapped[1] : ASSEMBLY }
+        return file.startsWith('src/') ? { name: ASSEMBLY } : undefined
     }
     const isPlatform = (name) =>
-        MAPPED_PLATFORMS.includes(name) ||
         workspaces.some((workspace) => workspace.folder === name && workspace.isPlatform)
     const allowedTargets = (name) => {
         if (name === ASSEMBLY) return undefined // everything
@@ -177,8 +165,7 @@ function reasonsFor(importer, owner, resolved, targetOwner, model) {
         reasons.push('not allowed by the dependency table')
     const target = targetOwner.workspace
     if (target) {
-        // Declared dependencies and public entry points need the target's manifest, so they
-        // apply once the target is a workspace (package rules, "Folder mapping").
+        // Only a workspace has a manifest and a public entry; the assembly has the table alone.
         if (!model.declaredBy(owner).has(target.name)) {
             reasons.push(
                 `${target.name} is not declared in ${owner.workspace?.manifestPath ?? 'package.json'}`,
@@ -238,9 +225,9 @@ const byKey = (a, b) => (entryKey(a) < entryKey(b) ? -1 : entryKey(a) > entryKey
 /**
  * Checks the package rules below `root`.
  *
- * @param {{ root: string, baseline?: { importer: string, target: string }[] }} input
+ * @param {{ root: string }} input
  */
-export function checkPackages({ root, baseline = [] }) {
+export function checkPackages({ root }) {
     const options = readCompilerOptions(root)
     const model = createModel(root)
     const found = new Map()
@@ -272,42 +259,22 @@ export function checkPackages({ root, baseline = [] }) {
         }
     }
     const violations = [...found.values()].sort(byKey)
-    const baselineKeys = new Set(baseline.map(entryKey))
-    const newViolations = violations.filter((violation) => !baselineKeys.has(entryKey(violation)))
-    const staleEntries = baseline.filter((entry) => !found.has(entryKey(entry)))
     const manifestErrors = checkManifests(model)
     const entryErrors = checkEntries(root, model)
     return {
         violations,
-        newViolations,
-        staleEntries,
         manifestErrors,
         entryErrors,
-        ok:
-            newViolations.length === 0 &&
-            staleEntries.length === 0 &&
-            manifestErrors.length === 0 &&
-            entryErrors.length === 0,
+        ok: violations.length === 0 && manifestErrors.length === 0 && entryErrors.length === 0,
     }
 }
 
 /** Formats the errors of a check result, one line each. */
-export function formatReport({
-    violations,
-    newViolations,
-    staleEntries,
-    manifestErrors,
-    entryErrors = [],
-}) {
+export function formatReport({ violations, manifestErrors, entryErrors = [] }) {
     const lines = []
-    for (const v of newViolations) {
+    for (const v of violations) {
         lines.push(
             `${v.importerPackage} → ${v.targetPackage}: ${v.importer} imports ${v.target} (${v.reasons.join('; ')})`,
-        )
-    }
-    for (const entry of staleEntries) {
-        lines.push(
-            `stale baseline entry: ${entry.importer} no longer imports ${entry.target}; remove it from ${BASELINE_FILE}`,
         )
     }
     for (const e of manifestErrors) {
@@ -316,23 +283,12 @@ export function formatReport({
         )
     }
     for (const e of entryErrors) lines.push(`${e.manifest}: ${e.problem}`)
-    const known = violations.length - newViolations.length
-    lines.push(`${lines.length} error(s); ${known} known violation(s) in ${BASELINE_FILE}`)
+    lines.push(`${lines.length} error(s)`)
     return lines.join('\n')
 }
 
 function main() {
-    const root = process.cwd()
-    const baselineFile = path.join(root, BASELINE_FILE)
-    if (process.argv.includes('--write-baseline')) {
-        const { violations } = checkPackages({ root })
-        const entries = violations.map(({ importer, target }) => ({ importer, target }))
-        fs.writeFileSync(baselineFile, `${JSON.stringify(entries, null, 4)}\n`)
-        console.log(`Wrote ${entries.length} entries to ${BASELINE_FILE}`)
-        return
-    }
-    const baseline = fs.existsSync(baselineFile) ? readJson(baselineFile) : []
-    const result = checkPackages({ root, baseline })
+    const result = checkPackages({ root: process.cwd() })
     console.log(formatReport(result))
     if (!result.ok) process.exitCode = 1
 }

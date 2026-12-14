@@ -1,5 +1,4 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
 import { checkMoveCommits, type MoveCommit } from './check-move-commits.mjs'
 
 // Spec 007 research R3: a pull request of kind "move" has a scaffold, a rename-only and an
@@ -163,39 +162,24 @@ describe('check-move-commits', () => {
         ])
     })
 
-    it('accepts dependency fields, lock file, baseline and folder mapping only', () => {
-        const mapping = (folders: string) =>
-            `const A = 1\n// folder-mapping:start\nconst FOLDER_MAPPING = [${folders}]\n// folder-mapping:end\n`
+    it('accepts dependency fields and the lock file only', () => {
         const allowed = commit('imports', [
             edit('packages/model/package.json', manifest({}), manifest({ x: '*' }), [], [4]),
             edit('package-lock.json', '{}', '{ }', [1], [1]),
-            edit('package-baseline.json', '[]', '[ ]', [1], [1]),
-            edit('scripts/check-packages.mjs', mapping("'a', 'b'"), mapping("'a'"), [3], [3]),
         ])
         expect(checkMoveCommits([scaffold, move, allowed])).toEqual([])
 
         const notAllowed = commit('imports', [
             edit('packages/model/package.json', manifest({}), manifest({}, '1.0.0'), [3], [3]),
-            edit('scripts/check-packages.mjs', mapping("'a'"), mapping("'a'") + 'x\n', [], [5]),
+            edit('scripts/check-packages.mjs', 'const A = 1\n', 'const A = 2\n', [1], [1]),
+            edit('package-baseline.json', '[]', '[ ]', [1], [1]),
             edit('README.md', 'a\n', 'b\n', [1], [1]),
         ])
         expect(checkMoveCommits([scaffold, move, notAllowed])).toEqual([
             expect.stringContaining('packages/model/package.json'),
             expect.stringContaining('scripts/check-packages.mjs'),
+            expect.stringContaining('package-baseline.json'),
             expect.stringContaining('README.md'),
         ])
-    })
-
-    it('accepts a folder mapping change in the real check-packages.mjs', () => {
-        // The marker lines of the real file carry a comment after the marker.
-        const before = readFileSync('scripts/check-packages.mjs', 'utf8').replace(/\r\n/g, '\n')
-        const after = before.replace(
-            'const FOLDER_MAPPING = [\n',
-            "const FOLDER_MAPPING = [\n    ['src/new/', 'shell'],\n",
-        )
-        expect(after).not.toBe(before)
-        const line = after.split('\n').indexOf("    ['src/new/', 'shell'],") + 1
-        const change = edit('scripts/check-packages.mjs', before, after, [], [line])
-        expect(checkMoveCommits([scaffold, move, commit('imports', [change])])).toEqual([])
     })
 })

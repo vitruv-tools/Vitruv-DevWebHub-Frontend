@@ -1,4 +1,6 @@
 // @vitest-environment node
+import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { checkPackages, formatReport } from './check-packages.mjs'
 
@@ -6,7 +8,6 @@ import { checkPackages, formatReport } from './check-packages.mjs'
 // check-packages-fixtures/ is one import case.
 const root = path.join(import.meta.dirname, 'check-packages-fixtures')
 const HUB = 'platforms/hub/src'
-const EDITOR_THING = 'platforms/editor/src/editor-thing.ts'
 
 type Violation = {
     importer: string
@@ -15,7 +16,7 @@ type Violation = {
     targetPackage: string
 }
 
-const result = checkPackages({ root, baseline: [] })
+const result = checkPackages({ root })
 const violationsOf = (importer: string): Violation[] =>
     result.violations.filter((violation: Violation) => violation.importer === importer)
 
@@ -46,7 +47,7 @@ describe('check-packages', () => {
         const violations = violationsOf(importer)
         expect(violations).toHaveLength(1)
         expect(violations[0]).toMatchObject({ importerPackage, targetPackage })
-        expect(formatReport({ ...result, newViolations: violations })).toContain(
+        expect(formatReport({ ...result, violations })).toContain(
             `${importerPackage} → ${targetPackage}`,
         )
     })
@@ -91,7 +92,7 @@ describe('check-packages', () => {
                 problem: expect.stringContaining('exports must be'),
             },
         ])
-        expect(formatReport({ ...result, newViolations: [], staleEntries: [] })).toContain(
+        expect(formatReport({ ...result, violations: [] })).toContain(
             'packages/visualization/package.json: exports must be',
         )
     })
@@ -107,47 +108,48 @@ describe('check-packages', () => {
         ])
     })
 
-    describe('baseline', () => {
-        const entries = (): { importer: string; target: string }[] =>
-            result.violations.map(({ importer, target }: Violation) => ({ importer, target }))
-        const known = { importer: `${HUB}/relative-into-package.ts`, target: EDITOR_THING }
+    it('fails on any error and counts each one in the report', () => {
+        const errors =
+            result.violations.length + result.manifestErrors.length + result.entryErrors.length
+        expect(result.ok).toBe(false)
+        expect(formatReport(result).split('\n').at(-1)).toBe(`${errors} error(s)`)
+    })
 
-        it('reports every violation as new without a baseline', () => {
-            expect(result.newViolations).toHaveLength(result.violations.length)
-            expect(result.ok).toBe(false)
+    describe('a tree whose only error is one import', () => {
+        // One violation alone fails the check; there is no list of known violations.
+        const checkTree = (rootDependencies: Record<string, string>) => {
+            const tree = fs.mkdtempSync(path.join(os.tmpdir(), 'check-packages-'))
+            const write = (file: string, text: string) => {
+                fs.mkdirSync(path.dirname(path.join(tree, file)), { recursive: true })
+                fs.writeFileSync(path.join(tree, file), text)
+            }
+            const json = (value: object) => JSON.stringify(value)
+            try {
+                write('package.json', json({ name: 'tree', dependencies: rootDependencies }))
+                write('tsconfig.app.json', json({ compilerOptions: { module: 'ESNext' } }))
+                write(
+                    'packages/model/package.json',
+                    json({ name: MODEL, exports: { '.': './src/index.ts' } }),
+                )
+                write('packages/model/src/index.ts', 'export const model = 1\n')
+                write('src/main.ts', `import { model } from '${MODEL}'\nexport const m = model\n`)
+                return checkPackages({ root: tree })
+            } finally {
+                fs.rmSync(tree, { recursive: true, force: true })
+            }
+        }
+        const MODEL = '@vitruv-tools/devwebhub-model'
+
+        it('passes once the import is declared', () => {
+            expect(checkTree({ [MODEL]: '*' })).toMatchObject({ violations: [], ok: true })
         })
 
-        it('passes a violation listed in the baseline', () => {
-            const withBaseline = checkPackages({ root, baseline: entries() })
-            expect(withBaseline.newViolations).toEqual([])
-            expect(withBaseline.staleEntries).toEqual([])
-            expect(withBaseline.manifestErrors).toHaveLength(1)
-        })
-
-        it('fails a new violation that the baseline does not list', () => {
-            const baseline = entries().filter((entry) => entry.importer !== known.importer)
-            const checked = checkPackages({ root, baseline })
-            expect(checked.newViolations).toMatchObject([known])
+        it('fails while the import is undeclared', () => {
+            const checked = checkTree({})
+            expect(checked.violations).toMatchObject([{ importer: 'src/main.ts' }])
+            expect(checked.manifestErrors).toEqual([])
+            expect(checked.entryErrors).toEqual([])
             expect(checked.ok).toBe(false)
-        })
-
-        it('fails an entry that no longer occurs', () => {
-            const stale = { importer: `${HUB}/package-name-import.ts`, target: known.target }
-            const checked = checkPackages({ root, baseline: [...entries(), stale] })
-            expect(checked.newViolations).toEqual([])
-            expect(checked.staleEntries).toEqual([stale])
-            expect(checked.ok).toBe(false)
-        })
-
-        it('fails a swapped import as a new and a stale entry', () => {
-            const swapped = { ...known, target: 'platforms/editor/src/index.ts' }
-            const baseline = [
-                ...entries().filter((entry) => entry.importer !== known.importer),
-                swapped,
-            ]
-            const checked = checkPackages({ root, baseline })
-            expect(checked.newViolations).toMatchObject([known])
-            expect(checked.staleEntries).toEqual([swapped])
         })
     })
 })

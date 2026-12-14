@@ -5,8 +5,8 @@
 // A move PR has three commits: (1) scaffold: only new package.json, tsconfig.json and an empty
 // src/index.ts of the new package, the dependency fields of the root package.json,
 // package-lock.json and sonar-project.properties; (2) renames only, with 100 % similarity; (3) only
-// import and export statements, whole vi.mock calls, package.json dependency fields,
-// package-lock.json, package-baseline.json and the folder mapping of scripts/check-packages.mjs.
+// import and export statements, whole vi.mock calls, package.json dependency fields and
+// package-lock.json.
 // A fourth, leading commit may add or change tests (*.test.ts, *.test.tsx, src/test-helper/**).
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
@@ -19,14 +19,11 @@ import ts from 'typescript'
  */
 
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies']
-const FREE_FILES = new Set(['package-lock.json', 'package-baseline.json'])
-const PACKAGE_CHECK = 'scripts/check-packages.mjs'
+const FREE_FILES = new Set(['package-lock.json'])
 const SCAFFOLD_FILES =
     /^(packages|platforms)\/[^/]+\/(package\.json|tsconfig\.json|src\/index\.ts)$/
 // Configuration that names moved paths (research R3), e.g. the Sonar resourceKey.
 const SCAFFOLD_CONFIG = new Set(['package-lock.json', 'sonar-project.properties'])
-// The marker lines may continue with a comment, as in scripts/check-packages.mjs.
-const MAPPING_BLOCK = /\/\/ folder-mapping:start[^\n]*\n[\s\S]*?\/\/ folder-mapping:end[^\n]*\n/
 
 const isTestOnly = (path) => /\.test\.tsx?$/.test(path) || path.startsWith('src/test-helper/')
 const label = (commit) => `${commit.sha.slice(0, 7)} "${commit.subject}"`
@@ -102,11 +99,6 @@ function importCommitProblems(change) {
         return withoutDependencies(change.before) === withoutDependencies(change.after)
             ? []
             : [`${path}: changes outside the dependency fields`]
-    }
-    if (path === PACKAGE_CHECK) {
-        return change.before.replace(MAPPING_BLOCK, '') === change.after.replace(MAPPING_BLOCK, '')
-            ? []
-            : [`${path}: changes outside the folder mapping`]
     }
     if (!/\.tsx?$/.test(path)) return [`${path}: not allowed in the import commit`]
     const problems = []
