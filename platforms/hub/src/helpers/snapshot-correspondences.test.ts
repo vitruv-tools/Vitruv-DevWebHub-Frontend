@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { StructuredResource } from '@vitruv-tools/devwebhub-model'
-import type { InconsistencyContext, ModelElementNode } from '../types/open-inconsistency.ts'
+import type { ModelElementNode, StructuredResource } from '@vitruv-tools/devwebhub-model'
+import type { InconsistencyContext } from '../types/open-inconsistency.ts'
 import {
     buildInferredCorrespondencePairs,
     linkedResourceIdsFor,
