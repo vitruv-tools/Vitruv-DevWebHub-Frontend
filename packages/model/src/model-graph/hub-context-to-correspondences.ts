@@ -20,7 +20,9 @@ export function hubContextToCorrespondences(
         const target = findElement(nodesById.get(edge.targetId), graph.elements)
         if (!source || !target || source.id === target.id) continue
 
-        const key = [source.id, target.id].sort().join('|')
+        // The same key for both directions; code-unit order, as ids are compared, not shown.
+        const key =
+            source.id < target.id ? `${source.id}|${target.id}` : `${target.id}|${source.id}`
         if (seen.has(key)) continue
         seen.add(key)
 
