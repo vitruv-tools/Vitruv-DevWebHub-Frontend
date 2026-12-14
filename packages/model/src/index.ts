@@ -32,6 +32,7 @@ export type {
     ModelGraph,
     ModelReference,
 } from './model-graph/model-graph.ts'
+export { hubContextToCorrespondences } from './model-graph/hub-context-to-correspondences.ts'
 export { structuredToModelGraph } from './model-graph/structured-to-model-graph.ts'
 export type { InputError, InputErrorSeverity } from './types/error.ts'
 export type { CorrespondenceEdge, ModelElementNode } from './types/inconsistency-context.ts'
