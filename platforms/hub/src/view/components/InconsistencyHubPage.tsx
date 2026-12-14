@@ -215,6 +215,13 @@ export function InconsistencyHubPage() {
         }
     }
 
+    function clearSelection() {
+        setSelected(null)
+        setAnswerOpen(false)
+        setCommentDialogOpen(false)
+        setPendingAnswer(null)
+    }
+
     useAddressedItem({
         client,
         items,
@@ -224,12 +231,7 @@ export function InconsistencyHubPage() {
         reloadItems,
         selectedId: selected?.id,
         select: (item) => void selectInconsistency(item),
-        clearSelection: () => {
-            setSelected(null)
-            setAnswerOpen(false)
-            setCommentDialogOpen(false)
-            setPendingAnswer(null)
-        },
+        clearSelection,
     })
 
     function handleInteractionChosen(responseJson: string) {
@@ -354,10 +356,7 @@ export function InconsistencyHubPage() {
 
     // Drop the selection during render once it is filtered out of the visible list.
     if (keepSelectedIfVisible(selected, visibleItems) !== selected) {
-        setSelected(null)
-        setAnswerOpen(false)
-        setCommentDialogOpen(false)
-        setPendingAnswer(null)
+        clearSelection()
     }
 
     const metaLine = useMemo(() => {
