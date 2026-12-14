@@ -2,12 +2,14 @@ import React, { useEffect, useId, useMemo, useRef } from 'react'
 import mermaid from 'mermaid'
 import svgPanZoom from 'svg-pan-zoom'
 import { isNil } from '@vitruv-tools/devwebhub-ui-common'
-import { type StructuredResource, structuredToModelGraph } from '@vitruv-tools/devwebhub-model'
+import type { ModelGraph } from '@vitruv-tools/devwebhub-model'
 import { ModelGraphToMermaidConverter } from './model-graph-to-mermaid-converter.ts'
 import { useTheme } from '@mui/material'
 
 type MermaidDiagramProps = {
-    structuredResource: StructuredResource
+    graph: ModelGraph
+    /** Elements to start from; default: the elements without a parent. */
+    startIds?: string[]
 }
 
 type ViewState = {
@@ -21,14 +23,10 @@ type ViewState = {
 /**
  * Editor Mermaid diagram with svg-pan-zoom. Unchanged from the original editor pipeline.
  */
-export function Mermaid({ structuredResource }: MermaidDiagramProps) {
+export function Mermaid({ graph, startIds }: MermaidDiagramProps) {
     const code = useMemo(
-        () =>
-            new ModelGraphToMermaidConverter().convert(
-                structuredToModelGraph([structuredResource]),
-                [structuredResource.id],
-            ),
-        [structuredResource],
+        () => new ModelGraphToMermaidConverter().convert(graph, startIds),
+        [graph, startIds],
     )
 
     const id = useId().replace(/:/g, '_')

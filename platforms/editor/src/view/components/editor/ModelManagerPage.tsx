@@ -14,13 +14,14 @@ import { useTreeNodes } from '../../hooks/useTreeNodes.ts'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
 import ListItemText from '@mui/material/ListItemText'
 import DeleteIcon from '@mui/icons-material/Delete'
-import { CustomTreeView, Mermaid } from '@vitruv-tools/devwebhub-visualization'
+import { CustomTreeView, ModelGraphView } from '@vitruv-tools/devwebhub-visualization'
 import {
     getTypesToStructuresResources,
     type Vsum,
     type VsumDto,
     EcoreModelApiToStructuredConverter,
     type ApiEcoreModelPackage,
+    structuredToModelGraph,
 } from '@vitruv-tools/devwebhub-model'
 import {
     ALLOW_MULTIPLE_SELECTED_OBJECTS,
@@ -110,6 +111,18 @@ export function ModelManagerPage() {
     const selectedResource = useMemo(
         () => viewLogic.allStructuredResources.find((it) => it.id === selectedResourceId),
         [viewLogic.allStructuredResources, selectedResourceId],
+    )
+
+    /** The diagram starts from the selected element. */
+    const diagram = useMemo(
+        () =>
+            isNil(selectedResource)
+                ? undefined
+                : {
+                      graph: structuredToModelGraph([selectedResource]),
+                      startIds: [selectedResource.id],
+                  },
+        [selectedResource],
     )
 
     async function handleOpenView(
@@ -391,8 +404,8 @@ export function ModelManagerPage() {
                     cell22={
                         <ColumnLayout>
                             <BaseFrame>
-                                {isNotNil(selectedResource) && (
-                                    <Mermaid structuredResource={selectedResource} />
+                                {isNotNil(diagram) && (
+                                    <ModelGraphView renderer="mermaid-class-diagram" {...diagram} />
                                 )}
                             </BaseFrame>
                         </ColumnLayout>

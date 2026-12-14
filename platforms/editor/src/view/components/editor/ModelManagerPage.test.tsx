@@ -21,7 +21,7 @@ vi.mock('@vitruv-tools/devwebhub-visualization', async () => ({
     ...(await vi.importActual<typeof import('@vitruv-tools/devwebhub-visualization')>(
         '@vitruv-tools/devwebhub-visualization',
     )),
-    Mermaid: () => <div>diagram</div>,
+    ModelGraphView: () => <div>diagram</div>,
 }))
 
 const json = (body: unknown) =>
