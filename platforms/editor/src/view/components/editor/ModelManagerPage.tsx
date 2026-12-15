@@ -133,7 +133,7 @@ export function ModelManagerPage() {
         const { data } = await client.GET('/api/v1/metamodels/{name}/ecore-models', {
             params: { path: { name: vsumDto.metamodelName } },
         })
-        // The OpenAPI file declares a string; the server sends this array.
+        // The OpenAPI file declares free-form objects: the XML of the .ecore files as JSON.
         const apiEcoreModelPackages = data as unknown as ApiEcoreModelPackage[]
 
         const ecoreModels = apiEcoreModelPackages.map((it) =>

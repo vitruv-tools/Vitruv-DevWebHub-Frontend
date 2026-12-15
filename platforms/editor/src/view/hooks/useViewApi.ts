@@ -19,8 +19,7 @@ export function useViewApi(client: ApiClient) {
         const { data } = await client.POST('/api/v1/views', {
             body: { vsumId, selectorId, selectedObjectIds },
         })
-        // The OpenAPI file declares a string; the server sends this object.
-        return data as unknown as { id: string; resourceSet: any }
+        return data!
     }
 
     async function commit(viewId: string, resourceSet: any) {
@@ -34,7 +33,7 @@ export function useViewApi(client: ApiClient) {
         const { data } = await client.POST('/api/v1/views/{viewId}/apply-update', {
             params: { path: { viewId } },
         })
-        return data as any
+        return data!
     }
 
     async function closeView(viewId: string) {
