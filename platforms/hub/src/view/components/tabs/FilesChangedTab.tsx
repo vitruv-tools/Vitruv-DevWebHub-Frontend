@@ -92,7 +92,7 @@ async function loadHubModel(
     const { data } = await client.GET('/api/v1/metamodels/{name}/ecore-models', {
         params: { path: { name: metamodel } },
     })
-    // The OpenAPI file declares a string, but the server sends the packages as a JSON array.
+    // The OpenAPI file declares free-form objects: the XML of the .ecore files as JSON.
     const apiEcoreModelPackages = data as unknown as ApiEcoreModelPackage[]
     const ecoreModels = apiEcoreModelPackages.map((pkg) =>
         new EcoreModelApiToStructuredConverter().convert(pkg),
