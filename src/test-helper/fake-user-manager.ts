@@ -25,6 +25,9 @@ export class FakeUserManager {
         removeUserUnloaded: (handler: () => void) => this.handlers.unloaded.delete(handler),
         addAccessTokenExpired: (handler: () => void) => this.handlers.expired.add(handler),
         removeAccessTokenExpired: (handler: () => void) => this.handlers.expired.delete(handler),
+        // The library also (re)arms or stops its token timers here.
+        load: vi.fn(async (user: User) => this.raise('loaded', user)),
+        unload: vi.fn(async () => this.raise('unloaded')),
     }
 
     getUser = vi.fn(async () => this.stored)

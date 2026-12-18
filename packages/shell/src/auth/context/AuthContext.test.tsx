@@ -343,3 +343,166 @@ describe('sign-in redirect and callback (joint 001 FR-026)', () => {
         expect(manager.signinRedirect).toHaveBeenCalledWith({ state: '/' })
     })
 })
+
+describe('several tabs share the stored user', () => {
+    const userKey = 'oidc.user:http://localhost:7668/realms/methodologist:devwebhub-frontend'
+
+    /** Another tab stores `user` (or removes it): the browser sends this tab a storage event. */
+    function otherTabStores(user: User | null, key: string | null = userKey) {
+        manager.stored = user
+        act(() => {
+            globalThis.dispatchEvent(
+                new StorageEvent('storage', {
+                    key,
+                    newValue: user ? '{}' : null,
+                    storageArea: localStorage,
+                }),
+            )
+        })
+    }
+
+    let reload: ReturnType<typeof vi.fn>
+
+    beforeEach(() => {
+        manager = new FakeUserManager()
+        reload = vi.fn()
+        vi.stubGlobal('location', { ...globalThis.location, reload })
+    })
+
+    afterEach(() => {
+        vi.unstubAllGlobals()
+    })
+
+    it('takes the token that another tab renewed', async () => {
+        manager.stored = fakeUser()
+        const auth = await renderProvider()
+
+        const renewed = fakeUser({}, { accessToken: 'access-2' })
+        otherTabStores(renewed)
+
+        await waitFor(() => expect(auth.current!.getAccessToken()).toBe('access-2'))
+        expect(manager.events.load).toHaveBeenCalledWith(renewed)
+        expect(reload).not.toHaveBeenCalled()
+    })
+
+    it('shows that another tab signed out and signs in again only when asked', async () => {
+        manager.stored = fakeUser()
+        renderRoutes('/editor')
+        expect(await screen.findByText('At /editor')).toBeTruthy()
+
+        otherTabStores(null)
+
+        expect(await screen.findByText(/signed out in another tab/)).toBeTruthy()
+        expect(screen.queryByText(/^At /)).toBeNull()
+        expect(manager.events.unload).toHaveBeenCalled()
+        expect(manager.signinRedirect).not.toHaveBeenCalled()
+
+        act(() => screen.getByRole('button', { name: 'Sign in again' }).click())
+        expect(manager.signinRedirect).toHaveBeenCalledWith({ state: '/editor' })
+        expect(manager.signinRedirect).toHaveBeenCalledOnce()
+    })
+
+    it('reloads when another tab signs in as someone else', async () => {
+        manager.stored = fakeUser()
+        await renderProvider()
+
+        otherTabStores(fakeUser({ sub: 'sub-grace', email: 'grace@example.org' }))
+
+        await waitFor(() => expect(reload).toHaveBeenCalledOnce())
+    })
+
+    it('reloads when another tab signs in after this tab was signed out', async () => {
+        await renderProvider()
+
+        otherTabStores(fakeUser())
+
+        await waitFor(() => expect(reload).toHaveBeenCalledOnce())
+    })
+
+    it('stays signed out when a renewal in flight stores the user after another tab signed out', async () => {
+        manager.stored = fakeUser()
+        renderRoutes('/editor')
+        expect(await screen.findByText('At /editor')).toBeTruthy()
+        otherTabStores(null)
+        expect(await screen.findByText(/signed out in another tab/)).toBeTruthy()
+
+        // The library stores the renewed user and raises userLoaded.
+        act(() => manager.load(fakeUser({}, { accessToken: 'access-2' })))
+
+        await waitFor(() => expect(manager.removeUser).toHaveBeenCalled())
+        expect(manager.stored).toBeNull()
+        expect(screen.getByText(/signed out in another tab/)).toBeTruthy()
+        expect(screen.queryByText(/^At /)).toBeNull()
+    })
+
+    it('ignores other tabs and drops a renewed user while it leaves for Keycloak', async () => {
+        manager.stored = fakeUser()
+        renderRoutes('/editor')
+        expect(await screen.findByText('At /editor')).toBeTruthy()
+        act(() => screen.getByRole('button', { name: 'Sign out' }).click())
+        await waitFor(() => expect(manager.signoutRedirect).toHaveBeenCalled())
+
+        // Another tab renewed in the meantime, and so did this tab.
+        otherTabStores(fakeUser({}, { accessToken: 'access-2' }))
+        act(() => manager.load(fakeUser({}, { accessToken: 'access-3' })))
+
+        await waitFor(() => expect(manager.removeUser).toHaveBeenCalledTimes(2))
+        expect(reload).not.toHaveBeenCalled()
+        expect(manager.signinRedirect).not.toHaveBeenCalled()
+    })
+
+    it('takes what another tab stored while this tab was loading, without reloading', async () => {
+        let finishLoading = (_user: User | null) => undefined as void
+        manager.getUser.mockImplementationOnce(
+            () => new Promise<User | null>((resolve) => (finishLoading = resolve)),
+        )
+        const authRef: { current?: AuthContextValue } = {}
+        render(
+            <AuthProvider userManager={manager as unknown as UserManager}>
+                <Probe report={(auth) => (authRef.current = auth)} />
+            </AuthProvider>,
+        )
+
+        otherTabStores(fakeUser({}, { accessToken: 'access-2' }))
+        await act(async () => finishLoading(fakeUser()))
+
+        await waitFor(() => expect(authRef.current!.getAccessToken()).toBe('access-2'))
+        expect(reload).not.toHaveBeenCalled()
+    })
+
+    it('notices a sign-out in another tab while this tab was loading', async () => {
+        let finishLoading = (_user: User | null) => undefined as void
+        manager.getUser.mockImplementationOnce(
+            () => new Promise<User | null>((resolve) => (finishLoading = resolve)),
+        )
+        renderRoutes('/editor')
+
+        otherTabStores(null)
+        await act(async () => finishLoading(fakeUser()))
+
+        expect(await screen.findByText(/signed out in another tab/)).toBeTruthy()
+        expect(screen.queryByText(/^At /)).toBeNull()
+    })
+
+    it('treats clearing localStorage in another tab as a sign-out', async () => {
+        manager.stored = fakeUser()
+        renderRoutes('/editor')
+        expect(await screen.findByText('At /editor')).toBeTruthy()
+
+        otherTabStores(null, null)
+
+        expect(await screen.findByText(/signed out in another tab/)).toBeTruthy()
+    })
+
+    it('ignores other keys of localStorage', async () => {
+        manager.stored = fakeUser()
+        await renderProvider()
+        manager.getUser.mockClear()
+
+        otherTabStores(fakeUser({ sub: 'sub-grace' }), 'profile.token.ada')
+
+        await new Promise((resolve) => setTimeout(resolve, 20))
+        expect(manager.getUser).not.toHaveBeenCalled()
+        expect(reload).not.toHaveBeenCalled()
+    })
+})
