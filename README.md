@@ -40,13 +40,14 @@ npm run build
 
 `packages/api-client/openapi/VitruviusServer-openapi.yaml` is a copy of the backend's OpenAPI file; line 1 names the backend commit. `dev`, `build` and the test scripts generate its types first (`npm run api:generate`). To take a newer backend version, run `npm run api:sync -- <branch, tag or commit>`; never edit the copy, the CI job `api-contract` compares it with the backend.
 
-## Environment (`.env`)
+## Environment (`.env`, `.env.development`)
 
-| Variable                               | Purpose                                              |
-| -------------------------------------- | ---------------------------------------------------- |
-| `VITE_VITRUVIUS_SERVER_BASE_URL`       | Server API (`auto` = same host, port 8000)           |
-| `VITE_AUTH_API_BASE_URL`               | Methodologist auth (default `http://localhost:9811`) |
-| `VITE_ALLOW_MULTIPLE_SELECTED_OBJECTS` | Multi-select when opening a view                     |
+| Variable                               | Purpose                                                                                  |
+| -------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `VITE_VITRUVIUS_SERVER_BASE_URL`       | Server API (`auto` = same host, port 8000)                                               |
+| `VITE_OIDC_AUTHORITY`                  | Keycloak realm of the sign-in; development: `http://localhost:7668/realms/methodologist` |
+| `VITE_OIDC_CLIENT_ID`                  | Client in that realm (default `devwebhub-frontend`)                                      |
+| `VITE_ALLOW_MULTIPLE_SELECTED_OBJECTS` | Multi-select when opening a view                                                         |
 
 ## Auth
 

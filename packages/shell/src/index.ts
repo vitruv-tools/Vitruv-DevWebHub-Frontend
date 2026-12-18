@@ -16,6 +16,7 @@ export { NotFoundPage } from './layout/NotFoundPage.tsx'
 export { VsumPicker } from './vsum-picker/VsumPicker.tsx'
 export {
     ALLOW_MULTIPLE_SELECTED_OBJECTS,
-    AUTH_API_BASE_URL,
+    OIDC_AUTHORITY,
+    OIDC_CLIENT_ID,
     VITRUVIUS_SERVER_BASE_URL,
 } from './base.ts'
