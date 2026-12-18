@@ -57,9 +57,13 @@ export function AuthProvider({ children, userManager = getUserManager() }: Props
     const [oidcUser, setOidcUser] = useState<User | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [isSigningOut, setIsSigningOut] = useState(false)
+    const [signedOutInOtherTab, setSignedOutInOtherTab] = useState(false)
     const latestUser = useRef<User | null>(null)
     const renewal = useRef<Promise<User | null> | undefined>(undefined)
     const callback = useRef<Promise<string> | undefined>(undefined)
+    // Set once this page signs out (here or in another tab) and while it leaves for Keycloak.
+    const signedOut = useRef(false)
+    const signingOut = useRef(false)
 
     // Renews with the refresh token. If Keycloak refuses it (e.g. the session ended), the user is
     // signed out; without an answer (offline, timeout) the user stays, and the renewal is retried
@@ -81,7 +85,14 @@ export function AuthProvider({ children, userManager = getUserManager() }: Props
 
     useEffect(() => {
         let active = true
+        let loaded = false
+        let missedStorage = false
         const show = (user: User | null) => {
+            // A renewal that was under way stores the user again; this page stays signed out.
+            if (user && signedOut.current) {
+                void userManager.removeUser()
+                return
+            }
             latestUser.current = user
             if (active) setOidcUser(user)
         }
@@ -97,11 +108,37 @@ export function AuthProvider({ children, userManager = getUserManager() }: Props
         const onPageShow = (event: PageTransitionEvent) => {
             if (event.persisted) globalThis.location.reload()
         }
+        // Tabs share the stored user. A token renewed in another tab is taken over. After a
+        // sign-out there, this tab waits to be asked: signing in at once could reach Keycloak
+        // before the sign-out does and keep the session. A sign-in there reloads this tab, so no
+        // page keeps the state of another user.
+        // Events during the first load are taken up once it is done.
+        const followOtherTabs = () => {
+            void userManager.getUser().then((user) => {
+                if (!active || signingOut.current) return
+                const shown = latestUser.current
+                if (user && shown?.profile.sub === user.profile.sub) {
+                    void userManager.events.load(user)
+                } else if (user) {
+                    globalThis.location.reload()
+                } else if (shown) {
+                    signedOut.current = true
+                    setSignedOutInOtherTab(true)
+                    void userManager.events.unload()
+                }
+            })
+        }
+        const onStorage = (event: StorageEvent) => {
+            if (event.key !== null && !event.key.startsWith('oidc.user:')) return
+            if (loaded) followOtherTabs()
+            else missedStorage = true
+        }
         userManager.events.addUserLoaded(show)
         userManager.events.addUserUnloaded(onUnloaded)
         userManager.events.addAccessTokenExpired(onExpired)
         globalThis.addEventListener('online', onOnline)
         globalThis.addEventListener('pageshow', onPageShow)
+        globalThis.addEventListener('storage', onStorage)
 
         removeOldSignIn()
         // Drops the request state of sign-ins that never came back (older than 15 minutes).
@@ -109,7 +146,11 @@ export function AuthProvider({ children, userManager = getUserManager() }: Props
         void userManager
             .getUser()
             .then((user) => (user?.expired ? renewOrSignOut(user) : user))
-            .then(show)
+            .then((user) => {
+                show(user)
+                loaded = true
+                if (missedStorage) followOtherTabs()
+            })
             .finally(() => active && setIsLoading(false))
 
         return () => {
@@ -119,6 +160,7 @@ export function AuthProvider({ children, userManager = getUserManager() }: Props
             userManager.events.removeAccessTokenExpired(onExpired)
             globalThis.removeEventListener('online', onOnline)
             globalThis.removeEventListener('pageshow', onPageShow)
+            globalThis.removeEventListener('storage', onStorage)
         }
     }, [userManager, renewOrSignOut])
 
@@ -131,11 +173,13 @@ export function AuthProvider({ children, userManager = getUserManager() }: Props
     // as loading, so RequireAuth does not start a new sign-in that would cancel the sign-out. If
     // the redirect fails, the user is signed out here and RequireAuth starts a new sign-in.
     const signOut = useCallback(async () => {
+        signedOut.current = signingOut.current = true
         setIsSigningOut(true)
         try {
             await userManager.signoutRedirect()
         } catch (error) {
             console.error('Sign-out at Keycloak failed:', error)
+            signedOut.current = signingOut.current = false
             setIsSigningOut(false)
         }
     }, [userManager])
@@ -163,12 +207,22 @@ export function AuthProvider({ children, userManager = getUserManager() }: Props
             // Users that Keycloak refuses to renew are removed; an expired one waits for the network.
             isAuthenticated: !!oidcUser,
             isLoading: isLoading || isSigningOut,
+            signedOutInOtherTab,
             signIn,
             signOut,
             getAccessToken,
             completeSignIn,
         }),
-        [oidcUser, isLoading, isSigningOut, signIn, signOut, getAccessToken, completeSignIn],
+        [
+            oidcUser,
+            isLoading,
+            isSigningOut,
+            signedOutInOtherTab,
+            signIn,
+            signOut,
+            getAccessToken,
+            completeSignIn,
+        ],
     )
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

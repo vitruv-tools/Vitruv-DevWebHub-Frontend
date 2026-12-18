@@ -5,6 +5,8 @@ export type AuthContextValue = {
     user: AuthUser | null
     isAuthenticated: boolean
     isLoading: boolean
+    /** Another tab signed out; `RequireAuth` signs in again only when asked. */
+    signedOutInOtherTab: boolean
     /** Redirects to Keycloak's sign-in page; afterwards the app opens `returnTo`. */
     signIn: (returnTo: string) => Promise<void>
     /** Ends the session here and at Keycloak; a failure is logged, not thrown. */

@@ -32,7 +32,7 @@ export function AuthStatus({ children }: Readonly<Props>) {
  * returns to the current address (spec 007 FR-006, joint 001 FR-026).
  */
 export function RequireAuth({ children }: Readonly<Props>) {
-    const { isAuthenticated, isLoading, signIn } = useAuth()
+    const { isAuthenticated, isLoading, signedOutInOtherTab, signIn } = useAuth()
     const { pathname, search, hash } = useLocation()
     const [error, setError] = useState<string | null>(null)
     const started = useRef(false)
@@ -44,7 +44,7 @@ export function RequireAuth({ children }: Readonly<Props>) {
             setError(reason instanceof Error ? reason.message : String(reason))
         })
     }
-    const mustSignIn = !isLoading && !isAuthenticated
+    const mustSignIn = !isLoading && !isAuthenticated && !signedOutInOtherTab
 
     useEffect(() => {
         if (mustSignIn && !started.current) redirect(pathname + search + hash)
@@ -60,6 +60,13 @@ export function RequireAuth({ children }: Readonly<Props>) {
                     <Alert severity="error">Sign-in is not available: {error}</Alert>
                     <Button variant="contained" onClick={() => redirect(pathname + search + hash)}>
                         Try again
+                    </Button>
+                </>
+            ) : signedOutInOtherTab ? (
+                <>
+                    <Alert severity="info">You were signed out in another tab.</Alert>
+                    <Button variant="contained" onClick={() => redirect(pathname + search + hash)}>
+                        Sign in again
                     </Button>
                 </>
             ) : (
