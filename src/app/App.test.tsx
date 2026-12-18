@@ -1,7 +1,21 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { type FakeUserManager, fakeUser } from '../test-helper/fake-user-manager.ts'
 import { recordRequests } from '../test-helper/request-recorder.ts'
 import { App } from './App.tsx'
+
+// The shell creates one UserManager; all tests share this fake (research R14).
+const oidc = vi.hoisted(() => ({ manager: undefined as unknown as FakeUserManager }))
+vi.mock('oidc-client-ts', async () => {
+    const { FakeUserManager, fakeOidcClient } = await import('../test-helper/fake-user-manager.ts')
+    oidc.manager = new FakeUserManager()
+    return {
+        ...fakeOidcClient,
+        UserManager: function UserManager() {
+            return oidc.manager
+        },
+    }
+})
 
 vi.mock('@vitruv-tools/devwebhub-editor', () => ({
     ModelManagerPage: () => <p>Editor platform</p>,
@@ -39,18 +53,19 @@ function renderAt(address: string) {
     return render(<App />)
 }
 
-async function signIn() {
-    fireEvent.change(await screen.findByLabelText(/^Username or email/), {
-        target: { value: 'demo' },
-    })
-    fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: 'demo' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+/** A user signed in at Keycloak earlier, kept by oidc-client-ts in localStorage. */
+function signIn() {
+    oidc.manager.stored = fakeUser()
 }
 
 describe('App routes (spec 007 FR-005 to FR-007)', { timeout: 20_000 }, () => {
     beforeEach(() => {
         localStorage.clear()
         stubServer()
+        oidc.manager.stored = null
+        oidc.manager.signinRedirect.mockClear()
+        oidc.manager.signoutRedirect.mockClear()
+        oidc.manager.signinRedirectCallback.mockReset()
     })
 
     afterEach(() => {
@@ -59,16 +74,16 @@ describe('App routes (spec 007 FR-005 to FR-007)', { timeout: 20_000 }, () => {
     })
 
     it('redirects / to /editor', async () => {
+        signIn()
         renderAt('/')
-        await signIn()
 
         expect(await screen.findByText('Editor platform', {}, AFTER_SIGN_IN)).toBeTruthy()
         expect(globalThis.location.pathname).toBe('/editor')
     })
 
     it('shows the editor at /editor with the platform navigation, sign-out and Model knowledge', async () => {
+        signIn()
         renderAt('/editor')
-        await signIn()
 
         expect(await screen.findByText('Editor platform', {}, AFTER_SIGN_IN)).toBeTruthy()
         expect(screen.getByRole('link', { name: 'Editor' }).getAttribute('href')).toBe('/editor')
@@ -80,8 +95,8 @@ describe('App routes (spec 007 FR-005 to FR-007)', { timeout: 20_000 }, () => {
     })
 
     it('shows the Hub list at /hub, reached from the navigation', async () => {
+        signIn()
         renderAt('/editor')
-        await signIn()
         fireEvent.click(
             await screen.findByRole('link', { name: 'Inconsistency Hub' }, AFTER_SIGN_IN),
         )
@@ -93,8 +108,8 @@ describe('App routes (spec 007 FR-005 to FR-007)', { timeout: 20_000 }, () => {
     })
 
     it('selects the item at /hub/items/<id>', async () => {
+        signIn()
         renderAt(`/hub/items/${item.id}`)
-        await signIn()
 
         expect(await screen.findByText('Missing entity#a1b2', {}, AFTER_SIGN_IN)).toBeTruthy()
         expect(globalThis.location.pathname).toBe('/hub/items/a1b2')
@@ -110,23 +125,33 @@ describe('App routes (spec 007 FR-005 to FR-007)', { timeout: 20_000 }, () => {
         )
     })
 
-    it('asks a signed-out user at /hub/items/<id> to sign in, then shows the item', async () => {
-        renderAt(`/hub/items/${item.id}`)
+    it('sends a signed-out user at /hub/items/<id> to Keycloak, then shows the item', async () => {
+        const { unmount } = renderAt(`/hub/items/${item.id}`)
 
-        expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy()
+        await waitFor(() =>
+            expect(oidc.manager.signinRedirect).toHaveBeenCalledWith({ state: '/hub/items/a1b2' }),
+        )
         expect(screen.queryByText('Missing entity')).toBeNull()
-        await signIn()
+        unmount()
+
+        // Keycloak sends the browser back to the callback route.
+        oidc.manager.signinRedirectCallback.mockImplementation(async () => {
+            const user = fakeUser({}, { state: '/hub/items/a1b2' })
+            oidc.manager.load(user)
+            return user
+        })
+        renderAt('/auth/callback?code=c&state=s')
 
         expect(await screen.findByText('Missing entity#a1b2', {}, AFTER_SIGN_IN)).toBeTruthy()
         expect(globalThis.location.pathname).toBe('/hub/items/a1b2')
     })
 
-    it('returns to sign-in on sign-out and keeps the address', async () => {
+    it('signs out at Keycloak', async () => {
+        signIn()
         renderAt('/hub')
-        await signIn()
         fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }, AFTER_SIGN_IN))
 
-        expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy()
-        expect(globalThis.location.pathname).toBe('/hub')
+        await waitFor(() => expect(oidc.manager.signoutRedirect).toHaveBeenCalledOnce())
+        expect(oidc.manager.signinRedirect).not.toHaveBeenCalled()
     })
 })
