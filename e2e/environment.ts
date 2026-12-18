@@ -1,6 +1,7 @@
 // Starts and stops the throwaway environment of the end-to-end tests: a Postgres container whose
-// data lives in memory, the backend jar with its own storage folder, and the Vite dev server.
-// Every run starts from an empty database; teardown removes the container and the folder.
+// data lives in memory, the backend jar with its own storage folder, the Keycloak of
+// VitruvAuthService's local setup with its demo user, and the Vite dev server.
+// Every run starts from an empty database; teardown removes the containers and the folder.
 import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import fs from 'node:fs'
 import net from 'node:net'
@@ -19,6 +20,11 @@ const FRONTEND_ROOT = path.resolve(import.meta.dirname, '..')
 const BACKEND_DIR = path.resolve(
     process.env.E2E_BACKEND_DIR ?? path.join(FRONTEND_ROOT, '..', 'Vitruv-DevWebHub-Backend'),
 )
+const AUTH_DIR = path.resolve(
+    process.env.E2E_AUTH_DIR ?? path.join(FRONTEND_ROOT, '..', 'VitruvAuthService'),
+)
+// Docker Compose project of the Keycloak stack; its containers and volume go with `down`.
+const AUTH_PROJECT = `${LABEL}-auth`
 
 export type Environment = {
     containerName: string
@@ -28,6 +34,9 @@ export type Environment = {
 }
 
 export async function startEnvironment(): Promise<Environment> {
+    if (!fs.existsSync(path.join(AUTH_DIR, 'compose.local.yaml'))) {
+        throw new Error(`VitruvAuthService not found in ${AUTH_DIR}; clone it or set E2E_AUTH_DIR.`)
+    }
     removeLeftovers()
     const java = javaExecutable()
     const jar = backendJar()
@@ -37,7 +46,11 @@ export async function startEnvironment(): Promise<Environment> {
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), TEMP_PREFIX))
     const containerName = `${LABEL}-${Date.now()}`
     let backend: ChildProcess | undefined
+    let keycloak: Promise<string> | undefined
     try {
+        // Keycloak takes about a minute; it starts while the backend does.
+        keycloak = startKeycloak(tempDir, await freePort())
+        keycloak.catch(() => undefined)
         const databasePort = startPostgres(containerName)
         await waitFor('Postgres', 60_000, () => postgresReady(containerName))
 
@@ -51,11 +64,15 @@ export async function startEnvironment(): Promise<Environment> {
             return httpOk(`http://127.0.0.1:${backendPort}/api/v1/vsums`)
         })
 
-        const frontend = await startFrontend(backendPort)
+        const authority = await keycloak
+        const frontend = await startFrontend(backendPort, authority)
         return { containerName, tempDir, backend, frontend }
     } catch (error) {
         backend?.kill()
         removeContainer(containerName)
+        // "compose up" may still be creating containers; "down" after it removes them all.
+        await keycloak?.catch(() => undefined)
+        removeKeycloak()
         fs.rmSync(tempDir, { recursive: true, force: true })
         throw error
     }
@@ -65,6 +82,7 @@ export async function stopEnvironment(environment: Environment): Promise<void> {
     await environment.frontend.close()
     environment.backend.kill()
     removeContainer(environment.containerName)
+    removeKeycloak()
     // Keep the backend log next to the Playwright results (uploaded by CI on failure).
     const results = path.join(FRONTEND_ROOT, 'e2e-results')
     fs.mkdirSync(results, { recursive: true })
@@ -189,9 +207,82 @@ function startBackend(
     return backend
 }
 
-async function startFrontend(backendPort: number): Promise<ViteDevServer> {
+/**
+ * Starts the Keycloak of VitruvAuthService's local setup (realm `methodologist`, client
+ * `devwebhub-frontend`, demo user) on the given port; resolves to the realm's issuer URL once the
+ * demo user exists. The port and the frontend address replace the setup's fixed ones.
+ */
+async function startKeycloak(tempDir: string, port: number): Promise<string> {
+    const override = path.join(tempDir, 'compose.e2e.yaml')
+    fs.writeFileSync(
+        override,
+        [
+            'services:',
+            '  keycloak:',
+            `    ports: !override ["127.0.0.1:${port}:8081"]`,
+            '  mailpit:',
+            '    ports: !reset []',
+        ].join('\n'),
+    )
+    const env = {
+        ...process.env,
+        KEYCLOAK_HOSTNAME: `http://localhost:${port}`,
+        DEVWEBHUB_FRONTEND_URL: `http://localhost:${FRONTEND_PORT}`,
+    }
+    await new Promise<void>((resolve, reject) => {
+        const up = spawn('docker', [...compose(), '-f', override, 'up', '--detach'], {
+            cwd: AUTH_DIR,
+            env,
+            stdio: ['ignore', 'ignore', 'pipe'],
+        })
+        let errors = ''
+        up.stderr.on('data', (chunk) => (errors += String(chunk)))
+        up.on('error', reject)
+        up.on('exit', (code) =>
+            code === 0 ? resolve() : reject(new Error(`Keycloak did not start: ${errors}`)),
+        )
+    })
+    await waitFor('the demo user', 240_000, () => {
+        const state = execFileSync(
+            'docker',
+            [...compose(), 'ps', '--all', '--format', '{{.State}} {{.ExitCode}}', 'demo-user'],
+            { cwd: AUTH_DIR, env, encoding: 'utf8' },
+        ).trim()
+        if (/^exited [1-9]/.test(state)) throw new Error(`creating the demo user failed: ${state}`)
+        return state === 'exited 0'
+    })
+    return `http://localhost:${port}/realms/methodologist`
+}
+
+// The settings of .env.example, whether or not the checkout has its own .env (CI has none).
+function compose(): string[] {
+    return [
+        'compose',
+        '-p',
+        AUTH_PROJECT,
+        '--env-file',
+        '.env.example',
+        '-f',
+        'compose.yaml',
+        '-f',
+        'compose.local.yaml',
+    ]
+}
+
+function removeKeycloak(): void {
+    try {
+        execFileSync('docker', ['compose', '-p', AUTH_PROJECT, 'down', '--volumes'], {
+            stdio: 'ignore',
+        })
+    } catch {
+        // Not running.
+    }
+}
+
+async function startFrontend(backendPort: number, authority: string): Promise<ViteDevServer> {
     // A relative base URL keeps the browser on one origin; the proxy forwards /api to the backend.
     process.env.VITE_VITRUVIUS_SERVER_BASE_URL = '/api'
+    process.env.VITE_OIDC_AUTHORITY = authority
     const server = await createServer({
         root: FRONTEND_ROOT,
         configFile: path.join(FRONTEND_ROOT, 'vite.config.ts'),
@@ -220,6 +311,7 @@ async function startFrontend(backendPort: number): Promise<ViteDevServer> {
 
 // Removes what an aborted earlier run left behind: containers, backend processes, folders.
 function removeLeftovers(): void {
+    removeKeycloak()
     const containers = execFileSync(
         'docker',
         ['ps', '--all', '--quiet', '--filter', `label=${LABEL}`],
