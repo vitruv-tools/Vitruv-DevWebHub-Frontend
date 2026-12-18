@@ -24,6 +24,7 @@ UI: http://localhost:5173
 | `/editor`         | model editor                       |
 | `/hub`            | Inconsistency Hub                  |
 | `/hub/items/<id>` | Hub with that item selected        |
+| `/auth/callback`  | completes the sign-in              |
 | anything else     | not-found page with platform links |
 
 All but the not-found page need sign-in; afterwards the requested address opens. The app uses browser history, so the server must answer `/editor`, `/hub` and every address below them with `index.html`. The Vite dev server and `npm run preview` do; a production server or reverse proxy needs a fallback such as nginx's `try_files $uri /index.html;`.
@@ -49,11 +50,9 @@ npm run build
 | `VITE_OIDC_CLIENT_ID`                  | Client in that realm (default `devwebhub-frontend`)                                      |
 | `VITE_ALLOW_MULTIPLE_SELECTED_OBJECTS` | Multi-select when opening a view                                                         |
 
-## Auth
+## Sign-in
 
-- Sign in required for editor and Hub
-- Demo: `demo` / `demo`
-- Sign up uses Methodologist auth when available; otherwise local browser fallback
+Editor and Hub need sign-in at the shared Keycloak (OpenID Connect, authorization code flow with PKCE); sign-up and password reset are Keycloak's pages. For development, start the local setup of [VitruvAuthService](https://github.com/vitruv-tools/VitruvAuthService) and sign in as `demo` / `vitruv-demo`; open the app at `http://localhost:5173`, the only address the realm accepts by default.
 
 ## Features
 
