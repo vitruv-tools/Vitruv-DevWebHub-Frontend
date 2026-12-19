@@ -8,10 +8,9 @@ const confirmationInteraction = {
 
 describe('buildInteractionResponse', () => {
     it('builds confirmation response', () => {
-        const json = buildInteractionResponse(confirmationInteraction, true)
-        const parsed = JSON.parse(json)
-        expect(parsed.confirmed).toBe(true)
-        expect(parsed.message).toBe('Proceed?')
+        const answer = buildInteractionResponse(confirmationInteraction, true)
+        expect(answer.confirmed).toBe(true)
+        expect(answer.message).toBe('Proceed?')
         expect(getInteractionKind(confirmationInteraction)).toBe('confirmation')
     })
 
@@ -21,7 +20,7 @@ describe('buildInteractionResponse', () => {
             message: 'Pick one',
             choices: ['A', 'B'],
         }
-        const json = buildInteractionResponse(interaction, 1)
-        expect(JSON.parse(json).selectedIndex).toBe(1)
+        const answer = buildInteractionResponse(interaction, 1)
+        expect(answer.selectedIndex).toBe(1)
     })
 })

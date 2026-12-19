@@ -1,4 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+    buildInteractionResponse,
+    type UserInteractionPayload,
+} from '@vitruv-tools/devwebhub-interactions'
 import { recordRequests } from '../../../../src/test-helper/request-recorder.ts'
 import {
     addInconsistencyComment,
@@ -15,6 +19,8 @@ import {
 import { createHubClient } from './hub-client.ts'
 
 const BASE_URL = 'http://localhost:8000/api'
+
+const ECLASS = 'http://vitruv.tools/metamodels/change/interaction/1.0#//'
 
 /** The client as InconsistencyHubPage creates it, with its error callback. */
 function hubClient(onError: (message: string) => void = vi.fn()) {
@@ -120,13 +126,62 @@ describe('inconsistency-api', () => {
             expect(requests).toEqual([postJson('/v1/inconsistencies/abc/resolution', sent)])
         })
 
-        it('submitTaskInteraction sends the interaction JSON as it is', async () => {
+        // The body the server parses as EMF JSON, byte for byte.
+        it.each<[string, UserInteractionPayload, boolean | string | number | number[], string]>([
+            [
+                'confirmation',
+                { eClass: `${ECLASS}ConfirmationUserInteraction`, message: 'Proceed?' },
+                true,
+                `{"eClass":"${ECLASS}ConfirmationUserInteraction","message":"Proceed?","confirmed":true}`,
+            ],
+            [
+                'confirmation without message',
+                { eClass: `${ECLASS}ConfirmationUserInteraction` },
+                false,
+                `{"eClass":"${ECLASS}ConfirmationUserInteraction","confirmed":false}`,
+            ],
+            [
+                'notification',
+                { eClass: `${ECLASS}NotificationUserInteraction`, message: 'Done' },
+                true,
+                `{"eClass":"${ECLASS}NotificationUserInteraction","message":"Done"}`,
+            ],
+            [
+                'free text',
+                { eClass: `${ECLASS}FreeTextUserInteraction`, message: 'Name?' },
+                'a "b"',
+                `{"eClass":"${ECLASS}FreeTextUserInteraction","message":"Name?","text":"a \\"b\\""}`,
+            ],
+            [
+                'single selection',
+                {
+                    eClass: `${ECLASS}MultipleChoiceSingleSelectionUserInteraction`,
+                    message: 'Pick one',
+                    choices: ['A', 'B'],
+                },
+                1,
+                `{"eClass":"${ECLASS}MultipleChoiceSingleSelectionUserInteraction","message":"Pick one","selectedIndex":1}`,
+            ],
+            [
+                'multi selection',
+                {
+                    eClass: `${ECLASS}MultipleChoiceMultiSelectionUserInteraction`,
+                    message: 'Pick some',
+                    choices: ['A', 'B', 'C'],
+                },
+                [0, 2],
+                `{"eClass":"${ECLASS}MultipleChoiceMultiSelectionUserInteraction","message":"Pick some","selectedIndices":[0,2]}`,
+            ],
+        ])('submitTaskInteraction sends a %s answer', async (_, interaction, value, sent) => {
             const requests = recordRequests()
-            const interactionJson = '{"eClass":"Confirmation","confirmed":true}'
 
-            await submitTaskInteraction(hubClient(), 't1', interactionJson)
+            await submitTaskInteraction(
+                hubClient(),
+                't1',
+                buildInteractionResponse(interaction, value),
+            )
 
-            expect(requests).toEqual([postJson('/v1/tasks/t1/interaction', interactionJson)])
+            expect(requests).toEqual([postJson('/v1/tasks/t1/interaction', sent)])
         })
     })
 
@@ -221,7 +276,18 @@ describe('inconsistency-api', () => {
                 'recordInconsistencyResolution',
                 (c) => recordInconsistencyResolution(c, 'abc', { resolvedBy: 'a', choice: 'b' }),
             ],
-            ['submitTaskInteraction', (c) => submitTaskInteraction(c, 't1', '{}')],
+            [
+                'submitTaskInteraction',
+                (c) =>
+                    submitTaskInteraction(
+                        c,
+                        't1',
+                        buildInteractionResponse(
+                            { eClass: `${ECLASS}ConfirmationUserInteraction` },
+                            true,
+                        ),
+                    ),
+            ],
         ])('%s', async (_, call) => {
             recordRequests(() => new Response('Task t1 not found', { status: 404 }))
             const onError = vi.fn()

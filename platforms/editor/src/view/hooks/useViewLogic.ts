@@ -17,6 +17,7 @@ import {
     type DeferredPropagation,
     isPropagationDeferredError,
     type PropagationUiState,
+    type UserInteractionPayload,
 } from '@vitruv-tools/devwebhub-interactions'
 
 export type ViewLogic = {
@@ -28,7 +29,7 @@ export type ViewLogic = {
     allStructuredResources: StructuredResource[]
     hasChanges: boolean
     propagationUiState: PropagationUiState
-    submitInteractionResponse: (responseJson: string) => void
+    submitInteractionResponse: (answer: UserInteractionPayload) => void
     deferPendingPropagation: () => Promise<DeferredPropagation | null>
     unloadClientView: () => void
     closeViewWithoutReload: () => Promise<void>

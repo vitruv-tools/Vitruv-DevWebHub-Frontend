@@ -20,12 +20,12 @@ function interactionType(eClass: string): string {
 }
 
 /**
- * Builds the JSON body for POST /v1/tasks/{taskId}/interaction.
+ * Builds the answer that POST /api/v1/tasks/{taskId}/interaction takes as its body.
  */
 export function buildInteractionResponse(
     interaction: UserInteractionPayload,
     userValue: boolean | string | number | number[],
-): string {
+): UserInteractionPayload {
     const base: UserInteractionPayload = {
         eClass: interaction.eClass,
         message: interaction.message,
@@ -33,15 +33,15 @@ export function buildInteractionResponse(
 
     switch (interactionType(interaction.eClass)) {
         case 'confirmation':
-            return JSON.stringify({ ...base, confirmed: userValue as boolean })
+            return { ...base, confirmed: userValue as boolean }
         case 'notification':
-            return JSON.stringify(base)
+            return base
         case 'freeText':
-            return JSON.stringify({ ...base, text: userValue as string })
+            return { ...base, text: userValue as string }
         case 'singleSelection':
-            return JSON.stringify({ ...base, selectedIndex: userValue as number })
+            return { ...base, selectedIndex: userValue as number }
         case 'multiSelection':
-            return JSON.stringify({ ...base, selectedIndices: userValue as number[] })
+            return { ...base, selectedIndices: userValue as number[] }
         default:
             throw new Error(`Unsupported user interaction type: ${interaction.eClass}`)
     }

@@ -120,13 +120,11 @@ export async function getTaskStatus(
 export async function submitTaskInteraction(
     client: ApiClient,
     taskId: string,
-    interactionJson: string,
+    answer: UserInteractionPayload,
 ): Promise<void> {
     await client.POST('/api/v1/tasks/{taskId}/interaction', {
         params: { path: { taskId } },
-        body: interactionJson,
-        // The body already is JSON text; JSON.stringify would send it as a JSON string.
-        bodySerializer: (json: string) => json,
+        body: answer,
     })
 }
 

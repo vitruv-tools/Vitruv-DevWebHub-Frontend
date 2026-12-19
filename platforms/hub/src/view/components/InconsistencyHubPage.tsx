@@ -156,7 +156,7 @@ export function InconsistencyHubPage() {
     const [answerOpen, setAnswerOpen] = useState(false)
     const [commentDialogOpen, setCommentDialogOpen] = useState(false)
     const [pendingAnswer, setPendingAnswer] = useState<{
-        responseJson: string
+        answer: UserInteractionPayload
         choiceLabel: string
     } | null>(null)
     const [resolving, setResolving] = useState(false)
@@ -234,13 +234,13 @@ export function InconsistencyHubPage() {
         clearSelection,
     })
 
-    function handleInteractionChosen(responseJson: string) {
+    function handleInteractionChosen(answer: UserInteractionPayload) {
         if (!interaction) {
             return
         }
         setPendingAnswer({
-            responseJson,
-            choiceLabel: describeInteractionChoice(interaction, responseJson),
+            answer,
+            choiceLabel: describeInteractionChoice(interaction, answer),
         })
         setAnswerOpen(false)
         setCommentDialogOpen(true)
@@ -252,7 +252,11 @@ export function InconsistencyHubPage() {
         setAnswerOpen(true)
     }
 
-    async function handleResolve(responseJson: string, choiceLabel: string, comment?: string) {
+    async function handleResolve(
+        answer: UserInteractionPayload,
+        choiceLabel: string,
+        comment?: string,
+    ) {
         if (!selected) {
             return
         }
@@ -264,7 +268,7 @@ export function InconsistencyHubPage() {
         setCommentDialogOpen(false)
         setStatusMessage('Submitting answer…')
         try {
-            await submitTaskInteraction(client, current.taskId, responseJson)
+            await submitTaskInteraction(client, current.taskId, answer)
             const status = await pollUntilCompleteOrNextInteraction(client, current.taskId, {
                 answeredInteractionKey: answeredKey,
                 onProgress: (message) => setStatusMessage(message),
@@ -785,8 +789,8 @@ export function InconsistencyHubPage() {
                 open={Boolean(answerOpen && selected && interaction && !resolving)}
                 interaction={interaction}
                 allowDismiss={false}
-                onSubmit={(responseJson) => {
-                    handleInteractionChosen(responseJson)
+                onSubmit={(answer) => {
+                    handleInteractionChosen(answer)
                 }}
             />
 
@@ -798,11 +802,7 @@ export function InconsistencyHubPage() {
                     if (!pendingAnswer) {
                         return
                     }
-                    void handleResolve(
-                        pendingAnswer.responseJson,
-                        pendingAnswer.choiceLabel,
-                        comment,
-                    )
+                    void handleResolve(pendingAnswer.answer, pendingAnswer.choiceLabel, comment)
                 }}
             />
         </ColumnLayout>

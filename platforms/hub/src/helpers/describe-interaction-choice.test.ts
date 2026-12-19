@@ -16,44 +16,44 @@ describe('describeInteractionChoice', () => {
 
     it('describes a single selection by its choice label', () => {
         const single = interaction('MultipleChoiceSingleSelectionUserInteraction', choices)
-        expect(describeInteractionChoice(single, '{"selectedIndex":1}')).toBe('Delete')
+        expect(describeInteractionChoice(single, { selectedIndex: 1 })).toBe('Delete')
     })
 
     it('falls back to the index when a single selection has no matching choice', () => {
         const single = interaction('MultipleChoiceSingleSelectionUserInteraction')
-        expect(describeInteractionChoice(single, '{"selectedIndex":4}')).toBe('4')
+        expect(describeInteractionChoice(single, { selectedIndex: 4 })).toBe('4')
     })
 
     it('describes a multi selection as a comma separated list', () => {
         const multi = interaction('MultipleChoiceMultiSelectionUserInteraction', choices)
-        expect(describeInteractionChoice(multi, '{"selectedIndices":[0,2,7]}')).toBe(
+        expect(describeInteractionChoice(multi, { selectedIndices: [0, 2, 7] })).toBe(
             'Keep, Merge, 7',
         )
     })
 
     it('describes a multi selection without indices as empty', () => {
         const multi = interaction('MultipleChoiceMultiSelectionUserInteraction', choices)
-        expect(describeInteractionChoice(multi, '{}')).toBe('')
+        expect(describeInteractionChoice(multi, {})).toBe('')
     })
 
     it('describes confirmations as Yes or No', () => {
         const confirmation = interaction('ConfirmationUserInteraction')
-        expect(describeInteractionChoice(confirmation, '{"confirmed":true}')).toBe('Yes')
-        expect(describeInteractionChoice(confirmation, '{"confirmed":false}')).toBe('No')
+        expect(describeInteractionChoice(confirmation, { confirmed: true })).toBe('Yes')
+        expect(describeInteractionChoice(confirmation, { confirmed: false })).toBe('No')
     })
 
     it('returns the free text, or an empty string if there is none', () => {
         const freeText = interaction('FreeTextUserInteraction')
-        expect(describeInteractionChoice(freeText, '{"text":"hello"}')).toBe('hello')
-        expect(describeInteractionChoice(freeText, '{"text":42}')).toBe('')
+        expect(describeInteractionChoice(freeText, { text: 'hello' })).toBe('hello')
+        expect(describeInteractionChoice(freeText, { text: 42 })).toBe('')
     })
 
     it('describes notifications as acknowledged', () => {
         const notification = interaction('NotificationUserInteraction')
-        expect(describeInteractionChoice(notification, '{}')).toBe('Acknowledged')
+        expect(describeInteractionChoice(notification, {})).toBe('Acknowledged')
     })
 
     it('uses a dash for unknown interaction types', () => {
-        expect(describeInteractionChoice(interaction('SomethingElse'), '{}')).toBe('—')
+        expect(describeInteractionChoice(interaction('SomethingElse'), {})).toBe('—')
     })
 })
