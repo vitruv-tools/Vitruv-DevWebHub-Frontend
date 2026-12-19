@@ -36,12 +36,6 @@ export const OIDC_AUTHORITY: string = import.meta.env.VITE_OIDC_AUTHORITY ?? ''
 export const OIDC_CLIENT_ID: string = import.meta.env.VITE_OIDC_CLIENT_ID ?? 'devwebhub-frontend'
 
 /**
- * Base URL of the Methodologist auth API, used only by the old sign-in code until it is deleted
- * (spec 007 T077).
- */
-export const AUTH_API_BASE_URL = import.meta.env.VITE_AUTH_API_BASE_URL ?? 'http://localhost:9811'
-
-/**
  * Specifies if multiple selectable objects can be selected when opening a view
  */
 export const ALLOW_MULTIPLE_SELECTED_OBJECTS = stringAsBoolean(
