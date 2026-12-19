@@ -85,7 +85,7 @@ describe('useAsyncPropagation', () => {
                 method: 'POST',
                 url: `${BASE}/v1/tasks/${taskId}/interaction`,
                 headers: { 'content-type': 'application/json' },
-                body: interactionResponse,
+                body: '{"eClass":"http://vitruv.tools/change/interaction#//ConfirmationUserInteraction","message":"Proceed with propagation?","confirmed":true}',
             },
             getStatus,
         ])
