@@ -23,12 +23,11 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
         return route.fulfill({ json: { isAvailable: true } })
     })
 
-    await test.step('sign in with the demo login', async () => {
+    await test.step('sign in at Keycloak as the demo user', async () => {
         await page.goto('/')
-        await page.getByLabel('Username or email').fill('demo')
-        await page.getByLabel('Password').fill('demo')
-        await page.getByRole('button', { name: 'Sign in' }).click()
+        await signInAtKeycloak(page)
         await expect(page.getByText('VSUMs')).toBeVisible()
+        await expect(page).toHaveURL(/\/editor$/)
     })
 
     await test.step('create a VSUM and open the Root view', async () => {
@@ -125,20 +124,26 @@ test('editor, questions and Hub work against the backend', async ({ page }) => {
         await page.getByRole('button', { name: 'Cancel' }).click()
 
         await dismissNotifications(page)
+        // Sign-out ends the Keycloak session too, so Keycloak asks for the password again.
         await page.getByRole('button', { name: 'Sign out' }).click()
-        await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+        await expect(page.getByLabel('Password', { exact: true })).toBeVisible()
 
         // Quickstart row 5.1: signed out, /hub asks for sign-in and then opens the Hub.
         await page.goto('/hub')
-        await page.getByLabel('Username or email').fill('demo')
-        await page.getByLabel('Password').fill('demo')
-        await page.getByRole('button', { name: 'Sign in' }).click()
+        await signInAtKeycloak(page)
         await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible()
         await expect(page).toHaveURL(/\/hub$/)
         expect(pageErrors).toEqual([])
         expect(bridgeRequests).toEqual([])
     })
 })
+
+/** Keycloak's sign-in page of VitruvAuthService's local setup, with its demo user. */
+async function signInAtKeycloak(page: Page): Promise<void> {
+    await page.getByLabel('Username or email').fill('demo')
+    await page.getByLabel('Password', { exact: true }).fill('vitruv-demo')
+    await page.getByRole('button', { name: 'Sign In' }).click()
+}
 
 async function openView(page: Page, selectableObject: string): Promise<void> {
     await page.getByText(VSUM, { exact: true }).click()

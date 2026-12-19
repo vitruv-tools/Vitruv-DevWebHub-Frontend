@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import {
+    AuthCallback,
     AuthProvider,
     ConfirmDialogProvider,
     ErrorBoundary,
@@ -13,7 +14,8 @@ import { platforms } from './platforms.ts'
 
 /**
  * Routes (spec 007 FR-005 to FR-007): `/` opens the editor, each platform owns its prefix behind
- * sign-in, which keeps the requested address; any other address shows the not-found page.
+ * sign-in, which keeps the requested address; Keycloak returns to `/auth/callback` after
+ * sign-in (joint 001 FR-026); any other address shows the not-found page.
  */
 export function App() {
     return (
@@ -24,6 +26,7 @@ export function App() {
                         <BrowserRouter>
                             <Routes>
                                 <Route index element={<Navigate to="/editor" replace />} />
+                                <Route path="/auth/callback" element={<AuthCallback />} />
                                 <Route
                                     element={
                                         <RequireAuth>

@@ -26,8 +26,18 @@ function resolveVitruviusServerBaseUrl(): string {
 export const VITRUVIUS_SERVER_BASE_URL = resolveVitruviusServerBaseUrl()
 
 /**
- * Base URL for Methodologist auth API (login / refresh). No `/api` suffix.
- * Example: http://localhost:9811
+ * Issuer URL of the Keycloak realm users sign in at (joint 001 FR-026), e.g.
+ * http://localhost:7668/realms/methodologist, the development realm of VitruvAuthService that
+ * `.env.development` names. Without it, sign-in fails with an error.
+ */
+export const OIDC_AUTHORITY: string = import.meta.env.VITE_OIDC_AUTHORITY ?? ''
+
+/** Public client of the DevWebHub frontend in that realm. */
+export const OIDC_CLIENT_ID: string = import.meta.env.VITE_OIDC_CLIENT_ID ?? 'devwebhub-frontend'
+
+/**
+ * Base URL of the Methodologist auth API, used only by the old sign-in code until it is deleted
+ * (spec 007 T077).
  */
 export const AUTH_API_BASE_URL = import.meta.env.VITE_AUTH_API_BASE_URL ?? 'http://localhost:9811'
 
