@@ -19,7 +19,7 @@ const IDLE_STATE: PropagationUiState = { isActive: false, phase: 'idle' }
  */
 export function useAsyncPropagation(client: ApiClient) {
     const [uiState, setUiState] = useState<PropagationUiState>(IDLE_STATE)
-    const interactionResolverRef = useRef<((responseJson: string) => void) | null>(null)
+    const interactionResolverRef = useRef<((answer: UserInteractionPayload) => void) | null>(null)
     const interactionRejecterRef = useRef<((error: Error) => void) | null>(null)
     const activeTaskRef = useRef<{ taskId: string; viewId: string } | null>(null)
     const pendingInteractionRef = useRef<UserInteractionPayload | undefined>(undefined)
@@ -39,12 +39,13 @@ export function useAsyncPropagation(client: ApiClient) {
         return data as PropagationTaskStatus
     }
 
-    async function submitTaskInteraction(taskId: string, interactionJson: string): Promise<void> {
+    async function submitTaskInteraction(
+        taskId: string,
+        answer: UserInteractionPayload,
+    ): Promise<void> {
         await client.POST('/api/v1/tasks/{taskId}/interaction', {
             params: { path: { taskId } },
-            body: interactionJson,
-            // Already JSON: sent as it is, not encoded again as a JSON string.
-            bodySerializer: (body) => body,
+            body: answer,
         })
     }
 
@@ -52,7 +53,7 @@ export function useAsyncPropagation(client: ApiClient) {
         taskId: string,
         viewId: string,
         interaction: UserInteractionPayload,
-    ): Promise<string> {
+    ): Promise<UserInteractionPayload> {
         pendingInteractionRef.current = interaction
         return new Promise((resolve, reject) => {
             interactionResolverRef.current = resolve
@@ -67,8 +68,8 @@ export function useAsyncPropagation(client: ApiClient) {
         })
     }
 
-    const submitInteractionResponse = useCallback((responseJson: string) => {
-        interactionResolverRef.current?.(responseJson)
+    const submitInteractionResponse = useCallback((answer: UserInteractionPayload) => {
+        interactionResolverRef.current?.(answer)
         interactionResolverRef.current = null
         interactionRejecterRef.current = null
         pendingInteractionRef.current = undefined
@@ -130,12 +131,12 @@ export function useAsyncPropagation(client: ApiClient) {
 
             if (status.state === 'WAITING_USER_INTERACTION') {
                 if (status.interaction) {
-                    const responseJson = await waitForInteraction(
+                    const answer = await waitForInteraction(
                         taskId,
                         status.viewId,
                         status.interaction,
                     )
-                    await submitTaskInteraction(taskId, responseJson)
+                    await submitTaskInteraction(taskId, answer)
                     continue
                 }
 

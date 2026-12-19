@@ -24,7 +24,7 @@ import {
 type Props = {
     open: boolean
     interaction?: UserInteractionPayload
-    onSubmit: (responseJson: string) => void
+    onSubmit: (answer: UserInteractionPayload) => void
     onDismiss?: () => void
     allowDismiss?: boolean
 }
@@ -61,7 +61,7 @@ export function UserInteractionModal({
 type FormProps = {
     open: boolean
     interaction: UserInteractionPayload
-    onSubmit: (responseJson: string) => void
+    onSubmit: (answer: UserInteractionPayload) => void
     onDismiss?: () => void
     allowDismiss?: boolean
 }

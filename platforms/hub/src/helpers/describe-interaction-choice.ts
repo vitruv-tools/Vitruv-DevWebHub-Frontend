@@ -8,9 +8,8 @@ import {
  */
 export function describeInteractionChoice(
     interaction: UserInteractionPayload,
-    responseJson: string,
+    response: Record<string, unknown>,
 ): string {
-    const response = JSON.parse(responseJson) as Record<string, unknown>
     const kind = getInteractionKind(interaction)
 
     switch (kind) {

@@ -11,10 +11,10 @@ describe('describeInteractionChoice', () => {
             message: 'Pick one',
             choices: ['linkComponent', 'deviceComponent'],
         }
-        const response = describeInteractionChoice(
-            interaction,
-            JSON.stringify({ eClass: interaction.eClass, selectedIndex: 1 }),
-        )
+        const response = describeInteractionChoice(interaction, {
+            eClass: interaction.eClass,
+            selectedIndex: 1,
+        })
         expect(response).toBe('deviceComponent')
     })
 })
