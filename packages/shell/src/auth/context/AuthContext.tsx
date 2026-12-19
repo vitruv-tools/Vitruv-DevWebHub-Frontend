@@ -56,7 +56,7 @@ type Props = {
  * restores the stored user, renews the access token with the refresh token, and signs in and out
  * by redirects to Keycloak.
  */
-export function AuthProvider({ children, userManager = getUserManager() }: Props) {
+export function AuthProvider({ children, userManager = getUserManager() }: Readonly<Props>) {
     const [oidcUser, setOidcUser] = useState<User | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [isSigningOut, setIsSigningOut] = useState(false)

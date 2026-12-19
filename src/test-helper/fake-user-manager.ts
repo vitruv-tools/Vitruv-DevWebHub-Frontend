@@ -5,12 +5,9 @@ type Handler = (user: User) => void
 
 /**
  * Stand-in for the `UserManager` of oidc-client-ts: `stored` is the user in storage, the methods
- * are spies, and `raise` fires the library's events. `latest` is the last instance created, for
- * tests that mock the library module (`vi.mock('oidc-client-ts', () => fakeOidcClient)`).
+ * are spies, and `raise` fires the library's events.
  */
 export class FakeUserManager {
-    static latest: FakeUserManager | undefined
-
     stored: User | null = null
     private readonly handlers = {
         loaded: new Set<Handler>(),
@@ -26,33 +23,32 @@ export class FakeUserManager {
         addAccessTokenExpired: (handler: () => void) => this.handlers.expired.add(handler),
         removeAccessTokenExpired: (handler: () => void) => this.handlers.expired.delete(handler),
         // The library also (re)arms or stops its token timers here.
-        load: vi.fn(async (user: User) => this.raise('loaded', user)),
-        unload: vi.fn(async () => this.raise('unloaded')),
+        load: vi.fn((user: User) => Promise.resolve(this.raise('loaded', user))),
+        unload: vi.fn(() => Promise.resolve(this.raise('unloaded'))),
     }
 
-    getUser = vi.fn(async () => this.stored)
-    clearStaleState = vi.fn(async () => undefined)
-    signinRedirect = vi.fn(async (_args?: { state?: unknown }) => undefined)
-    signinRedirectCallback = vi.fn(async (): Promise<User> => {
-        throw new Error('No matching state found in storage')
-    })
+    getUser = vi.fn((): Promise<User | null> => Promise.resolve(this.stored))
+    clearStaleState = vi.fn(() => Promise.resolve())
+    signinRedirect = vi.fn((_args?: { state?: unknown }): Promise<void> => Promise.resolve())
+    signinRedirectCallback = vi.fn((): Promise<User> =>
+        Promise.reject(new Error('No matching state found in storage')),
+    )
     // Keycloak refuses the refresh token, as oidc-client-ts reports it (ErrorResponse).
-    signinSilent = vi.fn(async (): Promise<User | null> => {
-        throw Object.assign(new Error('Token is not active'), { error: 'invalid_grant' })
-    })
+    signinSilent = vi.fn((): Promise<User | null> =>
+        Promise.reject(Object.assign(new Error('Token is not active'), { error: 'invalid_grant' })),
+    )
     // Like the library: remove the user, then leave for Keycloak (here: never return).
     signoutRedirect = vi.fn(async () => {
         await this.removeUser()
         await new Promise(() => undefined)
     })
-    removeUser = vi.fn(async () => {
+    removeUser = vi.fn((): Promise<void> => {
         this.stored = null
         this.raise('unloaded')
+        return Promise.resolve()
     })
 
-    constructor(readonly settings?: UserManagerSettings) {
-        FakeUserManager.latest = this
-    }
+    constructor(readonly settings?: UserManagerSettings) {}
 
     /** Signs the user in as the library does: store it, then raise `userLoaded`. */
     load(user: User): void {

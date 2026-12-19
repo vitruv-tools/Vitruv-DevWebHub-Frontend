@@ -53,25 +53,30 @@ export function RequireAuth({ children }: Readonly<Props>) {
     if (isAuthenticated && !isLoading) {
         return <>{children}</>
     }
+    const message = error
+        ? {
+              severity: 'error' as const,
+              text: `Sign-in is not available: ${error}`,
+              action: 'Try again',
+          }
+        : signedOutInOtherTab && {
+              severity: 'info' as const,
+              text: 'You were signed out in another tab.',
+              action: 'Sign in again',
+          }
+    if (!message) {
+        return (
+            <AuthStatus>
+                <CircularProgress />
+            </AuthStatus>
+        )
+    }
     return (
         <AuthStatus>
-            {error ? (
-                <>
-                    <Alert severity="error">Sign-in is not available: {error}</Alert>
-                    <Button variant="contained" onClick={() => redirect(pathname + search + hash)}>
-                        Try again
-                    </Button>
-                </>
-            ) : signedOutInOtherTab ? (
-                <>
-                    <Alert severity="info">You were signed out in another tab.</Alert>
-                    <Button variant="contained" onClick={() => redirect(pathname + search + hash)}>
-                        Sign in again
-                    </Button>
-                </>
-            ) : (
-                <CircularProgress />
-            )}
+            <Alert severity={message.severity}>{message.text}</Alert>
+            <Button variant="contained" onClick={() => redirect(pathname + search + hash)}>
+                {message.action}
+            </Button>
         </AuthStatus>
     )
 }
