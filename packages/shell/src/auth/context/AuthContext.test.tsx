@@ -78,6 +78,7 @@ describe('AuthProvider (OpenID Connect, research R14)', () => {
     })
 
     afterEach(() => {
+        vi.useRealTimers()
         vi.unstubAllGlobals()
         vi.restoreAllMocks()
         localStorage.clear()
@@ -137,16 +138,22 @@ describe('AuthProvider (OpenID Connect, research R14)', () => {
         expect(auth.current!.getAccessToken()).toBe('access-2')
     })
 
-    it('renews once when the token expires while the stored user is being renewed', async () => {
-        manager.stored = fakeUser({}, { expired: true })
-        manager.signinSilent.mockImplementation(async () => {
-            manager.raise('expired')
-            return fakeUser({}, { accessToken: 'access-2' })
-        })
+    it('renews once when the token expires again while it is being renewed', async () => {
+        manager.stored = fakeUser()
+        const auth = await renderProvider()
+        let finish: (user: User) => void = () => undefined
+        manager.signinSilent.mockImplementation(
+            () => new Promise<User | null>((resolve) => (finish = resolve)),
+        )
 
-        await renderProvider()
+        act(() => {
+            manager.raise('expired')
+            manager.raise('expired')
+        })
+        await act(async () => finish(fakeUser({}, { accessToken: 'access-2' })))
 
         expect(manager.signinSilent).toHaveBeenCalledOnce()
+        expect(auth.current!.getAccessToken()).toBe('access-2')
     })
 
     it('keeps the user when Keycloak cannot be reached and renews once the browser is online', async () => {
@@ -159,6 +166,20 @@ describe('AuthProvider (OpenID Connect, research R14)', () => {
 
         manager.signinSilent.mockResolvedValueOnce(fakeUser({}, { accessToken: 'access-2' }))
         await act(async () => globalThis.dispatchEvent(new Event('online')))
+
+        await waitFor(() => expect(auth.current!.getAccessToken()).toBe('access-2'))
+        expect(manager.signinSilent).toHaveBeenCalledTimes(2)
+    })
+
+    it('retries a renewal without answer every 30 seconds while the browser stays online', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true })
+        manager.stored = fakeUser({}, { expired: true })
+        manager.signinSilent.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        const auth = await renderProvider()
+        expect(manager.signinSilent).toHaveBeenCalledOnce()
+
+        manager.signinSilent.mockResolvedValueOnce(fakeUser({}, { accessToken: 'access-2' }))
+        await act(async () => vi.advanceTimersByTimeAsync(30_000))
 
         await waitFor(() => expect(auth.current!.getAccessToken()).toBe('access-2'))
         expect(manager.signinSilent).toHaveBeenCalledTimes(2)
@@ -394,7 +415,7 @@ describe('several tabs share the stored user', () => {
 
         expect(await screen.findByText(/signed out in another tab/)).toBeTruthy()
         expect(screen.queryByText(/^At /)).toBeNull()
-        expect(manager.events.unload).toHaveBeenCalled()
+        expect(manager.removeUser).toHaveBeenCalled()
         expect(manager.signinRedirect).not.toHaveBeenCalled()
 
         act(() => screen.getByRole('button', { name: 'Sign in again' }).click())
@@ -471,14 +492,18 @@ describe('several tabs share the stored user', () => {
     })
 
     it('notices a sign-out in another tab while this tab was loading', async () => {
-        let finishLoading = (_user: User | null) => undefined as void
-        manager.getUser.mockImplementationOnce(
-            () => new Promise<User | null>((resolve) => (finishLoading = resolve)),
-        )
+        // Reads answer late, with what was stored when they were made (strict mode reads twice).
+        let finishLoading = () => undefined as void
+        const loading = new Promise<void>((resolve) => (finishLoading = resolve))
+        manager.getUser.mockImplementation(() => {
+            const read = manager.stored
+            return loading.then(() => read)
+        })
+        manager.stored = fakeUser()
         renderRoutes('/editor')
 
         otherTabStores(null)
-        await act(async () => finishLoading(fakeUser()))
+        await act(async () => finishLoading())
 
         expect(await screen.findByText(/signed out in another tab/)).toBeTruthy()
         expect(screen.queryByText(/^At /)).toBeNull()
@@ -492,6 +517,43 @@ describe('several tabs share the stored user', () => {
         otherTabStores(null, null)
 
         expect(await screen.findByText(/signed out in another tab/)).toBeTruthy()
+    })
+
+    it('keeps a token another tab renewed when its own renewal gets no answer', async () => {
+        manager.stored = fakeUser()
+        const auth = await renderProvider()
+        let fail: (error: unknown) => void = () => undefined
+        manager.signinSilent.mockImplementationOnce(
+            () => new Promise<User | null>((_resolve, reject) => (fail = reject)),
+        )
+        act(() => manager.raise('expired'))
+
+        otherTabStores(fakeUser({}, { accessToken: 'access-2' }))
+        await waitFor(() => expect(auth.current!.getAccessToken()).toBe('access-2'))
+        await act(async () => fail(new TypeError('Failed to fetch')))
+
+        expect(auth.current!.getAccessToken()).toBe('access-2')
+    })
+
+    it('signs out when another tab removes the user, even if a renewal here stored it again', async () => {
+        manager.stored = fakeUser()
+        renderRoutes('/editor')
+        expect(await screen.findByText('At /editor')).toBeTruthy()
+
+        // The removal event arrives after a renewal of this tab stored the user again.
+        manager.stored = fakeUser({}, { accessToken: 'access-2' })
+        act(() => {
+            globalThis.dispatchEvent(
+                new StorageEvent('storage', {
+                    key: userKey,
+                    newValue: null,
+                    storageArea: localStorage,
+                }),
+            )
+        })
+
+        expect(await screen.findByText(/signed out in another tab/)).toBeTruthy()
+        expect(manager.stored).toBeNull()
     })
 
     it('ignores other keys of localStorage', async () => {
