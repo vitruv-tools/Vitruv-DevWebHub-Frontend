@@ -10,7 +10,7 @@
         "@mui/x-tree-view": "^9.19.0",
         "@vitruv-tools/devwebhub-model": "*",
         "@vitruv-tools/devwebhub-ui-common": "*",
-        "mermaid": "^12.4.1",
+        "mermaid": "^13.0.0",
         "svg-pan-zoom": "^3.6.2"
     },
     "peerDependencies": {
