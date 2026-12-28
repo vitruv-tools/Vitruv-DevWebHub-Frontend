@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
-import type { VsumDto } from '@vitruv-tools/devwebhub-model'
+import type { SelectorDto, VsumDto } from '@vitruv-tools/devwebhub-model'
 import { useOpenView } from './useOpenView.ts'
 
 const vsumApi = {
@@ -19,6 +19,7 @@ vi.mock('./useVsumApi.ts', () => ({
 const CACHE_KEY = 'cached-view-config'
 const client = {} as ApiClient
 const vsum: VsumDto = { id: 'vsum-1', metamodelName: 'mm', name: 'VSUM 1', description: '' }
+const otherVsum: VsumDto = { ...vsum, id: 'vsum-2', name: 'VSUM 2' }
 
 function storeCache(value: unknown) {
     localStorage.setItem(CACHE_KEY, typeof value === 'string' ? value : JSON.stringify(value))
@@ -70,6 +71,84 @@ describe('useOpenView', () => {
         expect(result.current.selectedVsum).toEqual(vsum)
         expect(result.current.viewTypes).toEqual(['TreeView'])
         expect(vsumApi.loadViewTypes).toHaveBeenCalledWith('vsum-1')
+    })
+
+    // Issue 65: the callers do not wait for a selection, so a rejection would be unhandled.
+    it('keeps the VSUM selected without view types when loading them fails', async () => {
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+        const { result } = renderOpenView(true)
+        await act(() => result.current.selectVsum(vsum))
+        vsumApi.loadViewTypes.mockRejectedValueOnce(new Error('Server busy'))
+
+        await act(() => result.current.selectVsum(otherVsum))
+
+        expect(result.current.selectedVsum).toEqual(otherVsum)
+        expect(result.current.viewTypes).toEqual([])
+        consoleError.mockRestore()
+    })
+
+    it('keeps the view type selected without objects when creating the selector fails', async () => {
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+        const { result } = renderOpenView(true)
+        await act(() => result.current.selectVsum(vsum))
+        vsumApi.createSelector.mockRejectedValueOnce(new Error('Server busy'))
+
+        await act(() => result.current.selectViewType('vsum-1', 'TreeView'))
+
+        expect(result.current.selectedViewType).toBe('TreeView')
+        expect(result.current.viewTypes).toEqual(['TreeView'])
+        expect(result.current.selectableObjects).toEqual([])
+        consoleError.mockRestore()
+    })
+
+    it('ignores the view types of a VSUM that is no longer selected', async () => {
+        const slow = Promise.withResolvers<string[]>()
+        const fast = Promise.withResolvers<string[]>()
+        vsumApi.loadViewTypes.mockImplementation((id) =>
+            id === 'vsum-1' ? slow.promise : fast.promise,
+        )
+        const { result } = renderOpenView(true)
+
+        await act(async () => {
+            const selections = [
+                result.current.selectVsum(vsum),
+                result.current.selectVsum(otherVsum),
+            ]
+            fast.resolve(['OtherView'])
+            await selections[1]
+            slow.resolve(['TreeView'])
+            await selections[0]
+        })
+
+        expect(result.current.selectedVsum).toEqual(otherVsum)
+        expect(result.current.viewTypes).toEqual(['OtherView'])
+    })
+
+    it('does not offer the view types of the previous VSUM while the new ones load', async () => {
+        const { result } = renderOpenView(true)
+        await act(() => result.current.selectVsum(vsum))
+        vsumApi.loadViewTypes.mockReturnValue(new Promise(() => {}))
+
+        act(() => void result.current.selectVsum(otherVsum))
+
+        expect(result.current.viewTypes).toEqual([])
+    })
+
+    it('ignores the selector of a view type that is no longer selected', async () => {
+        const slow = Promise.withResolvers<SelectorDto>()
+        const { result, onSubmit } = renderOpenView(true)
+        await act(() => result.current.selectVsum(vsum))
+        vsumApi.createSelector.mockReturnValueOnce(slow.promise)
+
+        await act(async () => {
+            const slowSelection = result.current.selectViewType('vsum-1', 'SlowView')
+            await result.current.selectViewType('vsum-1', 'TreeView')
+            slow.resolve({ id: 'slow', selectableObjects: [{ _id: 'obj-3', eClass: 'Slow' }] })
+            await slowSelection
+        })
+        act(() => result.current.openView(['obj-1']))
+
+        expect(onSubmit).toHaveBeenCalledWith(vsum, 'selector-1', ['obj-1'])
     })
 
     it('stays in loading mode and loads nothing while closed', () => {
