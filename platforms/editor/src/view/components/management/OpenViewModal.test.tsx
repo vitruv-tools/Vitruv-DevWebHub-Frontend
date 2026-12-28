@@ -28,9 +28,13 @@ const created: VsumDto = {
 const json = (body: unknown) =>
     new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } })
 
-/** A server whose VSUM list grows with each POST /v1/vsums; records every request. */
-function serve() {
+/**
+ * A server whose VSUM list grows with each POST /v1/vsums; records every request. The first
+ * request of each key in `failOnce` gets status 400.
+ */
+function serve(failOnce: string[] = []) {
     const vsums = [first, second]
+    const failing = new Set(failOnce)
     const responses: Record<string, () => unknown> = {
         'GET /v1/metamodels': () => ['Families', 'Persons'],
         'GET /v1/vsums': () => vsums,
@@ -48,6 +52,7 @@ function serve() {
     }
     return recordRequests((request) => {
         const key = `${request.method} ${request.url.slice(BASE_URL.length)}`
+        if (failing.delete(key)) return new Response('Server busy', { status: 400 })
         if (!(key in responses)) throw new Error(`unexpected request ${key}`)
         return json(responses[key]())
     })
@@ -152,6 +157,32 @@ describe('OpenViewModal', { timeout: 20_000 }, () => {
             'POST /v1/vsums/vsum-1/view-types/Family%20view/selectors',
             'GET /v1/vsums/vsum-2/view-types',
         ])
+    })
+
+    // Issue 65: the client reports the error, and the dialog can be used as before.
+    it('reports failed requests once each and repeats them on the next click', async () => {
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+        const selectors = 'POST /v1/vsums/vsum-1/view-types/Family%20view/selectors'
+        serve(['GET /v1/vsums/vsum-1/view-types', selectors])
+        const { onError, onSubmit } = renderModal()
+        fireEvent.click(await vsumButton('Second'))
+        await screen.findByRole('button', { name: 'Person view' })
+
+        fireEvent.click(await vsumButton('First'))
+        await waitFor(() => expect(onError.mock.calls).toEqual([['Server busy']]))
+        expect(isSelected(await vsumButton('First'))).toBe(true)
+        expect(screen.queryByRole('button', { name: 'Person view' })).toBeNull()
+
+        fireEvent.click(await vsumButton('First'))
+        fireEvent.click(await screen.findByRole('button', { name: 'Family view' }))
+        await waitFor(() => expect(onError).toHaveBeenCalledTimes(2))
+        expect(screen.queryByRole('button', { name: 'FamilyRegister' })).toBeNull()
+
+        fireEvent.click(screen.getByRole('button', { name: 'Family view' }))
+        fireEvent.click(await screen.findByRole('button', { name: 'FamilyRegister' }))
+        expect(onSubmit).toHaveBeenCalledWith(first, 'selector-1', ['obj-1'])
+        expect(onError).toHaveBeenCalledTimes(2)
+        consoleError.mockRestore()
     })
 
     it('creates a VSUM in the dialog with the server metamodels and selects it', async () => {
