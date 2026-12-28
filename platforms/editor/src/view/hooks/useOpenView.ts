@@ -1,5 +1,5 @@
 import type { SelectableObjectDto, SelectorDto, VsumDto } from '@vitruv-tools/devwebhub-model'
-import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import type { ApiClient } from '@vitruv-tools/devwebhub-api-client'
 import { useVsumApi } from './useVsumApi.ts'
 import { useViewConfigCache } from './useViewConfigCache.ts'
@@ -21,7 +21,7 @@ export type OpenViewLogic = {
  * Handles logic for opening and configuring a view, including loading view types and managing cache.
  * The VSUM list and creating a VSUM are the shell's VsumPicker.
  *
- * @param {ApiClient} client - The client instance used for API calls to restore the cached view and load view types.
+ * @param {ApiClient} client - The client instance used for API calls to restore the cached view and load view types. It shows failed requests to the user; this hook only logs them.
  * @param {(vsum: VsumDto, selectorId: string, selectedObjectIds: string[]) => void} onSubmit - Callback executed when a view is opened successfully. Provides the selected vsum, selector ID, and selected object IDs.
  * @return {OpenViewLogic} Returns an object containing the application state and various utility methods for managing the view-opening process.
  */
@@ -65,22 +65,39 @@ export function useOpenView(
         [selector?.selectableObjects],
     )
     /* ----------------------- Selection ----------------------- */
+    // The number of the latest selection: the response to an earlier one is outdated and ignored.
+    const latestSelection = useRef(0)
 
     async function selectVsum(vsum: VsumDto) {
+        const selection = ++latestSelection.current
         setSelectedVsum(vsum)
+        setViewTypes([])
         setSelectedViewType(undefined)
         setSelector(undefined)
 
-        const viewTypes = await vsumApi.loadViewTypes(vsum.id)
-        setViewTypes(viewTypes)
+        try {
+            const viewTypes = await vsumApi.loadViewTypes(vsum.id)
+            if (selection === latestSelection.current) {
+                setViewTypes(viewTypes)
+            }
+        } catch (error) {
+            console.error('Failed to load the view types:', error)
+        }
     }
 
     async function selectViewType(vsumId: string, viewType: string) {
+        const selection = ++latestSelection.current
         setSelectedViewType(viewType)
         setSelector(undefined)
 
-        const selector = await vsumApi.createSelector(vsumId, viewType)
-        setSelector(selector)
+        try {
+            const selector = await vsumApi.createSelector(vsumId, viewType)
+            if (selection === latestSelection.current) {
+                setSelector(selector)
+            }
+        } catch (error) {
+            console.error('Failed to create the selector:', error)
+        }
     }
 
     function openView(selectedObjectIds: string[]) {
